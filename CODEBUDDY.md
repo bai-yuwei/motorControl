@@ -1,6 +1,6 @@
 # dc-servo-lab — 项目规范入口（AI 协作必读）
 
-有刷直流伺服项目：先仿真（Python 宿主 + 纯 C 控制内核），后移植（STM32F103 + i.MX6ULL）。
+有刷直流伺服项目：先仿真（Python 宿主 + 纯 C 控制内核），后移植（STM32F411 + i.MX6ULL）。
 三个唯一事实源：路线图进度 → `README.md`；架构与目录树 → `docs/common/architecture.md`；设计决策 → `docs/common/design_decisions.md`。
 
 ## 硬性约束
