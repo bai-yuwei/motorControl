@@ -11,6 +11,7 @@
 2. **语言**：任何文档、代码注释、提交信息一律简体中文（细则见 `.codebuddy/rules/docs-language/RULE.mdc`）。
 3. **决策先行**：接口/结构/协议等变更先写入 `docs/common/design_decisions.md`（含理由与被拒备选），经用户确认后再实现。
 4. **完成才勾选**：README 路线图状态仅在步骤交付物全部落地并同步文档后回写 ✅。
+5. **提交规范**：创建任何 git 提交前必须先调用 `git-commit` 技能，按 `[type](scope): subject` 模板生成提交信息（细则见 `.codebuddy/rules/coding-standards/RULE.mdc` §1）。
 
 ## 规则索引（.codebuddy/rules/，新建或修改后需新会话生效）
 
