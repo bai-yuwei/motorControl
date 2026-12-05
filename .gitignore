@@ -42,6 +42,7 @@ JLinkLog.txt
 data/
 logs/
 *.log
+sims/results/
 
 # CodeBuddy：内部产物（规划管理文件）不入库；rules 规范纳入版本控制，随库共享
 .codebuddy/*

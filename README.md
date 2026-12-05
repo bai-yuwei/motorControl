@@ -72,6 +72,7 @@ graph LR
 | `sims/host/` | 仿真宿主 |
 | `sims/tests/` | 仿真侧单元测试（pytest） |
 | `sims/params/` | 参数与场景 JSON（D5/D6 落地位） |
+| `sims/results/` | 仿真运行产物（诊断图等；git 忽略不入库，D16） |
 | `firmware/` | 嵌入式代码：STM32F411 实时层 + i.MX6ULL 工具（阶段二） |
 
 ## 环境要求
