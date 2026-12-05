@@ -25,5 +25,5 @@
 ## 当前状态备忘
 
 - 步骤①已定稿（commit `4be9c88`）：顶层三目录 + 决策 D11。
-- 任务②进行中：D12 二级目录布局已定稿（docs: common/sim/hardware；sims: plant/host/tests/params）；步骤②子任务管理见 `docs/sim/plan_step2.md`；对象模型方程决策（子子任务 2.2）待新对话专门规划。
+- 任务②进行中：D12 二级目录布局已定稿（docs: common/sim/hardware；sims: plant/host/tests/params）；步骤②子任务管理见 `docs/sim/plan_step2.md`；子任务顺序（用户定稿）：2.2 硬件选型与硬件架构设计 → 2.3 对象模型方程决策，均待新对话专门规划；2.2 结论供步骤③ H1 复用确认。
 - 阶段一 Python 依赖入口：根级 `requirements.txt`（Python 3.11+，Windows 原生）。
