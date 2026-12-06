@@ -21,7 +21,7 @@
 | 2.4 | Python 对象模型实现 | ✅ | `sims/plant/` 包（params.py + model.py + elements/ 四环节模块，D15 v0.8 修订）+ `sims/host/visual_check_2_4.py` 可视化检查脚本（10 项 smoke + 10 图诊断全过，结果图落 `sims/results/`，D16） | 2.3 |
 | 2.5 | 参数与场景文件落地 | ✅ | D17 决策 + `sims/params/params.json`（controller 占位 + plant 完整 36 字段，与代码默认值逐字段核对一致）+ `sims/params/scenarios/step_2_6_smoke.json` 首个场景实例 + `sims/plant/params.py::load_plant_params` 最小加载器（版本字段校验 + from_dict 未知键抛错，冒烟通过） | 2.3 |
 | 2.6 | 单元测试 | ✅ | `sims/tests/` pytest 95 项全绿（conftest.py 导入路径 + _util.py 共享 run/IDEAL + 环节级 4 文件 test_pwm/test_friction/test_sensing/test_contact + test_params JSON 校验与 round-trip 锁定 + test_model 理想量级与环节开启特征），覆盖理想响应量级、各非理想环节特征行为、JSON 校验三类 | 2.4、2.5 |
-| 2.7 | 文档同步与步骤收口 | ⬜ | 变更清单 + 提交 + README 路线图 ✅ | 2.6 |
+| 2.7 | 文档同步与步骤收口 | ✅ | 变更清单 + 提交 + README 路线图 ✅（pytest 95 项复跑全绿；文档同步覆盖 plan_step2 状态表/续接指引、README 路线图、CODEBUDDY.md 状态备忘） | 2.6 |
 
 > 顺序说明（用户定稿）：**先做硬件选型与硬件架构设计（2.2），再做对象模型方程决策（2.3）**——模型结构与参数量程必须基于真实硬件环境，避免拍脑袋；标称参数精度不足由步骤⑨辨识回流与摄动扫描兜底。
 >
@@ -42,8 +42,11 @@
 
 ## 4. 续接指引（写给后续新会话）
 
-1. **先读**：本文件 → `docs/common/design_decisions.md`（重点 D1–D6、D11–D15）→ `docs/sim/plant_model.md`（2.3 定稿：模型方程与 plant 参数 schema，2.4/2.5 的直接依据）→ `docs/hardware/hardware_design.md`（2.2 选型结论）。
-2. **认领任务**：从状态表选最小可执行且依赖已满足的子子任务（当前下一步：**2.7 文档同步与步骤收口**——依赖 2.6 已完成，按 plan_step2 L24 产出要求走变更清单 + 提交 + README 路线图 ✅）。
+> **步骤②已于 2.7 收口完成**：全部 7 个子任务 ✅，README 路线图步骤②已回写 ✅（commit 待本收口提交落定）。后续会话应从**路线图步骤③「硬件环境搭建」**启动：先按架构文档 §7 建立 `docs/hardware/plan_step3.md` 子 README（H1 选型确认 / H2 采购 / H3 组装），H1 直接复用 2.2 选型结论（D14 + `docs/hardware/hardware_design.md`）做最终确认。
+
+1. **先读**：本文件 → `docs/common/design_decisions.md`（重点 D1–D6、D11–D17）→ `docs/sim/plant_model.md`（模型方程与 plant 参数 schema，2.4/2.5 的直接依据）→ `docs/hardware/hardware_design.md`（2.2 选型结论）。
+2. **认领任务**：从状态表选最小可执行且依赖已满足的子子任务（当前状态：2.1–2.7 全部完成，步骤②收口，无待办子任务；下一步走路线图步骤③）。
 3. **规划先行**：子子任务的接口/结构/协议变更先写决策（含理由与被拒备选），经用户确认后再实现（CODEBUDDY.md 硬性约束 3）。
 4. **完成后回写**：更新本文件状态表；同步 `docs/common/design_decisions.md` 与 `docs/common/architecture.md`（如有变化）；按 decision-memory 规则收口检查单走变更清单 → 用户确认 → 中文提交。
 5. **纪律**：完成才勾选 ✅；文档/代码/提交一律简体中文；模型用 Python 实现（逐拍循环，模型内部 double，见 D4）——2.4 实现时的既定口径；2.3 的标称参数取自 D14 选型手册值（`docs/hardware/hardware_design.md` §四），标注待步骤⑨辨识修正。
+6. **模型复用口径**：步骤④控制律联调时，被控对象直接使用 `sims/plant/` 包（逐拍推进、五状态、四环节可配置），参数经 `sims/plant/params.py::load_plant_params` 从 `sims/params/params.json` 加载，场景按 D17 场景文件口径写入 `sims/params/scenarios/`。

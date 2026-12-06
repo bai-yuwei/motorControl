@@ -26,5 +26,5 @@
 ## 当前状态备忘
 
 - 步骤①已定稿（commit `4be9c88`）：顶层三目录 + 决策 D11。
-- 任务②进行中：D12 二级目录布局已定稿（docs: common/sim/hardware；sims: plant/host/tests/params）；步骤②子任务管理见 `docs/sim/plan_step2.md`；子任务顺序（用户定稿）：2.2 硬件选型与硬件架构设计 → 2.3 对象模型方程决策，均待新对话专门规划；2.2 结论供步骤③ H1 复用确认。
+- **步骤②已全部收口（2.1–2.7 ✅，README 路线图已回写 ✅）**：D12 二级目录布局、D14 硬件选型（JGB37-520 + BTS7960 + STM32F411CEU6）、D15 对象模型方程（v0.8 修订）、D17 参数/场景文件组织；`sims/plant/` Python 模型包 + `sims/params/params.json` 权威参数 + 场景文件 + pytest 95 项全绿；子任务管理见 `docs/sim/plan_step2.md`。**下一步：路线图步骤③「硬件环境搭建」**（H1 复用 D14 结论做最终确认，H2/H3 启动时专门规划）。
 - 阶段一 Python 依赖入口：根级 `requirements.txt`（Python 3.11+，Windows 原生）。
