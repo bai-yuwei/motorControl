@@ -19,7 +19,7 @@
 | 2.2 | 硬件选型与硬件架构设计 | ✅ | D14 决策 + `docs/hardware/hardware_design.md`（JGB37-520 1:56 + BTS7960 + 单腱鞘腱传动 + 双编码器 + 张力/接触力观测传感器 + STM32F411CEU6，预算口径 ¥200–300，实际约 153–303 元；MCU 由 F103 改为 F411，全局口径已同步） | 2.1 |
 | 2.3 | 对象模型方程与参数化决策 | ✅ | D15 决策 + `docs/sim/plant_model.md`（模型方程与 plant 参数 schema；方案 B「结构对齐+摩擦简化」，标称参数取自 2.2 选型手册值，标注待步骤⑨辨识/H3 实测回填） | 2.2 |
 | 2.4 | Python 对象模型实现 | ✅ | `sims/plant/` 包（params.py + model.py + elements/ 四环节模块，D15 v0.8 修订）+ `sims/host/visual_check_2_4.py` 可视化检查脚本（10 项 smoke + 10 图诊断全过，结果图落 `sims/results/`，D16） | 2.3 |
-| 2.5 | 参数与场景文件落地 | ⬜ | `sims/params/` 权威 JSON（controller 占位 + plant 完整 + scenario 最小集） | 2.3 |
+| 2.5 | 参数与场景文件落地 | ✅ | D17 决策 + `sims/params/params.json`（controller 占位 + plant 完整 36 字段，与代码默认值逐字段核对一致）+ `sims/params/scenarios/step_2_6_smoke.json` 首个场景实例 + `sims/plant/params.py::load_plant_params` 最小加载器（版本字段校验 + from_dict 未知键抛错，冒烟通过） | 2.3 |
 | 2.6 | 单元测试 | ⬜ | `sims/tests/` pytest（理想响应量级、各非理想环节特征行为、JSON 校验） | 2.4、2.5 |
 | 2.7 | 文档同步与步骤收口 | ⬜ | 变更清单 + 提交 + README 路线图 ✅ | 2.6 |
 
@@ -36,14 +36,14 @@
 | 对象模型方程形式与参数化（原后置清单第 1 行） | 已定稿 | `docs/common/design_decisions.md` D15 + `docs/sim/plant_model.md` | 方案 B「结构对齐 + 摩擦简化」：含电流方程 + 双惯量弹性（单向腱）+ 鞘摩擦简化模型（方向相关库仑+Stribeck+静摩擦）+ 重力矩（垂直平面）+ 不确定环境刚度 + 双量化 + 延迟；齿隙并入反向空程。被拒备选：方案 A 全要素（LuGre+独立齿隙）、方案 C 最小一致 |
 | 非理想环节清单与参数化细节 | 已定稿 | 同上 | 环节清单与字段级参数 schema 见 `docs/sim/plant_model.md` §4（约 18 参数，来源标注：手册值/⑨辨识/H3 实测/摄动）；LuGre 升级与齿隙拆分登记入 design_decisions 后置清单（触发条件：步骤⑨辨识） |
 | D15 v0.8 实现前置修订（2.4） | 已定稿 | `docs/common/design_decisions.md` D15 修订记录 | 重力矩 cos→sin 并补负号（自由下垂零位口径 + 恢复力矩）、状态变量 6→5（鞘摩擦无状态）、积分器口径（电流隐式欧拉 + 机械半隐式欧拉）、鞘摩擦符号修正（阻力口径 + Stribeck 补 sgn）、schema 增补 theta_s0/theta_eq/theta_contact、sims/plant 三级包结构（params.py + model.py + elements/） |
-| 场景描述仿真回放最小集 schema | 待定 | 同上 | 子子任务 2.5 定；完整 schema 任务⑤ |
+| 场景描述仿真回放最小集 schema（D17，含参数/场景文件组织与加载口径） | 已定稿 | `docs/common/design_decisions.md` D17 | 参数主文件 `sims/params/params.json` + 独立场景文件 `sims/params/scenarios/*.json`；五类激励全支持（step/ramp/sine/chirp + 扰动脉冲）；overrides 场景级覆盖；完整 schema 任务⑤ |
 
 新出现的后置决策随时登记入本表，并同步 `docs/common/design_decisions.md` 后置决策清单。
 
 ## 4. 续接指引（写给后续新会话）
 
 1. **先读**：本文件 → `docs/common/design_decisions.md`（重点 D1–D6、D11–D15）→ `docs/sim/plant_model.md`（2.3 定稿：模型方程与 plant 参数 schema，2.4/2.5 的直接依据）→ `docs/hardware/hardware_design.md`（2.2 选型结论）。
-2. **认领任务**：从状态表选最小可执行且依赖已满足的子子任务（当前下一步：**2.4 Python 对象模型实现**——按 `docs/sim/plant_model.md` 方程在 `sims/plant/` 落地，逐拍循环、模型内部 double（D4），非理想环节全部可独立开关/配置）。
+2. **认领任务**：从状态表选最小可执行且依赖已满足的子子任务（当前下一步：**2.6 单元测试**——依赖 2.4、2.5 均已完成，按 plan_step2 L23 产出要求在 `sims/tests/` 落 pytest：理想响应量级、各非理想环节特征行为、JSON 校验）。
 3. **规划先行**：子子任务的接口/结构/协议变更先写决策（含理由与被拒备选），经用户确认后再实现（CODEBUDDY.md 硬性约束 3）。
 4. **完成后回写**：更新本文件状态表；同步 `docs/common/design_decisions.md` 与 `docs/common/architecture.md`（如有变化）；按 decision-memory 规则收口检查单走变更清单 → 用户确认 → 中文提交。
 5. **纪律**：完成才勾选 ✅；文档/代码/提交一律简体中文；模型用 Python 实现（逐拍循环，模型内部 double，见 D4）——2.4 实现时的既定口径；2.3 的标称参数取自 D14 选型手册值（`docs/hardware/hardware_design.md` §四），标注待步骤⑨辨识修正。

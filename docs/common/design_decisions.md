@@ -1,6 +1,6 @@
 # 设计决策清单（接口级契约）
 
-- 状态：v0.9（D16 新增：sims/results/ 运行结果目录登记——git 忽略不入库；含 v0.8 的 2.4 实现前置修订记录）
+- 状态：v1.0（D17 新增：场景描述最小集 schema 与参数/场景文件组织——2.5 决策先行；含 v0.9 的 D16 记录）
 - 范围：仅接口级契约。帧格式、传输协议等在「后置决策清单」所列子任务中确定。
 - 作用：本文档是仿真宿主、主机单测、固件三个调用方对「算法核心」理解的唯一依据。
 
@@ -29,7 +29,7 @@
 - 理由：对拍公平性；模型保真度与控制实现精度分离。
 
 ### D5 参数契约
-- 单一权威参数文件（JSON 文本），分组：controller / plant / scenario；含 schema_version 与 param_version 字段。
+- 单一权威参数文件（JSON 文本），分组：controller / plant；含 schema_version 与 param_version 字段（v1.0 修订：原「分组 controller/plant/scenario」随 D17 拆分——场景以独立场景文件表达，见 D17）。
 - 仿真整定输出 = 实机加载输入 = 同一文件；固件侧由脚本生成编译期 C 常量表（生成器在任务⑥规划）。
 - 所有实验报告必须记录 param_version。
 
@@ -150,11 +150,23 @@
 - 被拒备选：入库（检查图随库共享，但属可再生运行产物，且逐步骤累积后仓库膨胀）；沿用根级 data/（仿真侧产物与项目结构脱钩）。
 - 同步：architecture §6、README 仓库结构表、repo-structure 归位表、.gitignore（sims/results/）。
 
+### D17 场景描述最小集 schema 与参数/场景文件组织（2.5 定稿，v1.0 新增）
+
+- 决策（用户 2026-12-06 拍板，2.5 决策先行）：
+  1. **文件组织**：`sims/params/` 下参数与场景分文件管理——`sims/params/params.json` 为单一权威参数文件（controller 占位 + plant 完整，含 `schema_version`/`param_version`）；场景以**独立场景文件** `sims/params/scenarios/*.json` 表达，每份自带 `scenario_version`，与实验一一对应，可复用同一参数主文件。D5 已同步修订。
+  2. **scenario 最小集 schema**（D6 五类激励全支持，多元素时间轴编排归任务⑤完整 schema）：
+     - 顶层字段：`scenario_version`、`dt`（拍长，须与参数文件一致）、`duration_steps`（场景总拍数）、`excitation`（主激励，单一激活元素）、`disturbances`（扰动脉冲序列数组，可为空）、`overrides`（场景级参数/开关覆盖，键为 plant 组字段名）、`notes`（中文说明）。
+     - `excitation.type ∈ {step, ramp, sine, chirp}`：step（t0_steps、amplitude）；ramp（t0_steps、slope，u[n] = clamp(slope·(n−t0), −1, +1)）；sine（t0_steps、amplitude、freq_hz、n_cycles）；chirp（t0_steps、amplitude、f0_hz、f1_hz、duration_steps）；均带 `enable` 开关。D6 的「扫频」由 chirp 覆盖，「扰动脉冲序列」由 disturbances 覆盖。
+     - `disturbances` 条目：{t_steps, duration_steps, amplitude}，叠加在主激励之上（u_total = clamp(u_exc + u_dist, −1, +1)，D2 量程）。
+     - `overrides` 允许场景级覆盖 plant 组参数/开关（如接触场景 `enable_env_contact: true`），满足 plant_model §4.3「接触场景由 scenario 启用」与摄动参数约定。
+  3. **加载口径**：参数文件由 `sims/plant/params.py::load_plant_params` 最小加载器承载（校验版本字段 + plant 组走 `PlantParams.from_dict`）；controller 组占位（控制律参数任务④回填）、scenario 完整加载器留任务④/⑤。
+- 理由：场景文件与实验一一对应，多场景实验复用同一参数主文件，避免 param_version 与场景演进耦合；五类激励一次到位，2.6 单测不再中途改 schema。被拒备选：严格 D5 原文单文件（场景与参数耦合，多场景实验需复制整个文件）；仅阶跃+正弦+扰动三类（2.6 环节特征行为测试需斜坡/扫频时返工）。
+- 同步：plan_step2.md 决策登记区、architecture §6（params/ 节点说明）。
 
 | 决策 | 规划时点 |
 |---|---|
 | 控制律具体签名与结构（路线已放开，见 D13） | 任务④（前置：对象模型与硬件定型后的专门规划） |
-| 场景描述具体 schema | 任务②/⑤（仿真回放最小集任务②、完整 schema 任务⑤） |
+| 场景描述完整 schema（多元素时间轴编排；最小集已由 D17 定稿） | 任务⑤ |
 | 二级目录布局（算法核心/测试/第三方落位） | 任务④/⑥（docs/ 与 sims/ 已由 D12 定稿） |
 | 调试链路帧格式与传输绑定（UART/UDP） | 任务⑥ |
 | 固件任务划分、驱动接口、板型配置 | 任务⑥ |

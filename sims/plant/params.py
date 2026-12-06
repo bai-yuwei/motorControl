@@ -7,6 +7,8 @@ sims/params/ 权威 JSON（子任务 2.5）承载，本类只管 plant 组。
 """
 
 from dataclasses import dataclass, fields, MISSING
+import json
+from pathlib import Path
 
 # 控制拍长（D1，固定）：速度环 1 kHz
 DT: float = 1.0e-3
@@ -110,3 +112,27 @@ class PlantParams:
         if unknown:
             raise KeyError(f"未知 plant 参数字段: {sorted(unknown)}；权威 schema 见 plant_model.md §4.2")
         return cls(**data)
+
+
+def load_plant_params(path: str | Path) -> PlantParams:
+    """读取权威参数文件（sims/params/params.json，D5/D17），返回 PlantParams。
+
+    校验顶层 schema_version/param_version 必填且 schema_version 匹配当前
+    加载器支持的版本（"1.0"）；plant 组经 PlantParams.from_dict 按名构造
+    （未知键抛错，防 schema 笔误静默丢失）。controller 组为占位（任务④
+    回填）、场景以独立场景文件表达（sims/params/scenarios/*.json，D17），
+    本加载器均不处理。
+    """
+    path = Path(path)
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    for key in ("schema_version", "param_version"):
+        if key not in data:
+            raise KeyError(f"参数文件缺少顶层必填字段 {key}（D5）：{path}")
+    if data["schema_version"] != "1.0":
+        raise ValueError(
+            f"schema_version 不支持: {data['schema_version']!r}（当前加载器支持 '1.0'）：{path}"
+        )
+    if not isinstance(data.get("plant"), dict):
+        raise TypeError(f"参数文件缺少 plant 组或其类型非字典：{path}")
+    return PlantParams.from_dict(data["plant"])

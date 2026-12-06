@@ -1,0 +1,15 @@
+{
+  "_note": "首个场景实例（D17 最小集 schema）：空载阶跃，供 2.6 单测理想响应量级校验使用。参数文件取 sims/params/params.json，无 overrides 覆盖。",
+  "scenario_version": "1.0",
+  "dt": 0.001,
+  "duration_steps": 4000,
+  "excitation": {
+    "type": "step",
+    "enable": true,
+    "t0_steps": 200,
+    "amplitude": 0.5
+  },
+  "disturbances": [],
+  "overrides": {},
+  "notes": "空载阶跃：200 拍后 u=0.5，观察转子/关节响应量级与稳态；enable_env_contact 维持参数文件默认（false）。"
+}

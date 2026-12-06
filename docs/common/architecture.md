@@ -72,10 +72,10 @@ motorControl/
 │   └── hardware/        # 阶段二：固件设计、标定与实测报告
 │                        # docs/ 根级仅放最终控制方案对比报告（任务⑪落位）
 ├── sims/                # 仿真（阶段一全部工作，二级布局见 D12）
-│   ├── plant/           # 被控对象模型（Python）：model.py（逐拍推进）+ params.py（参数数据类）+ elements/（pwm/friction/contact/sensing 纯函数环节模块，D15 v0.8 修订）
+│   ├── plant/           # 被控对象模型（Python）：model.py（逐拍推进）+ params.py（参数数据类 + load_plant_params 参数文件加载器）+ elements/（pwm/friction/contact/sensing 纯函数环节模块，D15 v0.8 修订）
 │   ├── host/            # 仿真宿主
 │   ├── tests/           # pytest 单测
-│   ├── params/          # 参数与场景 JSON（D5/D6 落地位）
+│   ├── params/          # 参数与场景数据（D5/D6/D17 落地位）：params.json 权威参数文件 + scenarios/*.json 独立场景文件（各带 scenario_version）
 │   └── results/         # 仿真运行产物（诊断图等，git 忽略不入库，D16；按子任务分子目录）
 └── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
 ```
