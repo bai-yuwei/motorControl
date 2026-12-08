@@ -51,7 +51,7 @@ graph LR
 |---|---|---|
 | 1 | 接口层约定 + 仓库骨架 | ✅ |
 | 2 | 对象仿真模型（非理想环节可配置） | ✅ |
-| 3 | 硬件环境搭建（选型、采购、组装，子步骤 H1–H3 见架构文档 §7） | ⬜ |
+| 3 | 硬件环境搭建（选型、采购、组装，子步骤 H1–H3 见架构文档 §7） | 🔄 |
 | 4 | 控制律路线规划与实现（纯 C + 测试，路线待对象模型与硬件定型后专门规划） | ⬜ |
 | 5 | 调参、工况测试、冻结仿真基线 | ⬜ |
 | 6 | 目标机运行时层（F411 固件 + 6ULL 工具链） | ⬜ |
@@ -86,4 +86,5 @@ graph LR
 - [docs/common/architecture.md](docs/common/architecture.md) —— 两阶段架构、约定、原则（含硬件选型/采购/组装步骤框架）
 - [docs/common/design_decisions.md](docs/common/design_decisions.md) —— 接口层决策清单（控制内核三个调用方的唯一事实来源）
 - [docs/sim/plan_step2.md](docs/sim/plan_step2.md) —— 步骤②子任务管理（子 README：状态表、决策登记、续接指引）
+- [docs/hardware/plan_step3.md](docs/hardware/plan_step3.md) —— 步骤③子任务管理（子 README：采购清单、冒烟验证项、参数回填清单）
 - [CODEBUDDY.md](CODEBUDDY.md) —— 项目规范入口：目录结构约束、编码标准与决策记录机制（详细规则在 `.codebuddy/rules/`）

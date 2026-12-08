@@ -42,7 +42,7 @@
 
 ## 4. 续接指引（写给后续新会话）
 
-> **步骤②已于 2.7 收口完成**：全部 7 个子任务 ✅，README 路线图步骤②已回写 ✅（commit 待本收口提交落定）。后续会话应从**路线图步骤③「硬件环境搭建」**启动：先按架构文档 §7 建立 `docs/hardware/plan_step3.md` 子 README（H1 选型确认 / H2 采购 / H3 组装），H1 直接复用 2.2 选型结论（D14 + `docs/hardware/hardware_design.md`）做最终确认。
+> **步骤②已于 2.7 收口完成**：全部 7 个子任务 ✅，README 路线图步骤②已回写 ✅（commit 待本收口提交落定）。后续会话应从**路线图步骤③「硬件环境搭建」**启动：子 README `docs/hardware/plan_step3.md` 已建立并定稿规划（3.1 选型确认 / 3.2 采购 / 3.3–3.4 组装与冒烟 / 3.5 参数回填与收口），从 3.1 启动，直接复用 2.2 选型结论（D14 + `docs/hardware/hardware_design.md`）做最终确认。
 
 1. **先读**：本文件 → `docs/common/design_decisions.md`（重点 D1–D6、D11–D17）→ `docs/sim/plant_model.md`（模型方程与 plant 参数 schema，2.4/2.5 的直接依据）→ `docs/hardware/hardware_design.md`（2.2 选型结论）。
 2. **认领任务**：从状态表选最小可执行且依赖已满足的子子任务（当前状态：2.1–2.7 全部完成，步骤②收口，无待办子任务；下一步走路线图步骤③）。
