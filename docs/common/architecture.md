@@ -86,7 +86,7 @@ motorControl/
 
 | 步骤 | 内容 | 状态 |
 |---|---|---|
-| H1 | 硬件选型（复用 D14 / `docs/hardware/hardware_design.md` 结论做最终确认） | ⬜ 未开始 |
+| H1 | 硬件选型（复用 D14 / `docs/hardware/hardware_design.md` 结论做最终确认） | ✅ 完成（2026-12-08 复用确认通过，预算数字勘误见 D14 v0.7） |
 | H2 | 采购 | ⬜ 未开始 |
 | H3 | 组装 | ⬜ 未开始 |
 
