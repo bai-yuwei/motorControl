@@ -27,5 +27,5 @@
 
 - 步骤①已定稿（commit `4be9c88`）：顶层三目录 + 决策 D11。
 - **步骤②已全部收口（2.1–2.7 ✅，README 路线图已回写 ✅）**：D12 二级目录布局、D14 硬件选型（JGB37-520 + BTS7960 + STM32F411CEU6）、D15 对象模型方程（v0.8 修订）、D17 参数/场景文件组织；`sims/plant/` Python 模型包 + `sims/params/params.json` 权威参数 + 场景文件 + pytest 95 项全绿；子任务管理见 `docs/sim/plan_step2.md`。
-- **步骤③「硬件环境搭建」进行中（🔄，3.1 ✅）**：3.1 H1 选型最终确认已完成（2026-12-08：型号/电气信号链复用 D14 无变更，预算汇总数字勘误为逐项累加 166–320 元，D14 v0.7）；3.2 采购执行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 E7/E8 免购，档案 `purchase_records.md` + `purchase_list.xlsx`）；**3.6 电气层 PCB 底板设计与打样新增（D18 提案，`pcb_base_board.md` + 资料快照 `datasheets/`，待用户确认 4 个决策点后启动 KiCad）**；3.3–3.5 ⬜；子任务管理见 `docs/hardware/plan_step3.md`。
+- **步骤③「硬件环境搭建」进行中（🔄，3.1 ✅）**：子任务已重排（2026-12-12）——**3.2 = 电气层 PCB 底板设计与打样**（D18 提案 `pcb_base_board.md` + 资料快照 `datasheets/`，前置到采购之前，待用户确认 4 个决策点后启动 KiCad）；**3.3 = 采购与到货验收**（SKU 已逐件确认 + 复用件 ST-Link/电源免购，档案 `purchase_records.md` + `purchase_list.xlsx`，板级器件随 3.2 BOM 增补）；3.4 装配 / 3.5 冒烟 / 3.6 收口 ⬜；子任务管理见 `docs/hardware/plan_step3.md`。
 - 阶段一 Python 依赖入口：根级 `requirements.txt`（Python 3.11+，Windows 原生）。
