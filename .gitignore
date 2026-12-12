@@ -44,14 +44,6 @@ logs/
 *.log
 sims/results/
 
-# KiCad 缓存与临时产物（源工程与制造文件入库，D11 v0.4 / hardware/）
-*.kicad_prl
-*-backups/
-*_backups/
-fp-cache/
-*.dsn.orig
-*.ses.bak
-
 # CodeBuddy：内部产物（规划管理文件）不入库；rules 规范纳入版本控制，随库共享
 .codebuddy/*
 !.codebuddy/rules

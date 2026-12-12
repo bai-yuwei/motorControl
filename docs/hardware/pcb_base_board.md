@@ -1,8 +1,8 @@
-# 电气层 PCB 底板设计（D18 附档，已定稿）
+# 电气层 PCB 底板设计（D18 附档，**已作废留档**）
 
-> 状态：**v0.2 已定稿（2026-12-12 用户逐点确认）**，进入 KiCad 8 设计执行（原理图 → PCB → Gerber 打样）；工具链 **KiCad 8 + Freerouting 自动布线**，工程与制造文件落位 **`hardware/base_board/`**（D11 v0.4）。
-> 决策登记：`docs/common/design_decisions.md` D18（已定稿）；本文件是其设计附档与资料汇总。
-> 背景：3.3 采购过程中电气连接方案由「洞洞板 + 杜邦线」升级为定制 PCB 底板（用户 2026-12-12 提出）。
+> ⚠️ **状态：v0.3 作废（2026-12-12 同日撤销）**——用户拍板放弃定制 PCB（AI 生成绕线收敛差、复核成本高），电气连接回归亚克力直插装配；现行装配依据 = **`docs/hardware/wiring_diagram.md`**（D18 v0.3）。本文档 §2 电源树思想与 §3 引脚映射仍有效（已并入接线表），不再据此打样；KiCad 设计存档见 git 提交 547a9dd…114bf04。
+> 决策登记：`docs/common/design_decisions.md` D18。
+> 背景：3.3 采购过程中电气连接方案曾由「洞洞板 + 杜邦线」升级为定制 PCB 底板（用户 2026-12-12 提出，同日撤销）。
 
 ## 0. 资料来源与要点汇总
 
@@ -52,13 +52,13 @@ DC-005 座（板载，5.5×2.5 中心正极）── 船形开关 KCD1 ──┬
 | AS5600 I2C | PB8=SCL / PB9=SDA（I2C1） | AS5600 | 4Pin 座（3.3V/GND/SCL/SDA），上拉 4.7 kΩ×2 |
 | HX711 DT/SCK | PB0 / PB1 | HX711 | 4Pin 座（5V/GND/DT/SCK）；RATE 脚接 VCC=80 Hz（HX711 模块自带选择） |
 | 张力梁激励/信号 | 经 HX711 板载接口 | 悬臂梁 | 4Pin 螺钉端子（E+红/E−黑/S+绿/S−白）→ PCB 走线 → HX711 传感器侧母座 |
-| R_IS/L_IS 电流检测 | PA5/PA1（ADC） | BTS7960 | 排母；RC 低通（1k+100nF）板载。**注（2026-12-12 定稿）**：R_IS 原分配 PA0，因 PA0 兼作板载 KEY（上拉+按键到地，污染 ADC 采样）改用 PA5，详见 `hardware/base_board/design_notes.md` §7 |
+| R_IS/L_IS 电流检测 | PA5/PA1（ADC） | BTS7960 | 排母；RC 低通（1k+100nF）板载。**注（2026-12-12 定稿）**：R_IS 原分配 PA0，因 PA0 兼作板载 KEY（上拉+按键到地，污染 ADC 采样）改用 PA5，详见 git 存档 `hardware/base_board/design_notes.md` §7（提交 5993dab） |
 | FSR 接触力 | PA4（ADC） | FSR | 2Pin 端子；分压：FSR 上拉 3.3V + 10 kΩ 下拉（板载 0805） |
 | 6ULL 调试串口 | PA2/PA3（USART2） | i.MX6ULL | 1×4 排针（5V/GND/TX/RX，电平匹配 H4 装配阶段核实） |
 | SWD | PA13/PA14 | ST-Link | 1×4 排针（3V3/SWDIO/SWCLK/GND） |
 | R_EN/L_EN 使能 | 3.3V 直连（板载跳线可断） | BTS7960 | 常使能，跳线帽可切断做安全锁 |
 
-## 4. 板级器件与连接器清单（BOM 骨架，细化见 `hardware/base_board/design_notes.md`）
+## 4. 板级器件与连接器清单（BOM 骨架，细化见 git 存档 design_notes.md（提交 5993dab））
 
 | 类别 | 器件 | 数量 | 来源 |
 |---|---|---|---|

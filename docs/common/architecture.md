@@ -77,25 +77,23 @@ motorControl/
 │   ├── tests/           # pytest 单测
 │   ├── params/          # 参数与场景数据（D5/D6/D17 落地位）：params.json 权威参数文件 + scenarios/*.json 独立场景文件（各带 scenario_version）
 │   └── results/         # 仿真运行产物（诊断图等，git 忽略不入库，D16；按子任务分子目录）
-├── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
-└── hardware/            # 硬件设计工程（D11 v0.4，步骤③ 3.2 定稿）：按板卡分子目录
-    └── base_board/      # 电气层底板（D18）：KiCad 8 源工程、Gerber/钻孔/BOM/坐标、原理图/PCB PDF、design_notes.md；KiCad 缓存 git 忽略
+└── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
 ```
 
-顶层保持最小集（用户定稿，D11 v0.4：docs/sims/firmware/hardware 四个功能目录）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。
+顶层保持最小集（用户定稿，D11 v0.5：docs/sims/firmware 三个功能目录；hardware/ 工程目录已随 D18 v0.3 撤销）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。
 
 ## 7. 硬件部分（选型 / 采购 / 组装）
 
 | 步骤 | 内容 | 状态 |
 |---|---|---|
 | H1 | 硬件选型（复用 D14 / `docs/hardware/hardware_design.md` 结论做最终确认） | ✅ 完成（2026-12-08 复用确认通过，预算数字勘误见 D14 v0.7） |
-| H2 | 电气层 PCB 底板设计与打样（D18 已定稿，子任务 3.2） | 🔄 已定稿、设计执行中（2026-12-12 用户确认决策点：分层架构（PCB 电气层 ≤100×100 2 层 + 亚克力结构层叠装）/ MP1584EN / SS54 / 尺寸越小越好；工具链 KiCad 8 + Freerouting（助手生成工程 + kicad-cli 出 Gerber）；工程落位 `hardware/base_board/`（D11 v0.4）；设计附档 `pcb_base_board.md`，资料快照 `datasheets/`） |
-| H3 | 采购 | 🔄 进行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 ST-Link/电源免购，见 `plan_step3.md` §2.1a/`purchase_records.md`；**依赖 H2 BOM 定稿后含板级器件合单下单**；到货验收待 H2/H3 物料齐） |
-| H4 | 组装 | ⬜ 未开始（依赖 H3 到货 + H2 PCB 打样到货） |
+| H2 | 电气层 PCB 底板设计与打样（D18，曾为子任务 3.2） | ❌ 已撤销（2026-12-12 用户拍板放弃定制 PCB：AI 生成绕线收敛差、复核成本高；KiCad 设计存档提交 547a9dd…114bf04；电气连接回归亚克力直插装配，接线表并入 H4，见 D18 v0.3） |
+| H3 | 采购 | 🔄 进行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 ST-Link/电源免购，见 `plan_step3.md` §2.1a/`purchase_records.md`；**H2 撤销后恢复洞洞板/DC 转线口径、删 PCB 打样条目、新增硅胶线/热缩管/铜柱**，可直接合单下单；到货验收待 H3 物料齐） |
+| H4 | 组装 | ⬜ 未开始（依赖 H3 到货；电气装配按 D18 v0.3 接线表：F411 USB 供电+排针正插排母铜柱固定、BTS7960 铜柱平躺、压着杜邦端子/转接条、SWD 走板载 USB Bootloader） |
 
-- H2/H3/H4 的详细内容（PCB 设计输入、采购清单、验收判据等）在对应步骤专门规划时定稿（H2 见 `plan_step3.md` 子任务 3.2 与 D18 定稿附档 `pcb_base_board.md`），本文档暂不约束。
-- 与步骤②的衔接（用户定稿）：硬件**选型设计**（型号清单、标称参数、电气信号链）已在任务②子子任务 2.2 定稿（D14，文档落 `docs/hardware/hardware_design.md`），并已作为 2.3 模型方程决策的输入；H1 启动时复用 2.2 结论做最终确认，H2/H3 仍在本步骤内规划。
-- H2（电气层 PCB 底板，用户 2026-12-12 提出，**前置到采购之前**）：电气连接由洞洞板+杜邦线升级为定制 PCB，子任务重排后为 3.2（采购为 3.3、装配为 3.4）；分层架构——PCB 电气层 + 亚克力结构层（`base_plate_layout.svg`）叠装；设计决策 D18（2026-12-12 已定稿），器件资料快照 `docs/hardware/datasheets/`（D12 v0.3），工程文件落 `hardware/base_board/`（D11 v0.4）。
-- 本节对应 README 路线图**步骤③「硬件环境搭建」**，H1–H4 为其子步骤（H2=PCB 设计于 2026-12-12 重排前置）；子任务管理子 README：`docs/hardware/plan_step3.md`（子任务 3.1–3.6、完整采购清单、冒烟验证项清单、参数回填清单）。
+- H3/H4 的详细内容（采购清单、接线表、验收判据等）在对应步骤专门规划时定稿（见 `plan_step3.md` 子任务 3.3/3.4 与 D18 v0.3），本文档暂不约束。
+- 与步骤②的衔接（用户定稿）：硬件**选型设计**（型号清单、标称参数、电气信号链）已在任务②子子任务 2.2 定稿（D14，文档落 `docs/hardware/hardware_design.md`），并已作为 2.3 模型方程决策的输入；H1 启动时复用 2.2 结论做最终确认，H3 仍在本步骤内规划。
+- H2 补充说明（沿革）：2026-12-12 用户提出定制 PCB 并一度定稿 D18 v0.2（KiCad 8 + Freerouting 全流程完成设计），同日评估后撤销（D18 v0.3）；器件资料快照保留 `docs/hardware/datasheets/`（D12 v0.3），设计附档 `pcb_base_board.md` 作废留档。
+- 本节对应 README 路线图**步骤③「硬件环境搭建」**，H1–H4 为其子步骤（H2 已撤销，实际执行链 H1→H3→H4）；子任务管理子 README：`docs/hardware/plan_step3.md`（子任务 3.1–3.6、完整采购清单、冒烟验证项清单、参数回填清单）。
 
 接口级契约的完整决策清单见 `docs/common/design_decisions.md`。
