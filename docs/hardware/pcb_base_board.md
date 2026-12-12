@@ -52,7 +52,7 @@ DC-005 座（板载，5.5×2.5 中心正极）── 船形开关 KCD1 ──┬
 | AS5600 I2C | PB8=SCL / PB9=SDA（I2C1） | AS5600 | 4Pin 座（3.3V/GND/SCL/SDA），上拉 4.7 kΩ×2 |
 | HX711 DT/SCK | PB0 / PB1 | HX711 | 4Pin 座（5V/GND/DT/SCK）；RATE 脚接 VCC=80 Hz（HX711 模块自带选择） |
 | 张力梁激励/信号 | 经 HX711 板载接口 | 悬臂梁 | 4Pin 螺钉端子（E+红/E−黑/S+绿/S−白）→ PCB 走线 → HX711 传感器侧母座 |
-| R_IS/L_IS 电流检测 | PA0/PA1（ADC） | BTS7960 | 排母；RC 低通（1k+100nF）板载 |
+| R_IS/L_IS 电流检测 | PA5/PA1（ADC） | BTS7960 | 排母；RC 低通（1k+100nF）板载。**注（2026-12-12 定稿）**：R_IS 原分配 PA0，因 PA0 兼作板载 KEY（上拉+按键到地，污染 ADC 采样）改用 PA5，详见 `hardware/base_board/design_notes.md` §7 |
 | FSR 接触力 | PA4（ADC） | FSR | 2Pin 端子；分压：FSR 上拉 3.3V + 10 kΩ 下拉（板载 0805） |
 | 6ULL 调试串口 | PA2/PA3（USART2） | i.MX6ULL | 1×4 排针（5V/GND/TX/RX，电平匹配 H4 装配阶段核实） |
 | SWD | PA13/PA14 | ST-Link | 1×4 排针（3V3/SWDIO/SWCLK/GND） |
