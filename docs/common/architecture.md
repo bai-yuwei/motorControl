@@ -88,7 +88,7 @@ motorControl/
 |---|---|---|
 | H1 | 硬件选型（复用 D14 / `docs/hardware/hardware_design.md` 结论做最终确认） | ✅ 完成（2026-12-08 复用确认通过，预算数字勘误见 D14 v0.7） |
 | H2 | 电气层 PCB 底板设计与打样（D18 提案，子任务 3.2） | 🔄 提案待确认（分层架构：PCB 电气层 ~120×100 2 层 + 亚克力结构层叠装；KiCad 原理图→PCB→Gerber→打样；设计附档 `pcb_base_board.md`，资料快照 `datasheets/`） |
-| H3 | 采购 | 🔄 进行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 ST-Link/电源免购，见 `plan_step3.md` §2.1a/`purchase_records.md`；板级器件随 H2 BOM 增补；待下单与到货验收） |
+| H3 | 采购 | 🔄 进行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 ST-Link/电源免购，见 `plan_step3.md` §2.1a/`purchase_records.md`；**依赖 H2 BOM 定稿后含板级器件合单下单**；到货验收待 H2/H3 物料齐） |
 | H4 | 组装 | ⬜ 未开始（依赖 H3 到货 + H2 PCB 打样到货） |
 
 - H2/H3/H4 的详细内容（PCB 设计输入、采购清单、验收判据等）在对应步骤专门规划时定稿（H2 见 `plan_step3.md` 子任务 3.2 与 D18 提案 `pcb_base_board.md`），本文档暂不约束。
