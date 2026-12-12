@@ -153,15 +153,6 @@ MOUNTS = [
 X0, Y0, W, H = 100.0, 100.0, 100.0, 90.0
 
 
-def add_circle_hole(poly, cx, cy, r, n=24):
-    """在铺铜多边形中开一个圆形避让孔（反向绕）。"""
-    poly.NewHole()
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        poly.Append(pcbnew.FromMM(cx + r * math.cos(a)),
-                    pcbnew.FromMM(cy + r * math.sin(a)))
-
-
 def place(board, netinfo, ref, val, sub, name, x, y, padnets, hole_clr=None):
     fp = pcbnew.FootprintLoad(os.path.join(KICAD_FP, sub + ".pretty"), name)
     if fp is None:
@@ -179,6 +170,52 @@ def place(board, netinfo, ref, val, sub, name, x, y, padnets, hole_clr=None):
             pad.SetLocalClearance(pcbnew.FromMM(hole_clr))
     board.Add(fp)
     return fp
+
+
+# net class 规格：(类名, 成员网络, 线宽 mm, 间距 mm)
+NC_SPECS = [
+    ("POWER", ["+12V_RAW", "+12V_SW", "+12V_BUS"], 3.0, 0.30),
+    ("MOTOR", ["M+", "M-"], 3.0, 0.30),
+    ("PWR5V", ["+5V", "SW_NODE"], 1.0, 0.25),
+    ("PWR3V3", ["+3V3"], 0.5, 0.25),
+    ("GNDN", ["GND"], 0.5, 0.25),
+]
+
+
+def apply_netclasses():
+    """后处理：.kicad_pro 写入规则，.kicad_pcb 插入 net_class 块（KiCad 10 API 不便，直接改文本）。"""
+    import json
+    pro_path = OUT.replace(".kicad_pcb", ".kicad_pro")
+    # --- .kicad_pro ---
+    with open(pro_path, encoding="utf-8") as f:
+        pro = json.load(f)
+    classes = pro.setdefault("net_settings", {}).setdefault("classes", [])
+    custom = {s[0] for s in NC_SPECS} | {"Default"}
+    classes[:] = [c for c in classes if c["name"] not in custom]
+    classes.append({
+        "bus_width": 12, "clearance": 0.2, "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "line_style": 0,
+        "microvia_diameter": 0.3, "microvia_drill": 0.1, "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)", "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)", "track_width": 0.25,
+        "tuning_profile": "", "via_diameter": 0.8, "via_drill": 0.4, "wire_width": 6,
+    })
+    for name, members, w, clr in NC_SPECS:
+        classes.append({
+            "bus_width": 12, "clearance": clr, "diff_pair_gap": 0.25,
+            "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "line_style": 0,
+            "members": members,
+            "microvia_diameter": 0.3, "microvia_drill": 0.1, "name": name,
+            "pcb_color": "rgba(0, 0, 0, 0.000)", "priority": 2147483646,
+            "schematic_color": "rgba(0, 0, 0, 0.000)", "track_width": w,
+            "tuning_profile": "", "via_diameter": 0.8, "via_drill": 0.4, "wire_width": 6,
+        })
+    ds = pro.setdefault("board", {}).setdefault("design_settings", {})
+    ds["track_widths"] = [0.25, 0.5, 1.0, 2.0, 3.0]
+    ds.setdefault("rules", {}).update({"min_clearance": 0.2})
+    with open(pro_path, "w", encoding="utf-8") as f:
+        json.dump(pro, f, indent=2, ensure_ascii=False)
+    print("net class 已写入 .kicad_pro（KiCad 10 不再在 .kicad_pcb 存 net_class）")
 
 
 def main():
@@ -225,6 +262,7 @@ def main():
     board.BuildConnectivity()
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(OUT, board)
+    apply_netclasses()
     print("生成完成：", OUT)
     print("元件数", len(PARTS) + len(MOUNTS), "网络数", len(NETS))
 
