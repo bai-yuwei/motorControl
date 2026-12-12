@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="710" viewBox="0 0 920 710" font-family="'Microsoft YaHei', sans-serif">
+  <rect width="920" height="710" fill="#fdfdfd"/>
+  <text x="460" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">M2 底板布局图 —— 300 × 200 × 5 mm 亚克力（俯视，比例 2.8 px/mm）</text>
+  <text x="460" y="44" text-anchor="middle" font-size="12" fill="#666">发单说明：切割 + 全部孔/槽一次加工；三组「长圆槽」吸收到货实物 ±2 mm 误差，无需返工补孔；单位 mm，坐标原点 = 板左下角</text>
+
+  <!-- 板体：SVG x = 40 + 2.8x_mm, y = 70 + 2.8(200 - y_mm) -->
+  <rect x="40" y="70" width="840" height="560" fill="#eef3f8" stroke="#4a6a8a" stroke-width="3"/>
+  <text x="52" y="92" font-size="12" fill="#4a6a8a">300 × 200 × 5 mm</text>
+
+  <!-- 角部固定孔 M3 ×4 -->
+  <g fill="#fff" stroke="#333" stroke-width="2">
+    <circle cx="68" cy="602" r="5"/><circle cx="852" cy="602" r="5"/>
+    <circle cx="68" cy="98" r="5"/><circle cx="852" cy="98" r="5"/>
+  </g>
+  <text x="795" y="626" font-size="11" fill="#555">角部 M3 ×4</text>
+
+  <!-- 电机 + 支架（左区）：中心 (85,100)，支架长圆槽 M4 ×4 -->
+  <rect x="194" y="287" width="168" height="126" rx="8" fill="#c9d6e4" stroke="#33506b" stroke-width="2"/>
+  <rect x="215" y="310" width="130" height="80" rx="5" fill="#8aa2bb"/>
+  <text x="278" y="355" text-anchor="middle" font-size="13" font-weight="bold" fill="#22364a">E1 电机+支架</text>
+  <text x="278" y="373" text-anchor="middle" font-size="11" fill="#22364a">中心 (85,100)</text>
+  <g fill="#fff" stroke="#b3541e" stroke-width="2.5">
+    <rect x="224" y="281" width="24" height="11" rx="5.5"/>
+    <rect x="308" y="281" width="24" height="11" rx="5.5"/>
+    <rect x="224" y="408" width="24" height="11" rx="5.5"/>
+    <rect x="308" y="408" width="24" height="11" rx="5.5"/>
+  </g>
+  <text x="278" y="440" text-anchor="middle" font-size="11" fill="#b3541e">支架长圆槽 M4×8 ×4（按实物校核）</text>
+
+  <!-- 绳轮 + 轴 -->
+  <circle cx="370" cy="350" r="22" fill="#e8e8e8" stroke="#555" stroke-width="3"/>
+  <text x="370" y="395" text-anchor="middle" font-size="11" fill="#555">绳轮 r8 (118,100)</text>
+
+  <!-- 腱绳路径（y=100 直线，俯视） -->
+  <line x1="392" y1="350" x2="812" y2="350" stroke="#c0392b" stroke-width="3"/>
+  <text x="500" y="340" font-size="11" fill="#c0392b">腱绳路径 y=100（俯视投影）</text>
+
+  <!-- 鞘管卡箍 ×2（各 M3 ×2） -->
+  <path d="M 460 350 L 560 350" stroke="#7d8a92" stroke-width="14" opacity="0.5"/>
+  <g fill="#fff" stroke="#2c6b48" stroke-width="2.5">
+    <circle cx="460" cy="403" r="5"/><circle cx="460" cy="369" r="5"/>
+    <circle cx="558" cy="403" r="5"/><circle cx="558" cy="369" r="5"/>
+  </g>
+  <text x="509" y="430" text-anchor="middle" font-size="11" fill="#2c6b48">鞘管卡箍 M3 ×2组 @(150,94)(185,94)(150,106)(185,106)</text>
+
+  <!-- 张力传感器立柱（绳线下方，z 高约 60，图上立柱底座） -->
+  <rect x="580" y="330" width="30" height="110" fill="#d9c79a" stroke="#a08a5a" stroke-width="2"/>
+  <g fill="#fff" stroke="#a08a5a" stroke-width="2.5">
+    <circle cx="594" cy="394" r="5"/><circle cx="594" cy="338" r="5"/>
+  </g>
+  <text x="594" y="460" text-anchor="middle" font-size="11" fill="#8a6d3b">张力传感器立柱 M3 ×2 @(198,90)(198,110)</text>
+
+  <!-- 关节轴承座 KP08 ×2：x=220，y=78 / 122 -->
+  <g fill="#b9c7d6" stroke="#33506b" stroke-width="2">
+    <rect x="641" y="361" width="30" height="90" rx="4"/>
+    <rect x="641" y="238" width="30" height="90" rx="4"/>
+  </g>
+  <g fill="#fff" stroke="#b3541e" stroke-width="2.5">
+    <rect x="644" y="440" width="9" height="20" rx="4.5"/>
+    <rect x="662" y="440" width="9" height="20" rx="4.5"/>
+    <rect x="644" y="249" width="9" height="20" rx="4.5"/>
+    <rect x="662" y="249" width="9" height="20" rx="4.5"/>
+  </g>
+  <circle cx="656" cy="350" r="10" fill="#fff" stroke="#333" stroke-width="3"/>
+  <text x="700" y="475" font-size="11" fill="#b3541e">KP08 长圆槽 M3×6 ×4（孔距 44 按实物）</text>
+  <text x="700" y="490" font-size="11" fill="#555">关节轴 φ8 沿 y 向，摆杆在 x-z 面摆动</text>
+  <text x="628" y="200" font-size="11" fill="#333">AS5600 托板 @轴外端</text>
+  <rect x="630" y="210" width="52" height="26" rx="3" fill="#3d8b5f"/>
+  <g fill="#fff" stroke="#2c6b48" stroke-width="2.5">
+    <circle cx="656" cy="226" r="5"/><circle cx="656" cy="254" r="5"/>
+  </g>
+
+  <!-- 摆杆俯视投影（扫描面内，y=100） -->
+  <rect x="656" y="339" width="150" height="22" rx="11" fill="#c8a165" opacity="0.55"/>
+  <text x="876" y="326" text-anchor="end" font-size="11" fill="#8a6d3b">摆杆 80 mm 投影（绕轴 ±45°）</text>
+
+  <!-- 接触目标支架 M9：立柱 ×2 y 偏出摆杆面 -->
+  <g fill="#fff" stroke="#7a5a9e" stroke-width="2.5">
+    <circle cx="838" cy="435" r="5"/><circle cx="838" cy="357" r="5"/>
+  </g>
+  <rect x="806" y="357" width="14" height="78" fill="#e2d7ee" stroke="#7a5a9e" stroke-width="1.5"/>
+  <rect x="794" y="322" width="84" height="42" rx="3" fill="#e2d7ee" stroke="#7a5a9e" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="876" y="516" text-anchor="end" font-size="11" fill="#7a5a9e">M9 接触支架：M3 ×2 @(285,86)(285,114)</text>
+  <text x="876" y="531" text-anchor="end" font-size="10" fill="#888">台面 40×30 可调高</text>
+
+  <!-- 弹簧锚点 -->
+  <circle cx="684" cy="462" r="5" fill="#555"/>
+  <text x="596" y="500" font-size="11" fill="#555">弹簧锚点 M3 @(230,65)</text>
+  <line x1="640" y1="494" x2="678" y2="466" stroke="#999" stroke-width="1"/>
+
+  <!-- HX711 -->
+  <rect x="344" y="505" width="92" height="59" rx="4" fill="#b8dcc0" stroke="#2c6b48" stroke-width="2"/>
+  <g fill="#fff" stroke="#2c6b48" stroke-width="2.5">
+    <circle cx="370" cy="534" r="5"/><circle cx="410" cy="534" r="5"/>
+  </g>
+  <text x="390" y="582" text-anchor="middle" font-size="11" fill="#2c6b48">HX711 M3 ×2 @(118,25)(132,25)</text>
+
+  <!-- 电气区（上边缘）：BTS7960 / F411 / DC 过孔 -->
+  <rect x="198" y="98" width="140" height="84" rx="4" fill="#d5b8d0" stroke="#7a5a9e" stroke-width="2"/>
+  <text x="268" y="140" text-anchor="middle" font-size="12" fill="#5a3a5e">BTS7960 @右上区</text>
+  <rect x="385" y="98" width="70" height="59" rx="4" fill="#c9d6e4" stroke="#33506b" stroke-width="2"/>
+  <text x="420" y="130" text-anchor="middle" font-size="12" fill="#22364a">F411</text>
+  <!-- F411 转接板隔离柱孔 ×4（洞洞板 40x60 @ F411 下方） -->
+  <g fill="#fff" stroke="#33506b" stroke-width="2.5">
+    <circle cx="364" cy="178" r="5"/><circle cx="476" cy="178" r="5"/>
+    <circle cx="364" cy="240" r="5"/><circle cx="476" cy="240" r="5"/>
+  </g>
+  <rect x="364" y="178" width="112" height="62" fill="none" stroke="#33506b" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="420" y="262" text-anchor="middle" font-size="11" fill="#33506b">F411 转接板隔离柱 M3 ×4 @(110,58)(155,58)(110,78)(155,78)</text>
+  <text x="420" y="277" text-anchor="middle" font-size="10" fill="#888">洞洞板/M1 打印转接板 + 排母（2×20），BlackPill 排针向下插入</text>
+  <circle cx="96" cy="130" r="11" fill="#fff" stroke="#333" stroke-width="2.5"/>
+  <text x="96" y="158" text-anchor="middle" font-size="11" fill="#333">DC ⌀8</text>
+  <text x="130" y="75" font-size="11" fill="#555">电气区：12V 电源线经 DC 过孔上板；6ULL 链路走 USART（板外）</text>
+
+  <!-- 孔表 -->
+  <rect x="40" y="640" width="840" height="60" rx="6" fill="#eef4fb" stroke="#9cb8d4"/>
+  <text x="54" y="660" font-size="12" fill="#2c3e50" font-weight="bold">孔表（M2 一次加工）：M3 ⌀3.2 通孔 ×13（角4 + AS5600 2 + 卡箍4 + 传感器立柱2 + 弹簧1）｜M3 长圆槽 3.2×6 ×4（KP08）｜M4 长圆槽 4×8 ×4（电机支架）｜M3 ×2（接触支架立柱）+ M3 ×2（HX711）｜⌀8 过孔 ×1</text>
+  <text x="54" y="678" font-size="12" fill="#8a6d3b">发单备注：长圆槽组（电机支架 / KP08）孔距按到货实物校核 ±2 mm；若实物超差，槽内调节吸收，无需返工。AS5600 托板与接触支架孔座随 M1 打印单出件。</text>
+  <text x="54" y="694" font-size="11" fill="#888">依据：hardware_design §0.2 + D14 信号链；比例 2.8 px/mm；矢量源 base_plate_layout.svg（可改坐标后重渲染）</text>
+</svg>
