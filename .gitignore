@@ -51,3 +51,7 @@ sims/results/
 # OS
 Thumbs.db
 .DS_Store
+
+# 大件外部资料不入库（D19：开源手指 STL 包仅参考，已核验不适用）
+docs/hardware/*.zip
+docs/hardware/~$*

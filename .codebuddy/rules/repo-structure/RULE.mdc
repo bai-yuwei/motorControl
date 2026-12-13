@@ -8,7 +8,7 @@ provider:
 
 # 仓库目录结构与文件归位规范
 
-依据：`docs/common/design_decisions.md` D11/D12（顶层与二级目录结构，D11 v0.5 撤销 hardware/）、`docs/common/architecture.md` §6。
+依据：`docs/common/design_decisions.md` D11/D12（顶层与二级目录结构，D11 v0.5 撤销 hardware/、v0.6 新增 structure/，D12 v0.5 撤销 docs/hardware/stl/）、D20、`docs/common/architecture.md` §6。
 
 ## 1. 顶层结构（唯一合法布局）
 
@@ -20,7 +20,8 @@ motorControl/
 ├── requirements.txt     # 阶段一 Python 依赖唯一入口
 ├── docs/                # 全部文档（二级布局见 §2a）
 ├── sims/                # 阶段一仿真全部工作（二级布局见 §2b）
-└── firmware/            # 全部目标机代码（F411 实时层 + 6ULL 工具层；二级布局任务⑥定稿）
+├── firmware/            # 全部目标机代码（F411 实时层 + 6ULL 工具层；二级布局任务⑥定稿）
+└── structure/           # 自研机械结构件（D20；布局见 §2c）
 ```
 
 ## 2a. docs/ 二级结构与归位表（D12）
@@ -40,7 +41,7 @@ docs/
 | 阶段二固件设计、标定与实测报告 | `docs/hardware/` | 与实物/硬件相关的一切文档 |
 | 最终控制方案对比报告 | `docs/` 根级 | 唯一根级文档例外（D12） |
 
-禁止将任何 .md 文档散落在 sims/、firmware/ 或仓库根级。
+禁止将任何 .md 文档散落在 sims/、firmware/、structure/ 或仓库根级。
 
 ## 2b. sims/ 二级结构与归位表（D12）
 
@@ -62,6 +63,21 @@ sims/
 | 仿真运行产物（诊断图、检查结果等可再生数据） | `sims/results/<子任务>/` | git 忽略不入库（D16），由 `sims/host/` 脚本重新生成 |
 | 仿真侧 C 源（控制内核等联调代码） | `sims/`（过渡规则） | 算法核心落位任务④定稿；在此之前新增 C 源暂放 `sims/` 顶层并在提交说明中注明 |
 
+## 2c. structure/ 结构与归位表（D20）
+
+```
+structure/
+├── gen_print_parts.py   # D19 结构件参数化生成器（manifold3d CSG，含自检）
+└── stl/                 # 生成产物（joint_frame / swing_arm / pulley，发单直接可用）
+```
+
+| 文件类型 | 归属位置 | 说明 |
+|---|---|---|
+| 自研机械结构件设计脚本（参数化建模/生成器） | `structure/` | 顶层，与 sims/ 脚本同级 |
+| 结构件 STL / 3MF 等可打印产物 | `structure/stl/` | 发代打印店直接可用的成品 |
+| 开源参考结构包（zip 等大件） | 不入库 | .gitignore 排除，仅作外形参考 |
+| 结构方案的说明性文档（选型理由、装配说明） | `docs/hardware/` | 文档仍归 docs/，structure/ 只放设计文件与产物，不放 .md |
+
 ## 3. 新增目录登记流程（强制）
 
 1. 说明新增目录的用途与理由；
@@ -74,8 +90,8 @@ sims/
 
 ## 4. 禁止事项
 
-- 禁止在 D11 v0.5 登记的三个功能目录（docs/、sims/、firmware/）之外新建顶层目录。
+- 禁止在 D11 v0.6 登记的四个功能目录（docs/、sims/、firmware/、structure/）之外新建顶层目录。
 - 禁止在 docs/、sims/ 下新建 D12 未登记的二级目录。
-- 禁止将说明性文档放入代码目录（firmware/、sims/）、将代码放入 docs/；硬件设计类内容（接线表、装配方案）一律以文档形式归 `docs/hardware/`（D18 v0.3 撤销 hardware/ 工程目录）。
+- 禁止将说明性文档放入代码目录（firmware/、sims/、structure/）、将代码放入 docs/；硬件设计类内容（接线表、装配方案）一律以文档形式归 `docs/hardware/`（D18 v0.3 撤销 hardware/ 工程目录；D20 起自研结构件设计文件与产物归顶层 `structure/`，D12 v0.4 曾在 docs/hardware/ 放代码的例外已撤销）。
 - 禁止提交构建产物（build/、*.o、*.elf 等）与运行数据（data/、logs/）。
 - 禁止在仓库根级堆放脚本或临时文件；临时实验产物一律不入库。

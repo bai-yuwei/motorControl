@@ -70,6 +70,7 @@ motorControl/
 │   ├── common/          # 跨阶段文档：architecture.md、design_decisions.md
 │   ├── sim/             # 阶段一：任务规划（plan_step*.md）、仿真实验报告
 │   └── hardware/        # 阶段二：固件设计、标定与实测报告
+│       └── datasheets/  # 外购器件资料快照（D12 v0.3）
 │                        # docs/ 根级仅放最终控制方案对比报告（任务⑪落位）
 ├── sims/                # 仿真（阶段一全部工作，二级布局见 D12）
 │   ├── plant/           # 被控对象模型（Python）：model.py（逐拍推进）+ params.py（参数数据类 + load_plant_params 参数文件加载器）+ elements/（pwm/friction/contact/sensing 纯函数环节模块，D15 v0.8 修订）
@@ -77,10 +78,11 @@ motorControl/
 │   ├── tests/           # pytest 单测
 │   ├── params/          # 参数与场景数据（D5/D6/D17 落地位）：params.json 权威参数文件 + scenarios/*.json 独立场景文件（各带 scenario_version）
 │   └── results/         # 仿真运行产物（诊断图等，git 忽略不入库，D16；按子任务分子目录）
-└── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
+├── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
+└── structure/           # 自研机械结构件（D20）：gen_print_parts.py 生成器 + stl/ 打印件产物
 ```
 
-顶层保持最小集（用户定稿，D11 v0.5：docs/sims/firmware 三个功能目录；hardware/ 工程目录已随 D18 v0.3 撤销）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。
+顶层保持最小集（用户定稿，D11 v0.6：docs/sims/firmware/structure 四个功能目录；hardware/ 工程目录已随 D18 v0.3 撤销）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。
 
 ## 7. 硬件部分（选型 / 采购 / 组装）
 
@@ -88,7 +90,7 @@ motorControl/
 |---|---|---|
 | H1 | 硬件选型（复用 D14 / `docs/hardware/hardware_design.md` 结论做最终确认） | ✅ 完成（2026-12-08 复用确认通过，预算数字勘误见 D14 v0.7） |
 | H2 | 电气层 PCB 底板设计与打样（D18，曾为子任务 3.2） | ❌ 已撤销（2026-12-12 用户拍板放弃定制 PCB：AI 生成绕线收敛差、复核成本高；KiCad 设计存档提交 547a9dd…114bf04；电气连接回归亚克力直插装配，接线表并入 H4，见 D18 v0.3） |
-| H3 | 采购 | 🔄 进行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 ST-Link/电源免购，见 `plan_step3.md` §2.1a/`purchase_records.md`；**H2 撤销后恢复洞洞板/DC 转线口径、删 PCB 打样条目、新增硅胶线/热缩管/铜柱**，可直接合单下单；到货验收待 H3 物料齐） |
+| H3 | 采购 | 🔄 进行中（2026-12-12：清单定稿 + SKU 逐件确认 + 复用件 ST-Link/电源免购，见 `plan_step3.md` §2.1a/`purchase_records.md`；**H2 撤销后恢复洞洞板/DC 转线口径、删 PCB 打样条目、新增硅胶线/热缩管/铜柱**；2026-12-13 D19：M1 改定制打印件（`structure/stl/` 三件套）、M6 改 KP08+φ8 光轴（修正 625ZZ 矛盾）、M5 改轴装扭簧），可直接合单下单；到货验收待 H3 物料齐） |
 | H4 | 组装 | ⬜ 未开始（依赖 H3 到货；电气装配按 D18 v0.3 接线表：F411 USB 供电+排针正插排母铜柱固定、BTS7960 铜柱平躺、压着杜邦端子/转接条、SWD 走板载 USB Bootloader） |
 
 - H3/H4 的详细内容（采购清单、接线表、验收判据等）在对应步骤专门规划时定稿（见 `plan_step3.md` 子任务 3.3/3.4 与 D18 v0.3），本文档暂不约束。
