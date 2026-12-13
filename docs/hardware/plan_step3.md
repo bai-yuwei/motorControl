@@ -24,7 +24,7 @@
 
 ### 2.1 完整采购清单（3.3 定稿基础，H1 确认时复核价格）
 
-合并来源：`docs/hardware/hardware_design.md` §四（电气件）+ §0.3（腱鞘传动件明细）。价格为 2026-12 估算区间；预算口径 ¥200–300（上限 300 元）。6ULL 板已持有，不计入。
+合并来源：`docs/hardware/hardware_design.md` §四（电气件）+ `docs/structure/structure_design.md` §0.3（腱鞘传动件明细）。价格为 2026-12 估算区间；预算口径 ¥200–300（上限 300 元）。6ULL 板已持有，不计入。
 
 **电气件**：
 
@@ -40,7 +40,7 @@
 | E8 | 功率电源 | 12 V ≥3 A 电源适配器（3C 认证；D14 §三/§3.1 信号链要求，原清单遗漏，采购清单定稿（3.3）时补入；接头口径随 D18 统一为 DC5.5×2.5，见 §2.1a E8 行） | 1 | 10–15 元 | 输出 12 V 实测、接头与板载 DC-005（5.5×2.5）试插确认、3C 标识；**若家中有 12V≥2.5A 适配器可复用，不计入预算** |
 | E9 | 焊接工具 | 电烙铁套装（恒温 60 W 级 + 焊锡丝 + 松香 + 热缩管少许；**条件采购：家中有烙铁则免购**）——E2–E6 模块排针需自行焊接方可接线 | 1 套 | 30–50 元 | 通电升温正常、焊锡丝含助焊剂芯；热缩管配套 |
 
-**腱鞘传动件**（`hardware_design.md` §0.3 明细）：
+**腱鞘传动件**（`docs/structure/structure_design.md` §0.3 明细）：
 
 | # | 部件 | 规格/获取方式 | 数量 | 约花费 | 到货验收判据 |
 |---|---|---|---|---|---|
@@ -132,7 +132,7 @@
 D15 schema 中标注"H3 实测"来源的字段（`docs/sim/plant_model.md` §4 / `docs/hardware/hardware_design.md` §四）：
 
 - `theta_s0` / `theta_eq` / `theta_contact`：标零与接触角（装配后实测）；
-- 回程弹簧几何/刚度参数（按 §0.2 行程匹配的实测值）；
+- 回程弹簧几何/刚度参数（按 `docs/structure/structure_design.md` §0.2 行程匹配的实测值）；
 - 鞘摩擦参数实测修正（若与手册值偏差大，登记偏差决策，不静默覆盖）。
 
 ## 3. 决策登记区
@@ -153,8 +153,8 @@ D15 schema 中标注"H3 实测"来源的字段（`docs/sim/plant_model.md` §4 /
 
 > **3.2 已撤销 + 3.3 可下单（2026-12-12 同日再调整）**：D18 v0.3 撤销定制 PCB（KiCad 设计存档提交 547a9dd…114bf04，`pcb_base_board.md` 作废留档），电气连接回归**亚克力直插装配**（F411 USB 供电+排针正插、BTS7960 铜柱平躺、压着杜邦端子+小洞洞板转接，接线表 `wiring_diagram.md`）。3.3 采购解除 PCB 依赖**可直接合单下单**（清单增删见状态表）；SKU 已逐件确认（`purchase_records.md` + xlsx）；E7/E8 复用免购。M2 底板布局图已定稿（`structure/drawings/base_plate_layout.svg`）。**2026-12-13 D19 结构修订**：开源手指 STL 核验不适用弃用，M1+M9 改定制打印六件套（`structure/stl/`，生成器 `gen_print_parts.py`），M6 改 KP08+φ8 光轴（修正 625ZZ/φ8 矛盾），M5 改轴装扭簧，AS5600 沉腔集成门架后壁（无独立托板）。3.4–3.6 ⬜。
 
-1. **先读**：本文件 → `docs/common/design_decisions.md`（重点 D14/D18 v0.3，辅以 D5/D6/D15/D17）→ `docs/hardware/wiring_diagram.md`（装配接线表）→ `docs/hardware/datasheets/`（器件资料快照）→ `docs/hardware/hardware_design.md`（§0 选型结论、§三 电气信号链）→ `docs/hardware/purchase_records.md`（购买与规格档案）。
+1. **先读**：本文件 → `docs/common/design_decisions.md`（重点 D14/D18 v0.3，辅以 D5/D6/D15/D17）→ `docs/hardware/wiring_diagram.md`（装配接线表）→ `docs/hardware/datasheets/`（器件资料快照）→ `docs/hardware/hardware_design.md`（§0 选型结论、§三 电气信号链）+ `docs/structure/structure_design.md`（§0.1–§0.3 结构）→ `docs/hardware/purchase_records.md`（购买与规格档案）。
 2. **认领任务**：**3.3 采购下单**——§2.1/§2.1a 清单 + D18 v0.3 增删项（删 PCB 打样与板级贴片件；恢复洞洞板小片+DC 转接线；新增 26AWG 硅胶线/2.54 压线壳/热缩管/M3 铜柱）更新 xlsx 后合单；3.4 装配按 `wiring_diagram.md` 接线表执行。
 3. **规划先行**：子子任务的接口/结构/协议变更先写决策（含理由与被拒备选），经用户确认后再实现（CODEBUDDY.md 硬性约束 3）。
 4. **完成后回写**：更新本文件状态表；同步 `docs/common/design_decisions.md` 与 `docs/common/architecture.md` §7（H1–H4 状态行）；按 decision-memory 规则收口检查单走变更清单 → 用户确认 → 中文提交。
-5. **纪律**：完成才勾选 ✅；文档/提交一律简体中文；采购与到货记录以本文件状态表为准，价格波动只需复核不重写决策；冒烟临时工程产物不入库；**目录纪律（D11 v0.5）**：顶层仅 docs/sims/firmware 三功能目录，硬件设计类内容（接线表、装配方案、采购档案）一律以文档形式归 `docs/hardware/`，不建 hardware/ 工程目录；firmware/ 只放目标机代码，互不混放。
+5. **纪律**：完成才勾选 ✅；文档/提交一律简体中文；采购与到货记录以本文件状态表为准，价格波动只需复核不重写决策；冒烟临时工程产物不入库；**目录纪律（D11 v0.7）**：顶层 docs/sims/hardware/software/structure 五功能目录（firmware/ 已拆分为 hardware/ + software/，D21），硬件设计类内容（接线表、装配方案、采购档案）一律以文档形式归 `docs/hardware/`，不建 hardware/ 工程目录；顶层 hardware/ 放 F411 实时层代码、software/ 放 6ULL 工具层代码，互不混放；硬件设计类文档归 docs/hardware/（电气）与 docs/structure/（结构）。

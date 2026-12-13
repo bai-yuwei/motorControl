@@ -47,7 +47,7 @@
 | k_env, c_env | 环境接触刚度、阻尼（不确定参数） | N·m/rad, N·m·s/rad |
 | F_sheath | 鞘摩擦折算到腱绳的等效轴向阻力 | N |
 
-约定：θ_j = 0 为自由下垂位（hardware_design L46 零位口径）；腱绳单向受拉，关节「正向」= 电机主动收绳方向，「反向」= 弹簧复位方向。
+约定：θ_j = 0 为自由下垂位（structure_design §0.2 零位口径，原 hardware_design L46）；腱绳单向受拉，关节「正向」= 电机主动收绳方向，「反向」= 弹簧复位方向。
 
 ## 3. 模型方程（逐环节）
 
@@ -100,7 +100,7 @@ $$\tau_{load} = r \cdot (T + F_{sheath})$$
 $$J_j \frac{d\omega_j}{dt} = L_{arm} T + \tau_s(\theta_j) + \tau_g(\theta_j) - \tau_{fr,j}(\omega_j) - \tau_{env}$$
 
 - 回程弹簧：$\tau_s = -k_s (\theta_j - \theta_{s0}) - \tau_{pre} \cdot \mathrm{sgn}(\theta_j - \theta_{eq})$（θ_{s0} 为弹簧自由位对应角，θ_{eq} 为预紧方向翻转的平衡角，两参数见 §4.2；完整公式口径为 2.4 实现时用户拍板，τ_pre 物理方向待 H3 实测装配后确认）。
-- 重力矩（垂直平面）：$\tau_g = -m g L_c \sin(\theta_j)$。θ_j=0 为自由下垂位（hardware_design §0.2 零位标定口径）时质心力臂为零、重力矩为零；负号表恢复力矩——θ_j>0（收绳抬起方向）时重力矩为负、指向下垂位，悬挂平衡稳定。关节轴水平安装、摆杆在垂直平面内摆动（structure/drawings/tendon_schematic.png 结构侧视）。
+- 重力矩（垂直平面）：$\tau_g = -m g L_c \sin(\theta_j)$。θ_j=0 为自由下垂位（structure_design §0.2 零位标定口径）时质心力臂为零、重力矩为零；负号表恢复力矩——θ_j>0（收绳抬起方向）时重力矩为负、指向下垂位，悬挂平衡稳定。关节轴水平安装、摆杆在垂直平面内摆动（structure/drawings/tendon_schematic.png 结构侧视）。
 - 关节轴承摩擦：$\tau_{fr,j} = b_j \omega_j + \tau_{cj} \cdot \mathrm{sgn}(\omega_j)$。
 - 环境接触（不确定参数）：$\tau_{env} = k_{env} \theta_{pen} + c_{env} \dot{\theta}_{pen}$，θ_pen 为摆杆侵入接触面的角度（θ_j 超过接触面位置时的穿透量；无接触时 τ_env = 0）。k_env/c_env 为摄动参数（见 §4.3）。
 

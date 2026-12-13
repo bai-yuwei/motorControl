@@ -1,6 +1,6 @@
 # 设计决策清单（接口级契约）
 
-- 状态：**v1.5（新增 D20 顶层 `structure/` 目录：D19 自研结构件产物迁入，回退 D12 v0.4 的 docs/hardware/stl/ 落位；含 v1.4 的 D19 关节机构结构方案）**（D18 v0.3 撤销定制 PCB 改亚克力直插装配 + D11 v0.5 回退 hardware/；含 v1.2 的 D18 v0.2 定稿与 D14 v0.7 修订、v1.0 的 D17 记录）
+- 状态：**v1.6（新增 D21 目录重构：docs/structure/ 结构文档拆分 + 顶层 firmware/ 拆 hardware/ + software/；含 v1.5 的 D20 structure/ 顶层目录与 v1.4 的 D19 关节机构结构方案）**（D18 v0.3 撤销定制 PCB 改亚克力直插装配 + D11 v0.5 回退 hardware/；含 v1.2 的 D18 v0.2 定稿与 D14 v0.7 修订、v1.0 的 D17 记录）
 - 范围：仅接口级契约。帧格式、传输协议等在「后置决策清单」所列子任务中确定。
 - 作用：本文档是仿真宿主、主机单测、固件三个调用方对「算法核心」理解的唯一依据。
 
@@ -54,23 +54,25 @@
 ### D10 模块边界（概念层约束，物理目录映射见 D11）
 - 仿真侧（sims/）：只调用算法核心，不实现控制律。
 - 算法核心：无任何硬件依赖；物理位置随二级目录设计确定。
-- 嵌入式侧（firmware/）：只含驱动、时序与安全。
+- 嵌入式侧（顶层 `hardware/` + `software/`，D21 由 firmware/ 拆分）：hardware/ 存 F411 实时层（裸机/驱动/时序/安全），software/ 存 6ULL 工具层（上位机/记录/调参）。
 - 工具与分析职能：不参与控制回路；物理位置随二级目录设计确定。
 
 ### D11 顶层目录结构（用户定稿）
-- 顶层功能目录：docs/（文档）、sims/（仿真）、firmware/（实际嵌入式代码）；根级工程文件：README.md、.gitignore、requirements.txt（阶段一 Python 依赖入口）。
-- firmware/ 承载全部目标机代码（F411 实时层 + 6ULL 工具层，MCU 型号 v0.6 由 D14 变更）；阶段一全部仿真侧工作位于 sims/。
+- 顶层功能目录：docs/（文档）、sims/（仿真）、hardware/（嵌入式实时层）、software/（工具层）、structure/（自研结构件）；根级工程文件：README.md、.gitignore、requirements.txt（阶段一 Python 依赖入口）。
+- 目标机代码 v0.7（D21）由单一 firmware/ 拆为顶层 `hardware/`（F411 实时层）+ `software/`（6ULL 工具层）；阶段一全部仿真侧工作位于 sims/。
 - 二级目录设计整体后置：算法核心、测试、第三方库、参数与场景数据的物理位置在任务②/③/⑤规划时确定；本决策只锁定顶层，不预设任何二级结构。
 - data/、logs/ 等运行输出不入库（.gitignore 已排除）。
 - 修订（v0.3）：顶层结构不变；docs/ 与 sims/ 的二级布局由 D12 定稿，原「任务②/③/⑤分摊」口径中 docs/ 与 sims/ 部分在任务②一次定稿。
 - 修订（v0.4，步骤③ 3.2，2026-12-12 定稿；**同日 v0.5 撤销**）：曾新增顶层 `hardware/` 功能目录承载 KiCad 工程；因放弃定制 PCB 方案（见 D18 v0.3 撤销），本修订**作废**，顶层维持三功能目录（docs/sims/firmware）。相关规范（CODEBUDDY.md 约束 1、architecture §6、README 结构表、repo-structure/RULE.mdc）已同步回退。
 - 修订（v0.6，步骤③ 3.3，2026-12-13，用户指令）：新增顶层功能目录 **`structure/`**（自研机械结构件设计文件与 STL 产物，见 D20）；顶层为四功能目录 **docs/、sims/、firmware/、structure/**。
+- 修订（v0.7，步骤③ 3.3，2026-12-13，用户指令，见 D21）：顶层 `firmware/` 拆分为 **`hardware/`（F411 实时层代码）+ `software/`（6ULL 工具层代码）** 两目录；顶层为六功能目录 **docs/、sims/、hardware/、software/、structure/**（注：此 `hardware/` 为阶段二目标机代码目录，与 v0.5 撤销的 KiCad 工程 `hardware/`、文档目录 `docs/hardware/` 语义不同，不复用旧路径内容）。
 
 ### D12 二级目录布局（docs/ 与 sims/，任务②定稿）
-- **docs/ 二级目录**（三类）：
+- **docs/ 二级目录**（三类，v0.6 修订后四类）：
   - `docs/common/`：跨阶段文档（architecture.md、design_decisions.md 迁入）；
   - `docs/sim/`：阶段一文档（任务规划 plan_step*.md、仿真实验报告）；
-  - `docs/hardware/`：阶段二文档（固件设计、标定与实测报告）；
+  - `docs/hardware/`：阶段二电气文档（电气选型、接线表、标定与实测报告）；
+  - `docs/structure/`：阶段二结构文档（关节机构结构设计，D21 自 hardware_design §0.1–§0.3 拆出）；
   - `docs/` 根级：仅允许放最终三方案对比报告（任务⑩产出时落位，混合仿真与实测数据，不归任何一类）。
 - **sims/ 二级目录**（四类）：
   - `sims/plant/`：被控对象模型（Python）；
@@ -80,6 +82,7 @@
 - 算法核心（纯 C 控制内核）的物理落位不在本决策范围，留给任务③定稿。
 - 修订（v0.3，步骤③ 3.2，2026-12-12）：`docs/hardware/` 下新增二级目录 **`datasheets/`**（外购器件资料库：核心板引脚图/尺寸图、模块引脚定义、器件手册快照），理由——PCB 设计（D18）需要稳定的本地资料输入，外链（Gitee/商品页）可能失效；二级布局其余不变。
 - ~~修订（v0.4，步骤③ 3.3，2026-12-13）：`docs/hardware/` 下新增三级目录 `stl/` 与生成器脚本~~——**已撤销（v0.5，同日 D20）**：自研结构件产物（STL + 生成器）改迁顶层 **`structure/`** 目录（见 D20），docs/ 恢复纯文档定位，「docs/ 不放代码」例外随之删除。
+- 修订（v0.6，步骤③ 3.3，2026-12-13，用户指令，D21）：`docs/` 二级新增 **`docs/structure/`**（阶段二结构文档，`structure_design.md` 自 hardware_design.md §0.1–§0.3 拆出），docs/ 二级由三类变四类；其余不变。
 - 理由：文档按「跨阶段 / 阶段一 / 阶段二」三类区分，避免阶段二启动后 docs/ 根级混杂难检索；sims/ 侧按职责分层（模型 / 宿主 / 测试 / 数据），与 D10 模块边界一一对应；参数与场景数据入 `sims/params/` 满足 D5「单一权威参数文件」的可寻址性。
 - 被拒备选：docs/ 不分二级（阶段二文档堆积后检索成本高）；实物类目录命名 `real/`（语义含糊，改用 `hardware/` 更直接）；docs/sim/ 命名 `docs/sims/`（与顶层 sims/ 保持单复数一致更易混淆，统一用单数）。
 
@@ -97,7 +100,7 @@
 - 选型结论（用户 2026-12-05 拍板，同日二轮修订加入腱鞘传动结构）：
   - **电机**：JGB37-520 有刷直流减速电机（新永泰），12 V，减速比 **1:56**（二轮修订，原 1:90 因绳速不足被拒），带霍尔 AB 增量编码器（电机轴 11 PPR → 输出轴 616 PPR/相，四倍频 2464 counts/转）。
   - **驱动器**：BTS7960（IBT-2 全桥模块），16 mΩ RDS(on)，芯片级死区 ~250 ns，电流检测比例 1/8.5。
-  - **传动结构**：**单腱鞘腱驱动**——电机输出轴装绳轮（r≈6–8 mm），经鞘管内腱绳驱动摆杆指骨（长 80 mm，行程 ±45°），回程弹簧维持腱张力；模拟灵巧手单关节。鞘管分布摩擦（迟滞）、腱弹性、反向空程随此结构实体化，进入 2.3 建模范围。结构分拆与可视化图见 `docs/hardware/hardware_design.md` §0.2（`structure/drawings/tendon_schematic.png`）；传动件全部采购现成标准件 + 开源 STL 代打印，零机械加工要求，明细清单见同文档 §0.3。
+  - **传动结构**：**单腱鞘腱驱动**——电机输出轴装绳轮（r≈6–8 mm），经鞘管内腱绳驱动摆杆指骨（长 80 mm，行程 ±45°），回程弹簧维持腱张力；模拟灵巧手单关节。鞘管分布摩擦（迟滞）、腱弹性、反向空程随此结构实体化，进入 2.3 建模范围。结构分拆与可视化图见 `docs/structure/structure_design.md` §0.2（`structure/drawings/tendon_schematic.png`）；传动件全部现成标准件 + 定制打印件（D19），零机械加工要求，明细清单见同文档 §0.3。
   - **双编码器配置**：电机侧霍尔编码器（自带）+ 关节轴 AS5600 磁编码器（12 bit 绝对式，I2C）；两路角度差 = 腱弹性变形 + 鞘摩擦损耗的直接可观测量。
   - **观测传感器增补**（用户 2026-12-05 拍板，支撑控制结果评判体系）：腱绳锚点微型称重传感器 + HX711（张力直接测量，鞘摩擦/腱弹性辨识）；摆杆末端指尖面 FSR 薄膜压阻（接触力，柔顺交互实验评判）。两者均为观测/评判用途，不进控制环（若未来用于力控闭环，属控制律路线变更，任务④规划）。明确排除：IMU、额外编码器、六维力传感器。
   - **MCU**：**STM32F411CEU6**（Black Pill，100 MHz Cortex-M4F + 硬件 FPU）——**推翻原「STM32F103」既定口径**。
@@ -117,7 +120,7 @@
   - GD32F103/CH32F203/CH32V103：均无 FPU 或需换工具链，不解决浮点问题。
 - 电气信号链：12 V 功率级 → BTS7960 → 电机；F411 TIM1 双 PWM（RPWM/LPWM，u∈[-1,+1] 映射）→ 驱动器；电机侧霍尔 AB 开集输出（10 kΩ 上拉）→ TIM3/TIM4 编码器模式；关节侧 AS5600 → I2C；BTS7960 电流检测输出 → ADC（仅监测/保护，不入控制律，步骤⑨标定后再评估）；F411 ↔ 6ULL USART 调试链路不进控制环（D9）。详见 `docs/hardware/hardware_design.md` §三。
 - 对既有决策的影响：D1（步长）、D2（归一化占空比）、D3（算法核心纪律）、D4（float）、D9（闭环自治）**全部保留**——F411 平台上直接成立；被推翻的仅是各文档中「F103/无 FPU 预算」表述，已全局同步改为 F411。
-- 详细文档：`docs/hardware/hardware_design.md`（腱鞘传动结构决策记录、候选对比表、需求约束与默认假设清单、电气信号链、标称参数表、MCU 算力分析附录）；标称参数为手册值，标注待步骤⑨辨识回流修正。
+- 详细文档：`docs/hardware/hardware_design.md`（候选对比表、需求约束与默认假设清单、电气信号链、标称参数表、MCU 算力分析附录）+ `docs/structure/structure_design.md`（腱鞘传动结构决策记录、结构组成可视化、传动件清单，D21 拆出）；标称参数为手册值，标注待步骤⑨辨识回流修正。
 
 ### D15 对象模型方程形式与参数化（任务②子子任务 2.3 定稿，v0.7 新增）
 
@@ -212,6 +215,19 @@
 - 被拒备选：① 放 `firmware/`（语义为「目标机代码」，机械结构件混入破坏其定义）；② 维持 `docs/hardware/stl/`（用户明确否决，且代码入 docs 违反归位纪律）；③ 并入 `sims/`（sims 专指阶段一仿真，职责混淆）。
 - 同步修订：D11 顶层结构四目录（docs/sims/firmware/structure）、D12 回退 v0.4（撤销 docs/hardware/stl/ 登记）、architecture.md §6 目录树、README 仓库结构表、repo-structure 归位表、CODEBUDDY.md 硬性约束 1、D19 路径引用、`plan_step3.md`/`hardware_design.md`/`purchase_records.md`/`purchase_list.xlsx` 中 STL 路径。
 - 状态：**已定稿（用户指令即确认）**；目录落地与全部引用改写在本次变更内完成。
+
+### D21 目录重构：docs/structure 文档拆分 + firmware 拆 hardware/software（步骤③ 3.3，用户 2026-12-13 指令定稿）
+
+- 背景：用户 2026-12-13 提出三点目录重构：① `docs/` 下新增结构文档目录，把结构部分文档归入；② 原 `docs/hardware/hardware_design.md` 混合电气选型与机械结构，拆分文档分别归位；③ 顶层 `firmware/` 改为 `hardware/` + `software/` 两目录。
+- 决策：
+  1. **新增 `docs/structure/`**（阶段二结构文档目录，与 docs/hardware 电气文档并列）：`hardware_design.md` §0.1 传动结构决策记录、§0.2 结构组成与可视化、§0.3 腱鞘传动件采购清单整体迁出为 **`docs/structure/structure_design.md`**（关节机构结构设计文档，含结构件与电气侧接口约定附录）；`hardware_design.md` 保留电气选型/候选对比/需求约束/电气信号链/标称参数表/评判体系/MCU 算力等电气与总体内容（§0.2 传动结构行改指向结构文档）。
+  2. **顶层 firmware/ 拆分**：`firmware/`（原仅 .gitkeep 占位，无代码迁移负担）删除，新建顶层 **`hardware/`**（F411 实时层：裸机固件、驱动、时序、安全）与 **`software/`**（6ULL 工具层：上位机、数据记录、调参、对拍工具）两目录，各含 .gitkeep 占位；二级布局仍后置任务⑥定稿。
+  3. 交叉引用全量改写：`hardware_design.md §0.2/§0.3` → `structure_design.md §0.2/§0.3`；`firmware/` → `hardware/ + software/`（涉及 D10/D11、architecture §6、README 结构表、CODEBUDDY.md 约束 1、repo-structure 归位表、plan_step3 纪律段、datasheets 引用）。
+- 理由：结构文档与电气文档职责分离，与顶层 `structure/`（设计文件/产物）形成「文档在 docs/structure、工程在 structure/」对称；firmware 单目录混放实时层与工具层两类目标机代码，按运行平台（MCU vs ARM Linux）拆分边界更清晰，符合 D10「实时层/工具层」既有分层。
+- 被拒备选：① 结构文档留在 docs/hardware（用户明确要求单列，且与电气文档职责混淆）；② 顶层保留 firmware 仅在其下分 hardware/software 二级（用户明确要顶层两目录，且 firmware 名与「硬件」语义易与顶层 hardware/ 冲突）；③ hardware_design 不拆只加索引（拆分更彻底，避免单文档跨职责）。
+- 命名说明：顶层 `hardware/` 为阶段二**目标机代码目录**，与 D11 v0.5 撤销的 KiCad 工程 `hardware/`（已删）、文档目录 `docs/hardware/`（电气文档）三者路径/语义各不同，不冲突。
+- 同步修订：D11 v0.7（顶层六目录）、D12（docs/ 二级新增 structure/）、architecture §6 目录树、README 仓库结构表、repo-structure 归位表、CODEBUDDY.md 硬性约束 1、hardware_design.md 与 structure_design.md 互引、plan_step3.md 引用。
+- 状态：**已定稿（用户指令即确认）**；目录落地、文档拆分与全部引用改写在本次变更内完成。
 
 | 决策 | 规划时点 |
 |---|---|

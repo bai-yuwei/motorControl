@@ -67,13 +67,15 @@ graph LR
 |---|---|
 | `docs/common/` | 跨阶段文档：设计决策、架构 |
 | `docs/sim/` | 阶段一文档：任务规划（plan_step*.md）、仿真实验报告 |
-| `docs/hardware/` | 阶段二文档：固件设计、标定与实测报告 |
+| `docs/hardware/` | 阶段二电气文档：电气设计、接线表、标定与实测报告 |
+| `docs/structure/` | 阶段二结构文档：关节机构结构设计（D21） |
 | `sims/plant/` | 被控对象模型（Python） |
 | `sims/host/` | 仿真宿主 |
 | `sims/tests/` | 仿真侧单元测试（pytest） |
 | `sims/params/` | 参数与场景 JSON（D5/D6 落地位） |
 | `sims/results/` | 仿真运行产物（诊断图等；git 忽略不入库，D16） |
-| `firmware/` | 嵌入式代码：STM32F411 实时层 + i.MX6ULL 工具（阶段二） |
+| `hardware/` | F411 实时层代码：裸机固件、驱动、时序、安全（阶段二，D21 拆自 firmware/） |
+| `software/` | 6ULL 工具层代码：上位机、数据记录、调参、对拍工具（阶段二，D21 拆自 firmware/） |
 | `structure/` | 自研机械结构件（D20）：打印件生成器 + `stl/` 发单产物 + `drawings/` 结构图纸 |
 
 ## 环境要求

@@ -69,8 +69,9 @@ motorControl/
 ├── docs/                # 文档（二级布局见 D12）
 │   ├── common/          # 跨阶段文档：architecture.md、design_decisions.md
 │   ├── sim/             # 阶段一：任务规划（plan_step*.md）、仿真实验报告
-│   └── hardware/        # 阶段二：固件设计、标定与实测报告
-│       └── datasheets/  # 外购器件资料快照（D12 v0.3）
+│   ├── hardware/        # 阶段二：电气设计、接线表、标定与实测报告
+│   │   └── datasheets/  # 外购器件资料快照（D12 v0.3）
+│   └── structure/       # 阶段二：结构文档（structure_design.md，D21）
 │                        # docs/ 根级仅放最终控制方案对比报告（任务⑪落位）
 ├── sims/                # 仿真（阶段一全部工作，二级布局见 D12）
 │   ├── plant/           # 被控对象模型（Python）：model.py（逐拍推进）+ params.py（参数数据类 + load_plant_params 参数文件加载器）+ elements/（pwm/friction/contact/sensing 纯函数环节模块，D15 v0.8 修订）
@@ -78,11 +79,12 @@ motorControl/
 │   ├── tests/           # pytest 单测
 │   ├── params/          # 参数与场景数据（D5/D6/D17 落地位）：params.json 权威参数文件 + scenarios/*.json 独立场景文件（各带 scenario_version）
 │   └── results/         # 仿真运行产物（诊断图等，git 忽略不入库，D16；按子任务分子目录）
-├── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
+├── hardware/            # F411 实时层代码（裸机固件/驱动/时序/安全，D21 拆自 firmware/；二级布局任务⑥定稿）
+├── software/            # 6ULL 工具层代码（上位机/记录/调参/对拍，D21 拆自 firmware/；二级布局任务⑥定稿）
 └── structure/           # 自研机械结构件（D20）：gen_print_parts.py + stl/ 打印件 + drawings/ 结构图纸
 ```
 
-顶层保持最小集（用户定稿，D11 v0.6：docs/sims/firmware/structure 四个功能目录；hardware/ 工程目录已随 D18 v0.3 撤销）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。
+顶层保持最小集（用户定稿，D11 v0.7：docs/sims/hardware/software/structure 五个功能目录；原 firmware/ 已随 D21 拆为 hardware/+software/；KiCad 工程 hardware/ 目录曾随 D18 v0.3 撤销，与本代码目录 hardware/ 语义不同）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。
 
 ## 7. 硬件部分（选型 / 采购 / 组装）
 

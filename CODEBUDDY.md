@@ -5,7 +5,7 @@
 
 ## 硬性约束
 
-1. **目录结构**：顶层功能目录 `docs/`（文档）、`sims/`（仿真）、`firmware/`（嵌入式代码）、`structure/`（自研机械结构件，D20）与根级 `README.md`、`.gitignore`、`requirements.txt`；docs/ 与 sims/ 的二级布局由 D12 定稿（docs: common/sim/hardware；sims: plant/host/tests/params），structure/ 布局见 D20（gen_print_parts.py + stl/）。硬件文档与接线表一律归 `docs/hardware/`，不建 `hardware/` 工程目录（D11 v0.5 撤销）；自研结构件设计文件与 STL 归 `structure/`，docs/ 不放代码（D20 撤销 D12 v0.4 例外）。
+1. **目录结构**：顶层功能目录 `docs/`（文档）、`sims/`（仿真）、`hardware/`（F411 实时层代码）、`software/`（6ULL 工具层代码）、`structure/`（自研机械结构件，D20）与根级 `README.md`、`.gitignore`、`requirements.txt`；docs/ 与 sims/ 的二级布局由 D12 定稿（docs: common/sim/hardware/structure；sims: plant/host/tests/params），structure/ 布局见 D20（gen_print_parts.py + stl/ + drawings/）。电气文档与接线表归 `docs/hardware/`、结构文档归 `docs/structure/`（D21）；原 `firmware/` 已拆为顶层 `hardware/` + `software/`（D21）；自研结构件设计文件与 STL 归 `structure/`，docs/ 不放代码（D20 撤销 D12 v0.4 例外）。
    - 新增/移动任何文件必须按 `.codebuddy/rules/repo-structure/RULE.mdc` 的归位表存放，禁止放置于规范外位置。
    - **禁止随意创建目录**：任何目录的新增/重命名/移动/删除都必须同步更新全部规范（决策清单、architecture.md §6、README、归位规则，见 `.codebuddy/rules/dir-sync/RULE.mdc`），经用户确认后才能落目录。
 2. **语言**：任何文档、代码注释、提交信息一律简体中文（细则见 `.codebuddy/rules/docs-language/RULE.mdc`）。
