@@ -68,13 +68,15 @@ sims/
 ```
 structure/
 ├── gen_print_parts.py   # D19 结构件参数化生成器（manifold3d CSG，含自检）
-└── stl/                 # 生成产物（joint_frame / swing_arm / pulley，发单直接可用）
+├── stl/                 # 生成产物（主机构 3 件 + M9 支架 3 件，发单直接可用）
+└── drawings/            # 自研结构图纸（tendon_schematic、base_plate_layout 的 svg/png）
 ```
 
 | 文件类型 | 归属位置 | 说明 |
 |---|---|---|
 | 自研机械结构件设计脚本（参数化建模/生成器） | `structure/` | 顶层，与 sims/ 脚本同级 |
 | 结构件 STL / 3MF 等可打印产物 | `structure/stl/` | 发代打印店直接可用的成品 |
+| 结构图纸（传动示意图、底板切割布局图等发单输入图） | `structure/drawings/` | 结构交付物，随 D20 自 docs/hardware/ 迁入 |
 | 开源参考结构包（zip 等大件） | 不入库 | .gitignore 排除，仅作外形参考 |
 | 结构方案的说明性文档（选型理由、装配说明） | `docs/hardware/` | 文档仍归 docs/，structure/ 只放设计文件与产物，不放 .md |
 

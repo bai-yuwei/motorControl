@@ -17,7 +17,7 @@
 
 - 40×40 mm，折边 47 mm 高，厚 1.5 mm
 - 电机贴合面：6 孔对 Ø31 PCD（M3.5）
-- **底面 2×Ø3.5 孔，孔距 24×30 mm** → 底板 M4 长圆槽按此设计（±2 mm 吸收，见 base_plate_layout.svg）
+- **底面 2×Ø3.5 孔，孔距 24×30 mm** → 底板 M4 长圆槽按此设计（±2 mm 吸收，见 structure/drawings/base_plate_layout.svg）
 
 ## 电气要点（D14/D18）
 

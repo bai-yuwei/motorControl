@@ -79,7 +79,7 @@ motorControl/
 │   ├── params/          # 参数与场景数据（D5/D6/D17 落地位）：params.json 权威参数文件 + scenarios/*.json 独立场景文件（各带 scenario_version）
 │   └── results/         # 仿真运行产物（诊断图等，git 忽略不入库，D16；按子任务分子目录）
 ├── firmware/            # 嵌入式代码：F411 实时层 + 6ULL 工具层（阶段二，二级布局任务⑥定稿）
-└── structure/           # 自研机械结构件（D20）：gen_print_parts.py 生成器 + stl/ 打印件产物
+└── structure/           # 自研机械结构件（D20）：gen_print_parts.py + stl/ 打印件 + drawings/ 结构图纸
 ```
 
 顶层保持最小集（用户定稿，D11 v0.6：docs/sims/firmware/structure 四个功能目录；hardware/ 工程目录已随 D18 v0.3 撤销）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。

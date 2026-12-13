@@ -27,9 +27,9 @@
 
 ## 0.2 结构组成与可视化
 
-结构侧视图见下图（同目录 `tendon_schematic.png`，矢量原图 `tendon_schematic.svg`）：
+结构侧视图见下图（`structure/drawings/`，矢量原图同名 .svg）：
 
-![单腱鞘腱传动关节结构示意图](tendon_schematic.png)
+![单腱鞘腱传动关节结构示意图](../../structure/drawings/tendon_schematic.png)
 
 **结构组成分拆**（按信号/力流顺序）：
 

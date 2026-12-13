@@ -74,7 +74,7 @@ graph LR
 | `sims/params/` | 参数与场景 JSON（D5/D6 落地位） |
 | `sims/results/` | 仿真运行产物（诊断图等；git 忽略不入库，D16） |
 | `firmware/` | 嵌入式代码：STM32F411 实时层 + i.MX6ULL 工具（阶段二） |
-| `structure/` | 自研机械结构件（D20）：打印件生成器 + `stl/` 发单产物 |
+| `structure/` | 自研机械结构件（D20）：打印件生成器 + `stl/` 发单产物 + `drawings/` 结构图纸 |
 
 ## 环境要求
 
