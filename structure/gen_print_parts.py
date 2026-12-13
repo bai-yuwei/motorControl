@@ -1,9 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-dc-servo-lab 关节机构定制打印件生成器（D19）
-依据：docs/hardware/hardware_design.md §0.2 腱鞘传动结构 + KP08 标准轴承座实测尺寸。
+dc-servo-lab 关节机构定制打印件生成器（D19 v0.7）
+依据：docs/structure/structure_design.md §0.2 腱鞘传动结构 + KP08 标准件实测尺寸。
 原则：精密配合（轴承孔）全部交给 KP08 标准件；打印件只开螺栓孔/热熔螺母孔并留装配间隙。
 输出：structure/stl/*.stl（二进制 STL，单位 mm，Z 轴朝上，底面 Z=0 贴打印床）。
+
+v0.7（2026-12-13 用户拍板：①锄头脚做成一体 ②放弃戳穿实验）：
+  · swing_arm 腹侧加一体 45° 楔形压脚——θ=45° 工作位时脚底恰转成水平面
+    （z=102、x∈[48,64]），正面平压台上样品 = 真实指腹按压工况；
+  · M9 由「背墙+台面+压板+出口柱」四件合并为单件 target_platform（实心矮台
+    + 顶部东侧出绳柱头）；戳穿槽 / 三档承托销 / 压板全部删除；
+  · 鞘管走线：绳轮上缘切线 z=34 → 卡箍×2（y=-13 侧）→ 缓弯升至 z=116 →
+    平台柱头 Ø4.3 孔穿入终止 → 腱绳自柱头 -X 面 (66,-13,116) 出绳→尖端锚孔；
+  · 电机轴线沿 Y（水平、平行关节轴、垂直摆动面）——绳轮须在 X-Z 摆动面内转，
+    腱绳才能沿 X 水平切出；电机若沿 X 指向关节，绳轮在 Y-Z 面转、腱绳只能
+    侧向出绳再 90° 硬拐（摩擦+侧向力双坏），故必须横放。
 
 标准件尺寸（已核实）：
   KP08 立式轴承座：螺栓孔距 42mm（沿座长 55 方向=X）、孔径 M5、base-to-center 15mm、
@@ -12,25 +23,34 @@ dc-servo-lab 关节机构定制打印件生成器（D19）
   AS5600 模块 PCB 22×23×1.6、芯片凸出约 1.75；配套磁铁 Ø6×2（径向充磁）
 
 装配坐标系（所有件同系，便于核对）：
-  底板面 z=0；关节轴心 (x=0, z=75)，轴沿 Y；摆杆绕轴在 X-Z 平面内摆动（示意图侧视一致）。
-  joint_frame 一体打印：底板(76×108×6) + 两座塔（y[14,54]/[-54,-14]，z[6,89]，宽 x±38）
+  底板面 z=0；关节轴心 (x=0, z=75)，轴沿 Y；摆杆绕轴在 X-Z 平面内摆动。
+  joint_frame 一体打印：底板(88×108×6) + 两座塔（y[14,54]/[-54,-14]，z[6,89]，宽 x±38）
     + 底部连梁（z[6,20]，y[-14,14]）。
-    每塔开 KP08 承槽（x[-28,28]，y[14,48]/[-48,-14]，z[60,89]，朝内侧+顶敞开）：
-    KP08 坐槽底 z=60（base-to-center 15 → 轴心 z=75），2×M5×16 螺栓 + M5 热熔螺母
-    锁槽底（孔 x=±21, y=±31）；座顶与塔顶 z=89 平齐。
-    +Y 塔后壁 y[48,54]：轴穿孔 Ø9（y[46.5,55]）+ 外侧 AS5600 沉腔 23(X)×24(Z)×2.5
+    每塔开 KP08 承槽（x[-28,28]，z[60,89]，朝内侧+顶敞开）：KP08 坐槽底 z=60
+    （base-to-center 15 → 轴心 z=75），2×M5×16 螺栓 + M5 热熔螺母锁槽底
+    （孔 x=±21, y=±31）；座顶与塔顶 z=89 平齐。
+    +Y 塔后壁 y[48,54]：轴穿孔 Ø9 + 外侧 AS5600 沉腔 23(X)×24(Z)×2.5
     （y[51.5,54]，PCB 背面与壁外侧面平齐、芯片伸入 Ø9 孔）+ 腔底 2×M2.5 自攻孔。
     -Y 塔镜像，仅承槽+轴穿孔。
   轴 φ8×93（y[-46,47]）：KP08 内圈顶丝锁轴；+Y 端 y[47,49] 粘磁铁 Ø6×2，
-    芯片面 y≈50.65，气隙 ≈1.65mm（规格 0.5–3mm）。
-    回程 = 轴装扭转弹簧（内径 8、线径 1.0、体宽 ≤6，套轴 y[8,14]）：
+    芯片气隙 ≈1.65mm（规格 0.5–3mm）。
+  回程 = 轴装扭转弹簧（内径 8、线径 0.5、体宽 ≤6，套轴 y[8,14]，v0.6 修正线径）：
     动腿入摆杆耳板孔（r=15，耳板 y[8,12]，孔 Ø3.2 沿 Y）；
-    定腿入 +Y 塔内侧面竖直锚孔（x=0, z=40，孔沿 Y Ø3.2×深8，腿长 ≈35mm）。
-    两腿初始 ≈180° 分布，静息角居中，±45° 各方向缠绕。
+    定腿入 +Y 塔内侧面竖直锚孔（x=0, z=40，孔沿 Y Ø3.2×深8）。
+    预扭 30–40° 张紧；θ=45° 总缠 80° → T≈17.6 N·mm，应力安全（θ_max≈104°）。
   swing_arm 摆杆：轮毂 Ø22×16（y[-8,8]）套 φ8 轴（过盈+点胶+M3 自攻顶丝 -X 侧）；
     杆身 14(X)×8(Y)×80；末端圆头 R7，腱绳锚孔 Ø3.2 穿圆头中心（r=80）；
-    扭簧耳板 y[8,12]，耳孔 Ø3.2 沿 Y（r=15）。
-  pulley 绳轮：Ø6 D 孔直装电机轴，轮缘腱绳槽（宽 1.2×深 1.0）。
+    扭簧耳板 y[8,12]，耳孔 Ø3.2 沿 Y（r=15）；
+    锄头压脚（v0.7 一体）：腹侧 45° 楔，底面 = 局部平面 (ly−lx)=38.2，
+    θ=45° 时该面全局水平 z=102、x∈[48,64]（16×14 承面，贴 FSR402 Ø12.7）。
+  target_platform 平台（v0.7 单件）：实心台 34×40×102（全局 x[46,80] y[-20,20]）
+    + 出绳柱头 14×12×20（x[66,80] y[-19,-7] z[102,122]）带 Ø4.3 水平孔
+    @ (y=-13, z=116)——鞘管自西穿入柱内终止，腱绳从柱头 -X 面出绳；
+    2×M3 @(52,±15) 锁底板。样品放台顶 z=102，θ≈40° 起脚压样品，
+    每 +1° 压深 ≈1mm（dz/dθ≈0.98 mm/°），θ=45 满行程压 5mm。
+  pulley 绳轮：Ø6 D 孔（平面距轴心 2.0+0.15 间隙）直装电机轴，
+    轮缘腱绳槽（宽 1.2×深 1.0）；装配 y∈[-17,-9]（电机轴沿 Y，鞘管 y=-13 对齐）。
+  sheath_clamp 鞘管卡箍（打 2 件）：16×16×38 高台柱，Ø4.3 通孔沿 X @ (z=34)。
 """
 import struct, os, math
 import manifold3d as M
@@ -60,6 +80,20 @@ CLEAR_HOLE3  = 3.4
 FOOT_T       = 6.0
 BASE_X0, BASE_X1 = -44.0, 44.0     # 底板比塔(x±38)宽，四角 M3 孔塔外可上螺栓
 BASE_Y0, BASE_Y1 = -54.0, 54.0
+
+# 锄头脚（v0.7）：局部平面 (ly−lx)=FOOT_K 为承料底面
+FOOT_K    = 38.2      # 底面平面常数 → θ=45 时 z=75+K/√2=102
+FOOT_T2   = 10.0      # 脚厚（垂直承料面）
+FOOT_L    = 16.0      # 承料面沿面长
+FOOT_CX, FOOT_CY = 16.96, 62.24   # 局部 box 中心（推导见文件头注释）
+
+# 平台 / 走线（v0.7）
+PLAT_X0, PLAT_X1 = 46.0, 80.0
+PLAT_TOP = 102.0
+HEAD_X0, HEAD_X1 = 66.0, 80.0
+HEAD_Y0, HEAD_Y1 = -19.0, -7.0
+HEAD_TOP = 122.0
+EXIT_Y, EXIT_Z = -13.0, 116.0     # 柱头鞘管孔（沿 X）
 
 def box(x, y, z, cx=False):
     return M.Manifold.cube([x, y, z], cx)
@@ -103,55 +137,50 @@ def save(mf, name):
            max(xs)-min(xs), max(ys)-min(ys), max(zs)-min(zs), mf.status(), mf.genus()))
 
 # ============================================================
-# 1) joint_frame 门架（一体打印）
+# 1) joint_frame 门架（一体打印，与 v0.6 相同）
 # ============================================================
 def make_frame():
     f = box(BASE_X1-BASE_X0, BASE_Y1-BASE_Y0, FOOT_T).translate([BASE_X0, BASE_Y0, 0])
     for sgn in (-1, 1):
-        # 塔体
         y0 = TOWER_Y0 if sgn > 0 else -WALL_Y1
         tower = box(TOWER_X, WALL_Y1-TOWER_Y0, TOWER_TOP-FOOT_T).translate([-TOWER_X/2, y0, FOOT_T])
         f = f + tower
-        # KP08 承槽（朝内侧+顶敞开）
         py0 = TOWER_Y0 if sgn > 0 else -WALL_Y0
         pocket = box(2*POCKET_X, WALL_Y0-TOWER_Y0, 40).translate([-POCKET_X, py0, DECK_Z])
         f = f - pocket
-        # KP08 螺栓热熔孔 ×2（Ø7.3×8 自槽底 z=60 向下）
         for xx in (-BOLT_X, BOLT_X):
             f = f - hole_v(xx, sgn*BLOCK_Y, DECK_Z-8, DECK_Z+1, KP08_BOLT_D/2)
-        # 后壁轴穿孔 Ø9
         if sgn > 0:
-            f = f - hole_y(0, AXIS_HEIGHT, 46.5, 55, 4.5)   # +Y：通到沉腔
+            f = f - hole_y(0, AXIS_HEIGHT, 46.5, 55, 4.5)
         else:
-            f = f - hole_y(0, AXIS_HEIGHT, -55, -46.5, 4.5)  # -Y：通穿
-    # +Y 后壁外侧 AS5600 矩形沉腔 23(X)×24(Z)×2.5（y[51.5,54]）
+            f = f - hole_y(0, AXIS_HEIGHT, -55, -46.5, 4.5)
     f = f - box(23, 3, 24, cx=True).translate([0, 52.75, AXIS_HEIGHT])
-    # 沉腔底 2×M2.5 自攻孔（模块角孔位 ±8.75×±8.5，深 2）
     for xx in (-8.75, 8.75):
         for zz in (AXIS_HEIGHT-8.5, AXIS_HEIGHT+8.5):
             f = f - hole_y(xx, zz, 49.5, 51.6, 1.25)
-    # 底部连梁（z[6,20]，y[-14,14]，顶面 z=20 远低于摆杆最低扫掠）
     tie = box(TOWER_X, 2*TOWER_Y0, 14).translate([-TOWER_X/2, -TOWER_Y0, FOOT_T])
     f = f + tie
-    # 扭簧定腿锚孔（沿 Y 入 +Y 塔内侧面，x=0, z=40 即轴下方 r=35，Ø3.2×深8）
-    f = f - hole_y(0, 40, 13.5, 22, 1.6)
-    # 底板 M3 通孔 ×4（角部，塔外 x=±41，自下而上 M3+螺母锁亚克力底板）
+    f = f - hole_y(0, 40, 13.5, 22, 1.6)          # 扭簧定腿锚孔
     for xx in (-41.0, 41.0):
         for yy in (BASE_Y0+6, BASE_Y1-6):
             f = f - hole_v(xx, yy, -1, FOOT_T+1, CLEAR_HOLE3/2)
     return f
 
 # ============================================================
-# 2) swing_arm 摆杆（平躺打印：轮毂轴沿局部 Z，杆身沿局部 Y，耳板沿 +X 侧）
-#    装配映射：局部 Z→全局 Y（轴）、局部 Y→全局 Z（上）、局部 X→全局 X
+# 2) swing_arm 摆杆 + 一体锄头压脚（平躺打印：轴沿局部 Z，杆沿局部 Y）
+#    装配映射：局部 (lx,ly,lz) → 全局 (lx, lz, ly)（局部Y→全局Z上、局部Z→全局Y轴）
 # ============================================================
+def foot_solid():
+    """锄头脚：box(厚,面长,宽) 绕局部Z转45° → 面法向 ±(0.707,∓0.707,0)；
+       底面（承料面）落在局部平面 ly−lx = FOOT_K"""
+    return box(FOOT_T2, FOOT_L, 14.0, cx=True).rotate([0, 0, 45]).translate([FOOT_CX, FOOT_CY, 0])
+
 def make_arm():
     hub = cyl(HUB_W, HUB_D/2, cx=True)
     bar = box(ARM_W, ARM_LEN, ARM_T).translate([-ARM_W/2, 0, -ARM_T/2])
     tip = cyl(ARM_T, ARM_W/2, cx=True).translate([0, ARM_LEN, 0])
-    # 扭簧耳板：轮毂端面（局部 z=8）外伸 y[8,12]，径向 r=10..20，宽 12（局部 X）
-    tab = box(12, 10, 4).translate([-6, 10, 8])
-    body = hub + bar + tip + tab
+    tab = box(12, 10, 4).translate([-6, 10, 8])       # 扭簧耳板
+    body = hub + bar + tip + tab + foot_solid()
     body = body - hole_v(0, 0, -HUB_W/2-2, HUB_W/2+2, SHAFT_HOLE/2)   # 轴孔
     body = body - hole_v(0, ARM_LEN, -ARM_T/2-2, ARM_T/2+2, 1.6)      # 腱绳锚孔 Ø3.2
     body = body - hole_v(0, TAB_R, 7, 13, 1.6)                        # 扭簧耳孔 Ø3.2
@@ -167,132 +196,136 @@ def make_pulley():
     slab = box(20, 20, 1.2, cx=True).translate([0, 0, 4.0])
     disc = disc - intersect(band, slab)
     bore = cyl(12, 3.15, cx=True).translate([0, 0, 4.0])
-    flat_cut = box(12.6, 2.15, 12).translate([-3.15, -3.15, -2])   # D 平面距轴心 2.0
+    # D 平面距轴心 2.0（JGB37 实测），切槽到 -2.15 留 0.15 装配间隙
+    flat_cut = box(12.6, 1.0, 12).translate([-3.15, -3.15, -2])
     disc = disc - (bore - flat_cut)
     return disc.translate([8.0, 8.0, 0])
 
 # ============================================================
-# 4) M9 接触目标支架（D19 补充；2026-12-13 用户细化三点需求后定稿）
-#    需求：① 台面高度可调 ② 中心开槽/洞（摆杆尖端戳穿测试物，下方无支撑）
-#          ③ 上方压板夹紧测试物
-#    运动学校核：摆杆末端下弧面 z=68+80cosθ（θ∈[0,45°]→z 155→124.6，x 0→56.6），
-#      尖端 r=7 沿 ~40° 斜线穿过台面平面 → 戳穿窗口沿 X 拉长并**向摆杆侧开口**，
-#      尖端路径全程在窗口内无摩擦。
-#    布局（全局坐标，支架整体 M3 螺栓锁 M2 亚克力底板，名义中心 x=64）：
-#      窗口全局 x∈[38,64]、y∈[-7,7]；尖端最深点 x+7=63.6 ✓；立柱全局 x≥71 ✓ 无碰。
-#    target_stand_frame（局部，打印后按名义位装配）：底板 52×40×5（4×M3 @±22,±15）
-#      + 双立柱 (x=14, y=±12)，12×10，z5→140；立柱 Ø3.4 销孔沿 Y @ z=116/124/132 三档
-#      （档间 8mm，孔间壁 4.6mm；M3×16 螺栓+垫圈，头朝 +Y 凸出 ≈3.5mm 作承托面）。
-#    target_table：台面 52×40×8；立柱滑槽 12.6×10.6 通槽（x∈[7.7,20.3]，y=±[6.7,17.3]，
-#      沿 X 推入）；台面底搁螺栓头 → 台面顶 = 档+3.5+8 = 127.5/135.5/143.5 三档，
-#      戳穿深度（θ=45 尖端底 124.6）= 2.9/10.9/18.9 mm（浅档轻触/中档标准/深档大变形）；
-#      戳穿窗口 26×14 向 -X 边开口（局部 x∈[-26,0]，y∈[-7,7]）；
-#      压板锁孔 2×M3 自攻 (-12,±12)。
-#    target_clamp：压板 34×30×4（局部 x∈[-26,8]）；窗口同尺寸开口；2×Ø3.4 过孔。
-#      测试物（纸/铜箔/薄膜）夹于台面与压板之间，膜面悬空于窗口上方被尖端戳穿。
+# 4) target_platform 接触目标平台（D19 v0.7 单件）
+#    替代原 target_stand_frame / target_table / target_clamp / sheath_exit 四件：
+#    用户拍板改按压模式（锄头脚 + 矮平台），放弃戳穿实验——下压才是法向
+#    压缩的本征工况，k_env/c_env 标定与⑩柔顺实验均由脚压样品完成。
+#    全局布局（轴心 x=0；M2 板右缘 x=80）：
+#      实心台 x[46,80]×y[-20,20]×z[0,102]，顶面 z=102 承样品；
+#      出绳柱头 x[66,80]×y[-19,-7]×z[102,122]，Ø4.3 孔沿 X @ (y=-13,z=116)
+#        ——鞘管自西穿入、柱内终止，腱绳从柱头 -X 面 (66,-13,116) 出绳；
+#      2×M3 @(52,±15) 锁底板（板坐标 (272,85)/(272,115)，板右缘 300 内 ✓）。
+#    运动学（±45° 全扫掠程序化校核=0）：
+#      脚底 θ=45 水平 z=102、x∈[48,64]（台面 [46,80] 覆盖 ✓）；
+#      样品高 h：接触 θ≈40°（h=5），dz/dθ≈0.98 mm/° → 压深可控；
+#      出绳 MA≈69–78mm → T=F_c×80/MA≈1.1~1.2×F_c（F_c=10N → 1.2 kgf）；
+#      收绳行程 L(0)−L(45) ≈ 55mm → 绳轮 r7.35 转 430°，带宽容绳 ✓；
+#      鞘管走廊 z=116、y=-13：高于台顶 14mm、与摆杆 y±4 间隙 5mm ✓。
+#    被拒备选：保留戳穿三件套（用户拍板放弃）；平台与出口柱分两件（柱脚
+#      与平台缘打架、多一件）；三档高度可调（按压工况脚底水平带固定 z=102，
+#      档位无意义——样品高度即行程余量）。
 # ============================================================
-STAND_CX = 64.0     # 支架名义装配中心 x（全局；底座锁亚克力底板）
-STAND_LX = 14.0     # 立柱局部 x（单侧双柱 y=±12）
-STAND_LEVELS = (116.0, 124.0, 132.0)   # 档位销孔 z（间隔 8mm→孔间壁 4.6mm；4mm 间隔壁仅 0.6mm 强度不足已废）→ 台面顶 127.5/135.5/143.5
-WIN_X0, WIN_X1 = -26.0, 0.0            # 戳穿窗口（局部 x，向 -X 开口）
-WIN_Y = 7.0                            # 窗口半宽 y
-SCREW_XY = (-12.0, 12.0)               # 压板锁孔（局部）
+def make_platform():
+    p = box(PLAT_X1-PLAT_X0, 40, PLAT_TOP).translate([PLAT_X0, -20, 0])
+    p = p + box(HEAD_X1-HEAD_X0, HEAD_Y1-HEAD_Y0, HEAD_TOP-PLAT_TOP).translate(
+        [HEAD_X0, HEAD_Y0, PLAT_TOP])
+    p = p - hole_x(EXIT_Y, EXIT_Z, HEAD_X0-1, HEAD_X1+1, 2.15)        # 鞘管孔沿 X 穿柱头
+    for yy in (-15.0, 15.0):
+        p = p - hole_v(52.0, yy, -1, PLAT_TOP+1, CLEAR_HOLE3/2)       # 2×M3 锁底板
+    return p
 
-def make_stand_frame():
-    f = box(52, 40, 5).translate([-26, -20, 0])
-    for sgn in (-1, 1):
-        f = f + box(12, 10, 135).translate([STAND_LX-6, sgn*12-5, 5])   # 立柱顶 z=140
-        for z in STAND_LEVELS:
-            f = f - hole_y(STAND_LX, z, sgn*12-6, sgn*12+6, 1.7)       # Ø3.4 沿 Y
-    for xx in (-22.0, 22.0):
-        for yy in (-15.0, 15.0):
-            f = f - hole_v(xx, yy, -1, 6, CLEAR_HOLE3/2)               # 4×M3 锁底板
-    return f
-
-def make_table():
-    t = box(52, 40, 8).translate([-26, -20, 0])
-    # 立柱滑槽（通槽，沿 X 推入装配）
-    for sgn in (-1, 1):
-        t = t - box(12.6, 10.6, 10).translate([STAND_LX-6.3, sgn*12-5.3, -1])
-    # 戳穿窗口（向 -X 边开口）
-    t = t - box(WIN_X1-WIN_X0+1, 2*WIN_Y, 10).translate([WIN_X0-0.5, -WIN_Y, -1])
-    # 压板 M3 自攻底孔 ×2
-    for yy in (-SCREW_XY[1], SCREW_XY[1]):
-        t = t - hole_v(SCREW_XY[0], yy, 2, 8, 1.25)
-    return t
-
-def make_clamp():
-    c = box(34, 30, 4).translate([-26, -15, 0])
-    c = c - box(WIN_X1-WIN_X0+1, 2*WIN_Y, 6).translate([WIN_X0-0.5, -WIN_Y, -1])
-    for yy in (-SCREW_XY[1], SCREW_XY[1]):
-        c = c - hole_v(SCREW_XY[0], yy, -1, 5, CLEAR_HOLE3/2)          # M3×12+垫圈
+# ============================================================
+# 5) sheath_clamp 鞘管卡箍（打 2 件；v0.5 高台柱，v0.7 移 y=-13 侧）
+#    16×16×38：Ø4.3 通孔沿 X @ (局部 y=8, z=34)——对齐绳轮上缘切线
+#    （电机轴沿 Y、z=26.5，绳轮 r8 → 切线 z≈34.5）；顶槽压入定位；
+#    2×M3 锁底板。装配全局 y[-21,-5]（孔心 y=-13）、x[-88,-72]/[-68,-52]
+#    → 板坐标孔 (140/160, 81/93)（x 偏移 +220、y 偏移 +100，同轴心板坐标 220）。
+# ============================================================
+def make_sheath_clamp():
+    c = box(16, 16, 38)
+    c = c - hole_x(8, 34, -1, 17, 2.15)                                  # 鞘管孔沿 X，z=34
+    c = c - box(16, 1.6, 4.1).translate([0, 7.2, 34.0])                  # 顶槽 z[34,38.1] 压入
+    for yy in (2.0, 14.0):
+        c = c - hole_v(8.0, yy, -1, 39, CLEAR_HOLE3/2)                   # 2×M3 锁板（间距 12）
     return c
 
 # ============================================================
 # 校验
 # ============================================================
+def arm_global(theta_deg):
+    """摆杆（含锄脚）全局实体：局部 (lx,ly,lz) → 全局 (lx, lz, ly) 再绕Y转 θ"""
+    a = math.radians(theta_deg)
+    hub = cyl(HUB_W, HUB_D/2, cx=True).rotate([90, 0, 0])
+    bar = box(ARM_W, ARM_T, ARM_LEN).rotate([0, a, 0])
+    tipc = cyl(ARM_T, ARM_W/2, cx=True).rotate([90, 0, 0]).translate(
+        [ARM_LEN*math.sin(a), 0, ARM_LEN*math.cos(a)])
+    tab = box(12, 4, 10).rotate([0, a, 0]).translate([0, 8, 10])
+    # 锄脚：局部系构造 → 映射 (x,y,z)→(x,z,y) 即绕X转−90° → 再绕Y转θ
+    foot = foot_solid().rotate([90, 0, 0]).rotate([0, a, 0])
+    return (hub + bar + tipc + tab + foot).translate([0, 0, AXIS_HEIGHT])
+
 def check():
     frame = make_frame()
+    plat = make_platform()
 
-    def arm_at(theta_deg):
-        a = math.radians(theta_deg)
-        hub = cyl(HUB_W, HUB_D/2, cx=True).rotate([90, 0, 0])
-        bar = box(ARM_W, ARM_T, ARM_LEN).rotate([a, 0, 0])
-        tipc = cyl(ARM_T, ARM_W/2, cx=True).rotate([90, 0, 0]).translate(
-            [ARM_LEN*math.sin(a), 0, ARM_LEN*math.cos(a)])
-        tab = box(12, 4, 10).rotate([0, a, 0]).translate([0, 8, 10])
-        return (hub + bar + tipc + tab).translate([0, 0, AXIS_HEIGHT])
-
-    worst = 0.0
-    for th in range(-45, 46, 5):
-        v = intersect(arm_at(th), frame).volume()
+    worst = worstp = 0.0
+    for th in range(-45, 46, 3):
+        arm = arm_global(th)
+        v = intersect(arm, frame).volume()
+        vp = intersect(arm, plat).volume()
         if v > 1.0:
-            print("  摆杆干涉! θ=%+d° 体积=%.1f" % (th, v))
-        worst = max(worst, v)
-    print("摆杆(含耳板) ±45° 与门架最大干涉体积 = %.2f mm³（应≈0）" % worst)
+            print("  摆杆 vs 门架干涉! θ=%+d° 体积=%.1f" % (th, v))
+        if vp > 1.0:
+            print("  摆杆 vs 平台干涉! θ=%+d° 体积=%.1f" % (th, vp))
+        worst = max(worst, v); worstp = max(worstp, vp)
+    print("摆杆(含锄脚) ±45° 与门架最大干涉 = %.2f mm³（应≈0）" % worst)
+    print("摆杆(含锄脚) ±45° 与平台最大干涉 = %.2f mm³（θ=45 脚触台顶=设计接触，应≈0）" % worstp)
 
-    # 耳板间隙：耳板 y[8,12] vs 塔内侧 y=14 → 2mm；扭簧体 y[8,14] 宽 6
-    print("耳板外缘 y=12 vs 塔内侧 y=14 → 间隙 2.0mm")
-    print("扭簧体宽 ≤6 套轴 y[8,14]：轮毂端面 y=8 ↔ 塔内侧 y=14 正好 6mm 槽位")
-    # 动腿行程：耳孔 r=15，θ=±45 → (±10.6, 85.6)；定腿在 (0,11,z[13,20])，两腿初始 180°
-    print("动腿 ±45° 摆幅 90°，扭簧允许摆幅一般 ≤90°（选型注意）")
+    # 脚底面 θ=45 水平性与落点
+    a = math.radians(45)
+    for lx in (FOOT_CX - FOOT_T2/2/math.sqrt(2), FOOT_CX + FOOT_L/2/math.sqrt(2)):
+        ly = lx + FOOT_K
+        gx = lx*math.cos(a) + ly*math.sin(a)
+        gz = AXIS_HEIGHT - lx*math.sin(a) + ly*math.cos(a)
+        print("  脚底端点 lx=%.1f → θ=45 全局(%.1f, %.1f)" % (lx, gx, gz))
+    # 压深速率
+    for th in (40, 42, 45):
+        aa = math.radians(th)
+        lx, ly = FOOT_CX - FOOT_T2/(2*math.sqrt(2)), FOOT_CX - FOOT_T2/(2*math.sqrt(2)) + FOOT_K
+        z = AXIS_HEIGHT - lx*math.sin(aa) + ly*math.cos(aa)
+        print("  θ=%d° 脚底 z=%.1f" % (th, z))
 
-    # 孔道贯通检查（真实件局部系，make_arm 已 translate [11,0,8]）
+    # 出绳走廊：E=(66,-13,116) → 尖端锚孔
+    def rope(th):
+        aa = math.radians(th)
+        px, pz = ARM_LEN*math.sin(aa), AXIS_HEIGHT + ARM_LEN*math.cos(aa)
+        dx, dz = px-HEAD_X0, pz-EXIT_Z
+        L = math.hypot(dx, 13.0, dz)
+        MA = abs(HEAD_X0*(pz-AXIS_HEIGHT) - (EXIT_Z-AXIS_HEIGHT)*px) / math.hypot(dx, dz)
+        return L, MA
+    L0, M0 = rope(0); L1, M1 = rope(45)
+    print("出绳口(66,-13,116)：θ=0 L=%.1f MA=%.1f ｜ θ=45 L=%.1f MA=%.1f ｜ 收绳 %.1f mm"
+          % (L0, M0, L1, M1, L0-L1))
+    print("T@F_c=10N = %.2f / %.2f kgf（θ=0/45）" % (80/M0*10/9.81, 80/M1*10/9.81))
+
+    # 孔道贯通（真实件局部系，make_arm 已 translate [11,0,8]）
     arm = make_arm()
     cx0 = HUB_D/2
     for nm, rr, px, py, z0, z1 in (("腱绳孔", 1.6, cx0, ARM_LEN, 4, 12),
                                    ("扭簧耳孔", 1.6, cx0, TAB_R, 15, 21),
                                    ("轴孔", SHAFT_HOLE/2, cx0, 0, 0, 16)):
         probe = cyl((z1-z0)+6, rr, cx=True).translate([px, py, (z0+z1)/2])
-        L = (probe.volume() - intersect(probe, arm).volume()) / (math.pi*rr*rr)
-        print("%-6s 贯通空腔 = %.1f mm（应≈%.0f）" % (nm, L, z1-z0))
+        Lp = (probe.volume() - intersect(probe, arm).volume()) / (math.pi*rr*rr)
+        print("%-6s 贯通空腔 = %.1f mm（应≈%.0f）" % (nm, Lp, z1-z0))
 
 if __name__ == "__main__":
-    print("生成关节机构打印件（D19）→", OUT)
-    save(make_frame(),   "joint_frame.stl")
-    save(make_arm(),     "swing_arm.stl")
-    save(make_pulley(),  "pulley.stl")
+    print("生成关节机构打印件（D19 v0.7）→", OUT)
+    save(make_frame(),    "joint_frame.stl")
+    save(make_arm(),      "swing_arm.stl")
+    save(make_pulley(),   "pulley.stl")
+    save(make_platform(), "target_platform.stl")
+    save(make_sheath_clamp(), "sheath_clamp.stl")
     print("\n=== 校验 ===")
     check()
-    save(make_stand_frame(), "target_stand_frame.stl")
-    save(make_table(),       "target_table.stl")
-    save(make_clamp(),       "target_clamp.stl")
-    # M9 校核：台面滑窗套立柱间隙、四角孔避开滑窗、戳穿孔与末端弧线覆盖
-    sf, tb, cp = make_stand_frame(), make_table(), make_clamp()
-    print("M9 台面顶高（档+3.5+8）= 127.5/135.5/143.5；θ=45° 尖端底 z=124.6 → 戳深 2.9/10.9/18.9mm")
-    # M9 装配位干涉：摆杆扫掠 vs 支架（全局 x=STAND_CX 名义位，取最高档台面 135.5）
-    sf = make_stand_frame().translate([STAND_CX, 0, 0])
-    worst2 = 0.0
-    for th in range(0, 46, 5):
-        a = math.radians(th)
-        hub = cyl(HUB_W, HUB_D/2, cx=True).rotate([90, 0, 0])
-        bar = box(ARM_W, ARM_T, ARM_LEN).rotate([a, 0, 0])
-        tipc = cyl(ARM_T, ARM_W/2, cx=True).rotate([90, 0, 0]).translate(
-            [ARM_LEN*math.sin(a), 0, ARM_LEN*math.cos(a)])
-        arm = (hub + bar + tipc).translate([0, 0, AXIS_HEIGHT])
-        v = intersect(arm, sf).volume()
-        if v > 1.0:
-            print("  摆杆 vs 支架干涉! θ=%+d° 体积=%.1f" % (th, v))
-        worst2 = max(worst2, v)
-    print("摆杆 0–45° 与支架立柱最大干涉 = %.2f mm³（应≈0，尖端走窗口开口）" % worst2)
-    print("完成：主机构 3 件 + M9 支架 3 件（共 6 个 STL，PETG）。")
+    for old in ("target_stand_frame.stl", "target_table.stl", "target_clamp.stl",
+                "target_insert.stl", "sheath_exit.stl"):
+        pth = os.path.join(OUT, old)
+        if os.path.exists(pth):
+            os.remove(pth); print("删除旧件:", old)
+    print("完成：门架 + 摆杆(锄脚一体) + 绳轮 + 平台 + 卡箍×2（5 STL / 6 件，PETG）。")

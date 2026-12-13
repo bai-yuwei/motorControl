@@ -13,7 +13,7 @@
 | WeAct F411CEU6 BlackPill | Gitee 官方仓库 → **快照 `datasheets/weact_f411/`**（含 PinoutDiagram 引脚图） | 2×20 排针 @2.54 mm；KEY=PA0、LED=PC13；V3.1 LDO=ME6231A33M3G（5V→3.3V）；板约 52.4×20.8×1.6 mm；**排针物理位置按 PinoutDiagram 逐脚核对（设计核对项）** |
 | BTS7960（IBT-2） | 商品尺寸图 → **`datasheets/bts7960/`** | 50×50 mm，4 角孔；8Pin 排针：VCC/R_IS/R_EN/RPWM ‖ GND/L_IS/L_EN/LPWM；功率端子 B+/B−/M+/M−；VCC 5V（3.3V 兼容），PWM ≤25 kHz，电流检测 1/8.5 |
 | AS5600 模块 | 商品尺寸图 → **`datasheets/as5600/`** | 22×23 mm，4 角孔；引脚 VCC/OUT/GND ‖ DIR/SCL/SDA/GPO；I2C 0x36；VCC 3.3 V；磁铁随附（径向充磁到货核对） |
-| HX711 + 5 kg 悬臂梁 | 接线说明图 → **`datasheets/hx711_loadcell/`** | 梁：E+红 / E−黑 / S+绿 / S−白；HX711 VCC/GND/DT/SCK（5V 供电）；数据率 10/80 Hz；梁安装孔距 33.8×20.6 mm |
+| HX711 + 平行梁称重传感器 | 接线说明图 → **`datasheets/hx711_loadcell/`** | 梁：E+红 / E−黑 / S+绿 / S−白；HX711 VCC/GND/DT/SCK（5V 供电）；数据率 10/80 Hz；梁外形 80×12.7×12.7 mm、孔 2×M5+2×M4 @15/40/15（2026-12-13 信泰微规格图校正，原 33.8×20.6 为圆片孔型误抄；量程定档 10 kg） |
 | JGB37-520（1:56） | 产品尺寸图 → **`datasheets/jgb37_motor/`** | 输出轴 Ø6 D 型；法兰 6×M3.5 @Ø31；编码器排线 150 mm（线序到货核对）；L 形支架底面孔距 24×30 mm |
 | L 形支架 | 支架尺寸图（同上目录） | 40×40 mm，折边 47 mm，厚 1.5 mm |
 

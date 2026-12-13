@@ -9,7 +9,7 @@
 | `weact_f411/` | WeAct STM32F411CEU6 BlackPill V3.1（E3） | [Gitee 官方仓库](https://gitee.com/WeActStudio/WeActStudio.MiniSTM32F4x1) | 2026-12-12 |
 | `bts7960/` | BTS7960 IBT-2 驱动模块（E2） | 商品页尺寸图（优信电子）+ Infineon 手册要点 | 2026-12-12 |
 | `as5600/` | AS5600 磁编码器模块（E4） | 商品页尺寸图（优信电子） | 2026-12-12 |
-| `hx711_loadcell/` | HX711 + 5 kg 悬臂梁（E5） | 商品页接线说明图（明武量子） | 2026-12-12 |
+| `hx711_loadcell/` | HX711 + 10 kg 悬臂梁（E5，2026-12-13 由 5 kg 改 10 kg 定档） | 商品页接线说明图（明武量子）+ 信泰微资料包（外形/参数，2026-12-13） | 2026-12-12 / 2026-12-13 |
 | `jgb37_motor/` | JGB37-520 减速电机（E1） | 商品页尺寸图（威恒传动） | 2026-12-12 |
 | `weact_f411/STM32F4x1_PinoutDiagram_RichardBalint.png` | **F411 引脚图（PCB 设计主依据）** | 仓库 README 引用图 | 2026-12-12 |
 
