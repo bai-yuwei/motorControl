@@ -18,10 +18,10 @@ v0.9 修订（对齐 gen_print_parts.py 与 structure_revision_v0.9.md §3）：
     此前整体东移 80 mm，致电机 L 支架悬出板外 20 mm、平台东侧多 80 mm 空板。
   · 鞘管走线：Catmull-Rom 样条（卡箍处下垂到 z=30.95、穿卡箍实体 59/74 mm³、
     曲率半径 14 mm）→ **「水平段 + S 形双圆弧 R≈29.7 + 水平段」**，半径 2.2 →
-    **1.0**（管径改 F46/PFA 2×1.2）；起点由骑在绳轮上的 (-135,34.5) 改为
-    张力传感器挂绳孔出线 (-100,38) → 管口 (-88,33)。
+    **1.0**（管径改 F46/PFA 2×1.2）；管体覆盖「管口 (-88,33) → 管出口 (66,121)」，
+    绳轮切点 (-135,33) → 张力传感器挂绳孔 (-100,38) → 管口为裸绳段。
   · 腱绳：去重零长度线段（此前 32 个三角面顶点 NaN，查看器破面）；系绳点
-    lx=-3 → **-2**；新增张力传感器绕绳段。
+    lx=-3 → **-2**；管内段沿鞘管中心线走（不画直线穿管）；新增张力传感器绕绳段。
   · 样品盒 (48,64,-8,8,102,107) → **(46,60,-4,4,102,107)**（对齐压带 x∈[46,59]、y∈[-4,4]）。
   · 摆杆打印系平移 [11,0,8] → **[11,0,12]**（v0.9 耳板贴床）。
   · 新增 **张力传感器（E5 方案 A）**：平行梁 + 洞洞板转接条 + 2×M3 铜柱 + 挂绳孔。
@@ -199,10 +199,10 @@ def build_groups():
                                    (0, 15, 67), (0, 15.5, 40)], 0.5, 8)])
     g.append(("回程扭簧（示意）", sp, "#c0392b"))
     # 鞘管（v0.9 F46/PFA 2×1.2，走线 = 水平段 + S 双圆弧 R≈30 + 水平段）
+    #   管体只覆盖「管口 (-88,33) → 管出口 (66,121)」；挂绳孔→管口为裸绳段，不画管
     sp_pts, Rbend = P.sheath_path()
-    sheath = [(hx, ROPE_Y, hz)] + [(-88, ROPE_Y, P.CLAMP_HOLE_Z)] + \
-             [(x, ROPE_Y, z) for x, z in sp_pts] + [(66.0, ROPE_Y, P.SHEATH_Z)]
-    g.append(("鞘管 F46 2×1.2（走线 v0.9）", path_tube(sheath, SHEATH_R, 14), "#8e44ad"))
+    tube = [(x, ROPE_Y, z) for x, z in sp_pts]
+    g.append(("鞘管 F46 2×1.2（走线 v0.9）", path_tube(tube, SHEATH_R, 14), "#8e44ad"))
     # 623ZZ 导轮（Ø10×4，轮心 (71.5,126)，槽内）+ M3 轮轴穿前后壁
     g.append(("导轮 623ZZ", tube_tris((WHEEL_X, -12.5, WHEEL_Z), (WHEEL_X, -7.5, WHEEL_Z), WHEEL_R, 28), "#2c3e50"))
     g.append(("导轮轴 M3×24", tube_tris((WHEEL_X, -17.5, WHEEL_Z), (WHEEL_X, -4.5, WHEEL_Z), 1.5, 12), "#95a5a6"))
@@ -219,7 +219,7 @@ def build_groups():
     for i in range(17):
         t = a0 + (phi - a0) * i/16
         arc.append((WHEEL_X + WHEEL_R*math.cos(t), ROPE_Y, WHEEL_Z + WHEEL_R*math.sin(t)))
-    rope_pts = [tangent, (hx, ROPE_Y, hz)] + arc + [(T[0], ROPE_Y, T[1]), (px, ROPE_Y, pz)]
+    rope_pts = [tangent, (hx, ROPE_Y, hz)] + tube + arc + [(T[0], ROPE_Y, T[1]), (px, ROPE_Y, pz)]
     g.append(("腱绳（绕传感器→穿鞘管→绕导轮→系绳耳）", path_tube(rope_pts, 0.45, 8), "#e74c3c"))
     return g
 

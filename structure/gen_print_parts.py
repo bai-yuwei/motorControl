@@ -355,12 +355,12 @@ def sheath_path():
     phi = 2 * math.atan2(dz, dx)
     R = dx / (2 * math.sin(phi))
     pts = [(-88.0, CLAMP_HOLE_Z), (-72.0, CLAMP_HOLE_Z), (-52.0, CLAMP_HOLE_Z)]
-    for i in range(1, 41):
+    for i in range(1, 41):                      # 第一段弧：圆心 (x0, z0+R)，a: 0→phi
         a = phi * i / 40
         pts.append((x0 + R*math.sin(a), z0 + R*(1 - math.cos(a))))
-    for i in range(1, 41):
+    for i in range(1, 41):                      # 第二段弧：圆心 (x1, z1-R)，a: phi→0
         a = phi * (1 - i / 40)
-        pts.append((x1 - R*math.sin(a), z1 - R*math.cos(a)))
+        pts.append((x1 - R*math.sin(a), (z1 - R) + R*math.cos(a)))
     pts += [(40.0, SHEATH_Z), (66.0, SHEATH_Z)]
     return pts, R
 
@@ -428,6 +428,18 @@ def check():
           % (fz, fx0, fx1, fz - PLAT_TOP))
     if fx0 < PLAT_X0 - 0.2 or fz - PLAT_TOP < 2.0:
         fails.append("压带未落台顶/余量不足")
+
+    # 断言 7：鞘管走线连续且单调上升（v0.9 初版第二段弧公式漏 +R，致 57mm 跳变
+    #         与 z 折返「冲天又折回」——干涉/间隙判据测不出，此处按路径本身把关）
+    spts, _ = sheath_path()
+    sstep = max(math.hypot(spts[i+1][0]-spts[i][0], spts[i+1][1]-spts[i][1])
+                for i in range(len(spts)-1))
+    sz = [p[1] for p in spts]
+    mono = all(sz[i+1] >= sz[i] - 1e-6 for i in range(len(sz)-1))
+    print("断言7 鞘管走线：最大相邻间距 %.1f mm（应 ≤40，最长合法段为水平段）、z 单调上升 %s"
+          % (sstep, mono))
+    if sstep > 41.0 or not mono:
+        fails.append("鞘管走线断裂或折返")
 
     print()
     worst = worstp = 0.0
@@ -510,7 +522,7 @@ def check():
         for f_ in fails:
             print("  ✗", f_)
     else:
-        print("  ✓ 六条断言与全行程干涉扫描全部通过")
+        print("  ✓ 七条断言与全行程干涉扫描全部通过")
     return fails
 
 def rope_geom(theta_deg):
