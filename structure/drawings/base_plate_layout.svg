@@ -32,18 +32,18 @@
   <circle cx="278" cy="386" r="22" fill="#e8e8e8" stroke="#555" stroke-width="3"/>
   <text x="278" y="360" text-anchor="middle" font-size="11" fill="#555">绳轮 r8 (85,87)</text>
 
-  <!-- 走线 v0.7（俯视）：绳轮切线 z34 沿板 y=87 穿卡箍1/2 → 全局 x≈−52
-       （板 168）起上弯 → 水平 z116、板 y=87 进平台柱头 → 出绳（板 286,87） -->
-  <path d="M 300 386 L 488 386 L 800 386" stroke="#c0392b" stroke-width="3" fill="none"/>
-  <text x="560" y="376" font-size="11" fill="#c0392b">鞘管走线 v0.7（俯视，z34→z116）</text>
+  <!-- 走线 v0.8（俯视）：绳轮切线 z34 沿板 y=90 穿卡箍1/2 → 全局 x≈−52
+       （板 168）起上弯 → 水平 z121、板 y=90 进平台柱头导轮槽 → 绕轮出绳 -->
+  <path d="M 300 378 L 488 378 L 800 378" stroke="#c0392b" stroke-width="3" fill="none"/>
+  <text x="560" y="368" font-size="11" fill="#c0392b">鞘管走线 v0.8（俯视，z34→z121→柱头导轮槽）</text>
 
-  <!-- 鞘管卡箍 ×2 组（v0.7：孔 z=34、y 中心 -13 → M3 孔板坐标
-       (140,81)(140,93)(160,81)(160,93)） -->
+  <!-- 鞘管卡箍 ×2 组（v0.8：孔 z=34、绳平面 y=-10 → M3 孔板坐标
+       (140,84)(140,96)(160,84)(160,96)） -->
   <g fill="#fff" stroke="#2c6b48" stroke-width="2.5">
-    <circle cx="432" cy="403" r="5"/><circle cx="432" cy="370" r="5"/>
-    <circle cx="488" cy="403" r="5"/><circle cx="488" cy="370" r="5"/>
+    <circle cx="432" cy="396" r="5"/><circle cx="432" cy="363" r="5"/>
+    <circle cx="488" cy="396" r="5"/><circle cx="488" cy="363" r="5"/>
   </g>
-  <text x="460" y="440" text-anchor="middle" font-size="11" fill="#2c6b48">鞘管卡箍 M3 ×2组 @(140,81)(140,93)(160,81)(160,93)</text>
+  <text x="460" y="433" text-anchor="middle" font-size="11" fill="#2c6b48">鞘管卡箍 M3 ×2组 @(140,84)(140,96)(160,84)(160,96)</text>
 
   <!-- 张力传感器立柱（板坐标 (198,90)/(198,110)） -->
   <rect x="580" y="316" width="30" height="68" fill="#d9c79a" stroke="#a08a5a" stroke-width="2"/>
@@ -68,13 +68,13 @@
   </g>
   <text x="656" y="525" font-size="11" fill="#33506b" text-anchor="middle">门架脚 M3 ×4 @(179,52)(179,148)(261,52)(261,148)</text>
 
-  <!-- M9 平台（D19 v0.7 单件：实心台 34×40×102 + 柱头；2×M3 全局 (52,±15)
-       → 板坐标 (272,85)/(272,115)） -->
+  <!-- M9 平台（D19 v0.8 单件：矮台 34×40×102 + 导轮槽柱头；2×M3 全局
+       (52,±15) → 板坐标 (272,85)/(272,115)） -->
   <g fill="#fff" stroke="#7a5a9e" stroke-width="2.5">
     <circle cx="802" cy="392" r="5"/><circle cx="802" cy="308" r="5"/>
   </g>
   <rect x="769" y="300" width="95" height="100" fill="#e2d7ee" stroke="#7a5a9e" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <text x="876" y="445" text-anchor="end" font-size="11" fill="#7a5a9e">M9 平台（v0.7）M3 ×2 @(272,85)(272,115)</text>
+  <text x="876" y="445" text-anchor="end" font-size="11" fill="#7a5a9e">M9 平台（v0.8 含623ZZ导轮槽）M3 ×2 @(272,85)(272,115)</text>
 
   <!-- HX711 -->
   <rect x="344" y="505" width="92" height="59" rx="4" fill="#b8dcc0" stroke="#2c6b48" stroke-width="2"/>
@@ -102,7 +102,7 @@
 
   <!-- 孔表 -->
   <rect x="40" y="640" width="840" height="60" rx="6" fill="#eef4fb" stroke="#9cb8d4"/>
-  <text x="54" y="660" font-size="12" fill="#2c3e50" font-weight="bold">孔表（M2 一次加工，D19 v0.7）：M3 ⌀3.2 通孔 ×18（角4 + 门架脚4 + 鞘管卡箍4 + M9 平台2 + 张力立柱2 + HX711 2）｜M4 长圆槽 4×8 ×4（电机支架，横放）｜⌀8 过孔 ×1</text>
-  <text x="54" y="678" font-size="12" fill="#8a6d3b">发单备注：电机支架长圆槽孔距按到货实物校核 ±2 mm（电机 v0.7 横放，轴线沿 Y）。KP08/AS5600 集成打印门架；出口柱/戳穿槽/压板已随 v0.7 锄头脚+矮平台方案取消。</text>
+  <text x="54" y="660" font-size="12" fill="#2c3e50" font-weight="bold">孔表（M2 一次加工，D19 v0.8）：M3 ⌀3.2 通孔 ×18（角4 + 门架脚4 + 鞘管卡箍4 + M9 平台2 + 张力立柱2 + HX711 2）｜M4 长圆槽 4×8 ×4（电机支架，横放）｜⌀8 过孔 ×1</text>
+  <text x="54" y="678" font-size="12" fill="#8a6d3b">发单备注：电机支架长圆槽孔距按到货实物校核 ±2 mm（电机 v0.7 横放，轴线沿 Y）。KP08/AS5600 集成打印门架；出口柱/戳穿槽/压板已随 v0.7 取消；v0.8 柱头导轮槽嵌 623ZZ（标准件，底板无孔）。</text>
   <text x="54" y="694" font-size="11" fill="#888">依据：hardware_design §0.2 + D14 信号链；比例 2.8 px/mm；矢量源 base_plate_layout.svg（可改坐标后重渲染）</text>
 </svg>

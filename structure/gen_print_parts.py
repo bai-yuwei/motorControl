@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-dc-servo-lab 关节机构定制打印件生成器（D19 v0.7）
+dc-servo-lab 关节机构定制打印件生成器（D19 v0.8）
 依据：docs/structure/structure_design.md §0.2 腱鞘传动结构 + KP08 标准件实测尺寸。
 原则：精密配合（轴承孔）全部交给 KP08 标准件；打印件只开螺栓孔/热熔螺母孔并留装配间隙。
 输出：structure/stl/*.stl（二进制 STL，单位 mm，Z 轴朝上，底面 Z=0 贴打印床）。
@@ -9,9 +9,11 @@ v0.7（2026-12-13 用户拍板：①锄头脚做成一体 ②放弃戳穿实验�
   · swing_arm 腹侧加一体 45° 楔形压脚——θ=45° 工作位时脚底恰转成水平面
     （z=102、x∈[48,64]），正面平压台上样品 = 真实指腹按压工况；
   · M9 由「背墙+台面+压板+出口柱」四件合并为单件 target_platform（实心矮台
-    + 顶部东侧出绳柱头）；戳穿槽 / 三档承托销 / 压板全部删除；
-  · 鞘管走线：绳轮上缘切线 z=34 → 卡箍×2（y=-13 侧）→ 缓弯升至 z=116 →
-    平台柱头 Ø4.3 孔穿入终止 → 腱绳自柱头 -X 面 (66,-13,116) 出绳→尖端锚孔；
+    + 顶部东侧柱头，v0.8 改导轮槽柱头）；戳穿槽 / 三档承托销 / 压板全部删除；
+  · 鞘管走线（v0.8 导轮化）：绳轮上缘切线 z=34 → 卡箍×2（绳平面 y=-10）→
+    缓弯升至 z=121 → 平台柱头敞口槽嵌 623ZZ 导轮（轮心 71.5,126）→
+    绳绕轮 162–180° 从轮顶切出直线连摆杆 -Y 侧系绳耳孔（r=76.06）——
+    每一处转向都过轮或 R>80 缓弯，无急折（v0.7 直连 79° 急折废弃）；
   · 电机轴线沿 Y（水平、平行关节轴、垂直摆动面）——绳轮须在 X-Z 摆动面内转，
     腱绳才能沿 X 水平切出；电机若沿 X 指向关节，绳轮在 Y-Z 面转、腱绳只能
     侧向出绳再 90° 硬拐（摩擦+侧向力双坏），故必须横放。
@@ -39,17 +41,21 @@ v0.7（2026-12-13 用户拍板：①锄头脚做成一体 ②放弃戳穿实验�
     定腿入 +Y 塔内侧面竖直锚孔（x=0, z=40，孔沿 Y Ø3.2×深8）。
     预扭 30–40° 张紧；θ=45° 总缠 80° → T≈17.6 N·mm，应力安全（θ_max≈104°）。
   swing_arm 摆杆：轮毂 Ø22×16（y[-8,8]）套 φ8 轴（过盈+点胶+M3 自攻顶丝 -X 侧）；
-    杆身 14(X)×8(Y)×80；末端圆头 R7，腱绳锚孔 Ø3.2 穿圆头中心（r=80）；
+    杆身 14(X)×8(Y)×80；末端圆头 R7（锚孔 Ø3.2 保留为备用系点）；
     扭簧耳板 y[8,12]，耳孔 Ø3.2 沿 Y（r=15）；
+    系绳耳板（v0.8 一体，-Y 侧）：lx∈[-6,0]×ly[70,78]×lz∈[-12,-3]，
+    系绳孔 Ø3.2 沿 Y @ 局部(-3,76) → 全局 r=76.06、孔平面 y=-10 与导轮同面；
     锄头压脚（v0.7 一体）：腹侧 45° 楔，底面 = 局部平面 (ly−lx)=38.2，
     θ=45° 时该面全局水平 z=102、x∈[48,64]（16×14 承面，贴 FSR402 Ø12.7）。
-  target_platform 平台（v0.7 单件）：实心台 34×40×102（全局 x[46,80] y[-20,20]）
-    + 出绳柱头 14×12×20（x[66,80] y[-19,-7] z[102,122]）带 Ø4.3 水平孔
-    @ (y=-13, z=116)——鞘管自西穿入柱内终止，腱绳从柱头 -X 面出绳；
+  target_platform 平台（v0.8 单件）：实心台 34×40×102（全局 x[46,80] y[-20,20]）
+    + 柱头 14×12×29（x[66,80] y[-16,-4] z[102,131]）带西侧敞口导轮槽
+    （11×5.5×14，嵌 623ZZ Ø10×4 轮心 (71.5,126)，M3×16 穿内圈锁前后壁）
+    + Ø4.3 鞘管孔沿 X @ (y=-10, z=121)——鞘管自西穿入槽内抵轮底终止；
+    绳绕 623ZZ 导轮 162–180° 后直线连系绳耳孔；
     2×M3 @(52,±15) 锁底板。样品放台顶 z=102，θ≈40° 起脚压样品，
     每 +1° 压深 ≈1mm（dz/dθ≈0.98 mm/°），θ=45 满行程压 5mm。
   pulley 绳轮：Ø6 D 孔（平面距轴心 2.0+0.15 间隙）直装电机轴，
-    轮缘腱绳槽（宽 1.2×深 1.0）；装配 y∈[-17,-9]（电机轴沿 Y，鞘管 y=-13 对齐）。
+    轮缘腱绳槽（宽 1.2×深 1.0）；装配 y∈[-17,-9]（电机轴沿 Y，鞘管 y=-10 对齐）。
   sheath_clamp 鞘管卡箍（打 2 件）：16×16×38 高台柱，Ø4.3 通孔沿 X @ (z=34)。
 """
 import struct, os, math
@@ -87,13 +93,25 @@ FOOT_T2   = 10.0      # 脚厚（垂直承料面）
 FOOT_L    = 16.0      # 承料面沿面长
 FOOT_CX, FOOT_CY = 16.96, 62.24   # 局部 box 中心（推导见文件头注释）
 
-# 平台 / 走线（v0.7）
+# 系绳耳 + 导轮走线（v0.8，修「绳悬空没接上 / 柱头急折没滑轮」）：
+#   绳平面统一 y=ROPE_Y；摆杆 -Y 侧伸系绳耳板，孔沿 Y；平台柱头顶部开
+#   西侧敞口槽嵌 623ZZ 导轮（Ø10×4×3，轮心 (71.5,126)）——鞘管 z=121 水平
+#   进槽抵轮底，绳绕轮 162–180° 从轮顶切出直线连耳孔（r=76.06）：
+#   MA=72/56（θ=0/45）→ T@10N=1.13/1.47 kgf；收绳 58.5mm=1.27 圈；
+#   校核：耳板-柱头隙 10.8、耳板-鞘管隙 1.55、尖端圆-轮隙 3.9、
+#   绳出口线全程走槽敞口区不碰壁（旧 v0.7 直连方案 79° 急折废弃）。
+ROPE_Y   = -10.0      # 绳平面（全局 y）
+SHEATH_Z = 121.0      # 鞘管水平段高度 = 轮底切线（轮心 z=126 − r5）
+WHEEL_X, WHEEL_Z, WHEEL_R, WHEEL_W = 71.5, 126.0, 5.0, 4.0   # 623ZZ 10×4×3
+TAB_LX, TAB_LY = -3.0, 76.0       # 系绳孔（局部 lx,ly）→ 全局 r=76.06
+
+# 平台 / 走线（v0.8）
 PLAT_X0, PLAT_X1 = 46.0, 80.0
 PLAT_TOP = 102.0
 HEAD_X0, HEAD_X1 = 66.0, 80.0
-HEAD_Y0, HEAD_Y1 = -19.0, -7.0
-HEAD_TOP = 122.0
-EXIT_Y, EXIT_Z = -13.0, 116.0     # 柱头鞘管孔（沿 X）
+HEAD_Y0, HEAD_Y1 = -16.0, -4.0    # 宽 12：槽 5.5 + 前后壁 3.25×2（M3 轮轴穿）
+HEAD_TOP = 131.0
+EXIT_Y, EXIT_Z = ROPE_Y, SHEATH_Z  # 柱头西侧鞘管孔（沿 X，切轮底 z=121）
 
 def box(x, y, z, cx=False):
     return M.Manifold.cube([x, y, z], cx)
@@ -179,10 +197,14 @@ def make_arm():
     hub = cyl(HUB_W, HUB_D/2, cx=True)
     bar = box(ARM_W, ARM_LEN, ARM_T).translate([-ARM_W/2, 0, -ARM_T/2])
     tip = cyl(ARM_T, ARM_W/2, cx=True).translate([0, ARM_LEN, 0])
-    tab = box(12, 10, 4).translate([-6, 10, 8])       # 扭簧耳板
-    body = hub + bar + tip + tab + foot_solid()
+    tab = box(12, 10, 4).translate([-6, 10, 8])       # 扭簧耳板（+Y 侧）
+    # 系绳耳板（v0.8，-Y 侧）：局部 lx∈[-6,0]×ly∈[70,78]×lz∈[-12,-3]
+    #   （与杆身 lz≥-4 重叠 1mm 融合）→ 全局 y[-12,-3]，孔沿 Y @ (lx=-3,ly=76)
+    wing = box(6, 8, 9).translate([-6, 70, -12])
+    body = hub + bar + tip + tab + wing + foot_solid()
     body = body - hole_v(0, 0, -HUB_W/2-2, HUB_W/2+2, SHAFT_HOLE/2)   # 轴孔
-    body = body - hole_v(0, ARM_LEN, -ARM_T/2-2, ARM_T/2+2, 1.6)      # 腱绳锚孔 Ø3.2
+    body = body - hole_v(0, ARM_LEN, -ARM_T/2-2, ARM_T/2+2, 1.6)      # 尖端备用孔
+    body = body - hole_v(TAB_LX, TAB_LY, -13, -2, 1.6)                # 系绳孔 Ø3.2 沿 Y
     body = body - hole_v(0, TAB_R, 7, 13, 1.6)                        # 扭簧耳孔 Ø3.2
     body = body - hole_x(0, 0, -HUB_D/2-2, -HUB_D/2+3, 1.25)          # 顶丝孔 M3 自攻
     return body.translate([HUB_D/2, 0, HUB_W/2])
@@ -202,40 +224,48 @@ def make_pulley():
     return disc.translate([8.0, 8.0, 0])
 
 # ============================================================
-# 4) target_platform 接触目标平台（D19 v0.7 单件）
+# 4) target_platform 接触目标平台（D19 v0.8 单件）
 #    替代原 target_stand_frame / target_table / target_clamp / sheath_exit 四件：
 #    用户拍板改按压模式（锄头脚 + 矮平台），放弃戳穿实验——下压才是法向
 #    压缩的本征工况，k_env/c_env 标定与⑩柔顺实验均由脚压样品完成。
 #    全局布局（轴心 x=0；M2 板右缘 x=80）：
 #      实心台 x[46,80]×y[-20,20]×z[0,102]，顶面 z=102 承样品；
-#      出绳柱头 x[66,80]×y[-19,-7]×z[102,122]，Ø4.3 孔沿 X @ (y=-13,z=116)
-#        ——鞘管自西穿入、柱内终止，腱绳从柱头 -X 面 (66,-13,116) 出绳；
+#      柱头 x[66,80]×y[-16,-4]×z[102,131]，顶部西侧敞口导轮槽
+#        11×5.5×14（x[66,77]、z[117.5,131.5]）嵌 623ZZ（Ø10×4，轮心
+#        (71.5,126)，M3×16+螺母穿内圈锁前后壁）；鞘管孔 Ø4.3 沿 X
+#        @ (y=-10,z=121) 自西面进槽、管口抵轮底切点前终止；
 #      2×M3 @(52,±15) 锁底板（板坐标 (272,85)/(272,115)，板右缘 300 内 ✓）。
 #    运动学（±45° 全扫掠程序化校核=0）：
 #      脚底 θ=45 水平 z=102、x∈[48,64]（台面 [46,80] 覆盖 ✓）；
 #      样品高 h：接触 θ≈40°（h=5），dz/dθ≈0.98 mm/° → 压深可控；
-#      出绳 MA≈69–78mm → T=F_c×80/MA≈1.1~1.2×F_c（F_c=10N → 1.2 kgf）；
-#      收绳行程 L(0)−L(45) ≈ 55mm → 绳轮 r7.35 转 430°，带宽容绳 ✓；
-#      鞘管走廊 z=116、y=-13：高于台顶 14mm、与摆杆 y±4 间隙 5mm ✓。
-#    被拒备选：保留戳穿三件套（用户拍板放弃）；平台与出口柱分两件（柱脚
-#      与平台缘打架、多一件）；三档高度可调（按压工况脚底水平带固定 z=102，
-#      档位无意义——样品高度即行程余量）。
+#      绳绕导轮 162–180° 后直线连系绳耳孔（r=76.06，y=-10 同面）：
+#      MA=72.7/55.5（θ=0/45）→ T@10N=1.12/1.47 kgf；收绳 58.6mm=1.27 圈；
+#      耳板-柱头隙 10.8、耳板-台顶隙 15.4、尖端圆-轮隙 15.9 ✓。
+#    被拒备选：保留戳穿三件套（用户拍板放弃）；绳直连尖端（v0.7 方案，
+#      79° 急折+跨面，用户指出废弃）；三档高度可调（按压工况脚底水平带
+#      固定 z=102，档位无意义——样品高度即行程余量）。
 # ============================================================
 def make_platform():
     p = box(PLAT_X1-PLAT_X0, 40, PLAT_TOP).translate([PLAT_X0, -20, 0])
     p = p + box(HEAD_X1-HEAD_X0, HEAD_Y1-HEAD_Y0, HEAD_TOP-PLAT_TOP).translate(
         [HEAD_X0, HEAD_Y0, PLAT_TOP])
-    p = p - hole_x(EXIT_Y, EXIT_Z, HEAD_X0-1, HEAD_X1+1, 2.15)        # 鞘管孔沿 X 穿柱头
+    # 导轮槽（v0.8）：柱头西+顶敞口槽 x[66,77]×z[117.5,131.5]×y[-12.75,-7.25]
+    #   嵌 623ZZ（Ø10×4）轮心 (71.5,126)；M3×16+螺母穿轮内圈 3mm 孔锁前后壁
+    p = p - box(11, 5.5, 14, cx=True).translate([WHEEL_X, ROPE_Y, 124.5])
+    # 轮轴孔 Ø3.4 沿 Y 穿前后壁（M3 穿 623ZZ 内圈，点胶防脱）
+    p = p - hole_y(WHEEL_X, WHEEL_Z, HEAD_Y0-1, HEAD_Y1+1, 1.7)
+    # 鞘管孔 Ø4.3 沿 X @ (y=-10, z=121)：柱头西面进槽、管口抵轮底切点前
+    p = p - hole_x(EXIT_Y, EXIT_Z, HEAD_X0-1, WHEEL_X-1.0, 2.15)
     for yy in (-15.0, 15.0):
         p = p - hole_v(52.0, yy, -1, PLAT_TOP+1, CLEAR_HOLE3/2)       # 2×M3 锁底板
     return p
 
 # ============================================================
-# 5) sheath_clamp 鞘管卡箍（打 2 件；v0.5 高台柱，v0.7 移 y=-13 侧）
+# 5) sheath_clamp 鞘管卡箍（打 2 件；v0.5 高台柱，v0.8 绳平面 y=-10）
 #    16×16×38：Ø4.3 通孔沿 X @ (局部 y=8, z=34)——对齐绳轮上缘切线
 #    （电机轴沿 Y、z=26.5，绳轮 r8 → 切线 z≈34.5）；顶槽压入定位；
-#    2×M3 锁底板。装配全局 y[-21,-5]（孔心 y=-13）、x[-88,-72]/[-68,-52]
-#    → 板坐标孔 (140/160, 81/93)（x 偏移 +220、y 偏移 +100，同轴心板坐标 220）。
+#    2×M3 锁底板。装配全局 y[-18,-2]（孔心 y=-10）、x[-88,-72]/[-68,-52]
+#    → 板坐标孔 (140/160, 84/96)（x 偏移 +220、y 偏移 +100，同轴心板坐标 220）。
 # ============================================================
 def make_sheath_clamp():
     c = box(16, 16, 38)
@@ -249,16 +279,17 @@ def make_sheath_clamp():
 # 校验
 # ============================================================
 def arm_global(theta_deg):
-    """摆杆（含锄脚）全局实体：局部 (lx,ly,lz) → 全局 (lx, lz, ly) 再绕Y转 θ"""
+    """摆杆（含锄脚+系绳耳）全局实体：局部 (lx,ly,lz) → 全局 (lx, lz, ly) 再绕Y转 θ"""
     a = math.radians(theta_deg)
     hub = cyl(HUB_W, HUB_D/2, cx=True).rotate([90, 0, 0])
     bar = box(ARM_W, ARM_T, ARM_LEN).rotate([0, a, 0])
     tipc = cyl(ARM_T, ARM_W/2, cx=True).rotate([90, 0, 0]).translate(
         [ARM_LEN*math.sin(a), 0, ARM_LEN*math.cos(a)])
     tab = box(12, 4, 10).rotate([0, a, 0]).translate([0, 8, 10])
-    # 锄脚：局部系构造 → 映射 (x,y,z)→(x,z,y) 即绕X转−90° → 再绕Y转θ
+    wing = box(6, 9, 8).rotate([0, a, 0]).translate([-6, -12, 70])   # 系绳耳（v0.8）
+    # 锄脚：局部系构造 → 映射 (x,y,z)→(x, z, y) → 再绕Y转θ
     foot = foot_solid().rotate([90, 0, 0]).rotate([0, a, 0])
-    return (hub + bar + tipc + tab + foot).translate([0, 0, AXIS_HEIGHT])
+    return (hub + bar + tipc + tab + wing + foot).translate([0, 0, AXIS_HEIGHT])
 
 def check():
     frame = make_frame()
@@ -291,16 +322,21 @@ def check():
         z = AXIS_HEIGHT - lx*math.sin(aa) + ly*math.cos(aa)
         print("  θ=%d° 脚底 z=%.1f" % (th, z))
 
-    # 出绳走廊：E=(66,-13,116) → 尖端锚孔
+    # 出绳走廊（v0.8）：鞘管 z=121 水平切轮底 → 绕 623ZZ 导轮 → 轮顶切线→系绳耳孔
     def rope(th):
         aa = math.radians(th)
-        px, pz = ARM_LEN*math.sin(aa), AXIS_HEIGHT + ARM_LEN*math.cos(aa)
-        dx, dz = px-HEAD_X0, pz-EXIT_Z
-        L = math.hypot(dx, 13.0, dz)
-        MA = abs(HEAD_X0*(pz-AXIS_HEIGHT) - (EXIT_Z-AXIS_HEIGHT)*px) / math.hypot(dx, dz)
+        px = TAB_LX*math.cos(aa) + TAB_LY*math.sin(aa)
+        pz = AXIS_HEIGHT - TAB_LX*math.sin(aa) + TAB_LY*math.cos(aa)
+        dx, dz = px-WHEEL_X, pz-WHEEL_Z
+        d = math.hypot(dx, dz)
+        phi = math.atan2(dz, dx) - math.acos(WHEEL_R/d)     # 上切侧（绕底→东→顶）
+        tx, tz = WHEEL_X + WHEEL_R*math.cos(phi), WHEEL_Z + WHEEL_R*math.sin(phi)
+        L = math.hypot(px-tx, pz-tz)
+        ux, uz = (px-tx)/L, (pz-tz)/L
+        MA = abs(tx*uz - (tz-AXIS_HEIGHT)*ux)
         return L, MA
     L0, M0 = rope(0); L1, M1 = rope(45)
-    print("出绳口(66,-13,116)：θ=0 L=%.1f MA=%.1f ｜ θ=45 L=%.1f MA=%.1f ｜ 收绳 %.1f mm"
+    print("导轮(71.5,126,r5)走线：θ=0 L=%.1f MA=%.1f ｜ θ=45 L=%.1f MA=%.1f ｜ 收绳 %.1f mm（1.27 圈）"
           % (L0, M0, L1, M1, L0-L1))
     print("T@F_c=10N = %.2f / %.2f kgf（θ=0/45）" % (80/M0*10/9.81, 80/M1*10/9.81))
 
@@ -315,7 +351,7 @@ def check():
         print("%-6s 贯通空腔 = %.1f mm（应≈%.0f）" % (nm, Lp, z1-z0))
 
 if __name__ == "__main__":
-    print("生成关节机构打印件（D19 v0.7）→", OUT)
+    print("生成关节机构打印件（D19 v0.8）→", OUT)
     save(make_frame(),    "joint_frame.stl")
     save(make_arm(),      "swing_arm.stl")
     save(make_pulley(),   "pulley.stl")
