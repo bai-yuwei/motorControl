@@ -80,6 +80,21 @@ def tube_tris(p, q, r, seg=20):
 def path_tube(points, r, seg=16):
     return np.vstack([tube_tris(points[i], points[i+1], r, seg) for i in range(len(points)-1)])
 
+def smooth_path(pts, n=14):
+    """Catmull-Rom 样条加密——PTFE 管实际就是这种连续缓弯（曲率半径 ≫ 20mm
+       许用值），不是折线；渲染按真实可弯形态画"""
+    P = [np.array(p, float) for p in pts]
+    P = [P[0]] + P + [P[-1]]
+    out = []
+    for i in range(1, len(P)-2):
+        p0, p1, p2, p3 = P[i-1], P[i], P[i+1], P[i+2]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            q = 0.5*((2*p1) + (-p0+p2)*t + (2*p0-5*p1+4*p2-p3)*t**2
+                     + (-p0+3*p1-3*p2+p3)*t**3)
+            out.append(tuple(q))
+    out.append(tuple(P[-2]))
+    return out
+
 def hex2rgb(h):
     h = h.lstrip('#')
     return tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
@@ -122,7 +137,7 @@ def build_groups():
     g.append(("磁铁 Ø6×2", tube_tris((0,47,75),(0,49,75), 3.0, 16), "#e74c3c"))
     g.append(("AS5600 模块（门架沉腔）", box_tris(-11.5,11.5,51.5,54,63,87), "#27ae60"))
     # 打印件
-    labels = {"joint_frame.stl": "门架 joint_frame", "target_platform.stl": "M9 平台 v0.7",
+    labels = {"joint_frame.stl": "门架 joint_frame", "target_platform.stl": "M9 平台 v0.8",
               "sheath_clamp.stl": "鞘管卡箍", "pulley.stl": "绳轮 pulley"}
     for name, R, pos, col in PARTS:
         t = load_stl(name)
@@ -142,26 +157,28 @@ def build_groups():
     sp = np.vstack([sp, path_tube([(pts[0][0], 8, pts[0][2]), (15*math.sin(a), 10, 75+15*math.cos(a))], 0.5, 8)])
     sp = np.vstack([sp, path_tube([(pts[-1][0], 14, pts[-1][2]), (0, 15, 67), (0, 17, 40)], 0.5, 8)])
     g.append(("回程扭簧（示意）", sp, "#c0392b"))
-    # 鞘管（PTFE 4×2，v0.8 走线：z=34 水平→缓弯→z=121 水平进柱头槽抵导轮底）
-    sheath = [(-135,-10,34.5), (-88,-10,34), (-60,-10,34), (-30,-10,70),
-              (0,-10,112), (40,-10,121), (66.5,-10,121)]
-    g.append(("鞘管 PTFE（走线 v0.8）", path_tube(sheath, 2.2, 14), "#8e44ad"))
-    # 623ZZ 导轮（柱头槽内，Ø10×4，轴沿 Y）
-    g.append(("导轮 623ZZ", tube_tris((WHEEL_X, -12, WHEEL_Z), (WHEEL_X, -8, WHEEL_Z), WHEEL_R, 24), "#2c3e50"))
-    # 腱绳：轮底切点→绕轮（底→东→顶切点）→直线连系绳耳孔（v0.8 全程过轮无急折）
+    # 鞘管（PTFE 4×2，v0.8 走线：z=34 水平→样条缓弯→z=121 进柱头孔、
+    #   管口 x=67.5 止于轮前——样条加密=连续缓弯（PTFE 可弯，R≫20mm），非折线）
+    sheath = [(-135,-10,34.5), (-88,-10,34), (-60,-10,34), (-25,-10,75),
+              (10,-10,110), (40,-10,121), (67.5,-10,121)]
+    g.append(("鞘管 PTFE（走线 v0.8）", path_tube(smooth_path(sheath), 2.2, 14), "#8e44ad"))
+    # 623ZZ 导轮（Ø10×4，轮心 (71.5,126)，槽内）+ M3 轮轴穿前后壁（可见安装方式）
+    g.append(("导轮 623ZZ", tube_tris((WHEEL_X, -12.5, WHEEL_Z), (WHEEL_X, -7.5, WHEEL_Z), WHEEL_R, 28), "#2c3e50"))
+    g.append(("导轮轴 M3×24", tube_tris((WHEEL_X, -16.5, WHEEL_Z), (WHEEL_X, -3.5, WHEEL_Z), 1.5, 12), "#95a5a6"))
+    # 腱绳：管口(67.5,121)→轮底切点→绕轮（底→东→顶）→直线连系绳耳孔
     a = math.radians(THETA)
     px = TAB_LX*math.cos(a) + TAB_LY*math.sin(a)
     pz = 75 - TAB_LX*math.sin(a) + TAB_LY*math.cos(a)
     dx, dz = px-WHEEL_X, pz-WHEEL_Z; d = math.hypot(dx, dz)
     phi = math.atan2(dz, dx) - math.acos(WHEEL_R/d)
     T = (WHEEL_X + WHEEL_R*math.cos(phi), WHEEL_Z + WHEEL_R*math.sin(phi))
-    arc = []
+    arc = [(67.5, ROPE_Y, 121.0)]          # 管口出绳
     a0 = -math.pi/2                       # 轮底入绳切点
     for i in range(17):
         t = a0 + (phi - a0) * i/16
         arc.append((WHEEL_X + WHEEL_R*math.cos(t), ROPE_Y, WHEEL_Z + WHEEL_R*math.sin(t)))
     rope_pts = arc + [(T[0], ROPE_Y, T[1]), (px, ROPE_Y, pz)]
-    g.append(("腱绳（绕导轮→系绳耳）", path_tube(rope_pts, 0.45, 8), "#e74c3c"))
+    g.append(("腱绳（管口→绕轮→系绳耳）", path_tube(rope_pts, 0.45, 8), "#e74c3c"))
     return g
 
 # ---------- 实体着色渲染 ----------
@@ -201,6 +218,40 @@ def render(groups, fname, elev, azim, title, alpha_map=None):
     plt.close(fig)
     print("渲染:", fname)
 
+def render_detail(groups, fname):
+    """导轮安装特写：只画平台/导轮/轮轴/鞘管末段/腱绳/摆杆，柱头敞口槽朝向
+       相机，看清 623ZZ 坐在槽里、M3 轴穿前后壁——回应「悬空块怎么装」"""
+    keep = ("M9 平台 v0.8", "导轮 623ZZ", "导轮轴 M3×24",
+            "鞘管 PTFE（走线 v0.8）", "腱绳（管口→绕轮→系绳耳）",
+            "摆杆 swing_arm θ=%d°" % THETA, "样品（硅胶 5mm）")
+    fig = plt.figure(figsize=(12, 10))
+    ax = fig.add_subplot(111, projection='3d')
+    for label, tris, col in groups:
+        if label not in keep:
+            continue
+        rgb = np.array(hex2rgb(col))
+        n = np.cross(tris[:,1]-tris[:,0], tris[:,2]-tris[:,0])
+        ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln == 0] = 1
+        inten = 0.42 + 0.58*np.abs((n/ln) @ LIGHT)
+        fc = np.clip(rgb[None, :] * inten[:, None], 0, 1)
+        fc = np.hstack([fc, np.full((len(fc), 1), 1.0)])
+        ax.add_collection3d(Poly3DCollection(tris, facecolors=fc, edgecolors='none'))
+    ax.text(84, -10, 140, "柱头敞口槽\n11×5.5×14", color="#8e44ad", fontsize=10, ha='center')
+    ax.text(71.5, -22, 126, "623ZZ Ø10×4\n坐槽内", color="#2c3e50", fontsize=10, ha='center')
+    ax.text(71.5, 2, 138, "M3×24 轮轴穿前后壁\n+内圈，点胶防松", color="#7f8c8d", fontsize=10, ha='center')
+    ax.text(56, -10, 128, "鞘管孔 Ø4.3 进槽\n管口 x=67.5 止于轮前", color="#8e44ad", fontsize=10, ha='center')
+    ax.text(40, -14, 112, "绳出管口→轮底\n绕 162–180°→系绳耳", color="#e74c3c", fontsize=10, ha='center')
+    ax.text(52, 6, 96, "台顶 z=102\n（样品承面）", color="#8e44ad", fontsize=10, ha='center')
+    ax.set_xlim(30, 92); ax.set_ylim(-34, 26); ax.set_zlim(90, 150)
+    ax.set_box_aspect((62, 60, 60))
+    ax.view_init(elev=22, azim=-138)
+    ax.set_axis_off()
+    ax.set_title("导轮安装特写（D19 v0.8）——柱头顶+西敞口槽嵌 623ZZ，M3 轴穿前后壁；\n"
+                 "鞘管孔自西进槽、管口止于轮前 4mm，绳绕轮后直线连摆杆系绳耳", fontsize=13)
+    fig.savefig(os.path.join(OUT, fname), dpi=170, bbox_inches='tight')
+    plt.close(fig)
+    print("渲染:", fname)
+
 # ---------- 合并 STL 导出 ----------
 def export_stl(groups, path):
     total = sum(len(t) for _, t, _ in groups)
@@ -222,7 +273,7 @@ def export_stl(groups, path):
 if __name__ == "__main__":
     groups = build_groups()
     export_stl(groups, os.path.join(OUT, "assembly_preview.stl"))
-    semi = {"M9 平台 v0.7": 0.75, "样品（硅胶 5mm）": 0.7,
+    semi = {"M9 平台 v0.8": 0.75, "样品（硅胶 5mm）": 0.7,
             "底板 M2 亚克力 300×200×5": 0.18, "门架 joint_frame": 0.42}
     render(groups, "assembly_3d_iso.png", 30, -64,
            "单腱鞘腱关节 · 整机装配 3D（D19 v0.8，θ=30°）\n"
@@ -232,3 +283,4 @@ if __name__ == "__main__":
     render(groups, "assembly_3d_side.png", 10, -90,
            "整机装配 3D · 侧视（v0.8：绳轮 z34→卡箍→缓弯→z121 进槽绕导轮→系绳耳 r76）",
            alpha_map={"底板 M2 亚克力 300×200×5": 0.25})
+    render_detail(groups, "assembly_detail_wheel.png")
