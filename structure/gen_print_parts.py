@@ -7,7 +7,7 @@ dc-servo-lab 关节机构定制打印件生成器（D19 v0.8）
 
 v0.7（2026-12-13 用户拍板：①锄头脚做成一体 ②放弃戳穿实验）：
   · swing_arm 腹侧加一体 45° 楔形压脚——θ=45° 工作位时脚底恰转成水平面
-    （z=102、x∈[48,64]），正面平压台上样品 = 真实指腹按压工况；
+    （z=102、x∈[39,52]），正面平压台上样品 = 真实指腹按压工况；
   · M9 由「背墙+台面+压板+出口柱」四件合并为单件 target_platform（实心矮台
     + 顶部东侧柱头，v0.8 改导轮槽柱头）；戳穿槽 / 三档承托销 / 压板全部删除；
   · 鞘管走线（v0.8 导轮化）：绳轮上缘切线 z=34 → 卡箍×2（绳平面 y=-10）→
@@ -46,7 +46,7 @@ v0.7（2026-12-13 用户拍板：①锄头脚做成一体 ②放弃戳穿实验�
     系绳耳板（v0.8 一体，-Y 侧）：lx∈[-6,0]×ly[70,78]×lz∈[-12,-3]，
     系绳孔 Ø3.2 沿 Y @ 局部(-3,76) → 全局 r=76.06、孔平面 y=-10 与导轮同面；
     锄头压脚（v0.7 一体）：腹侧 45° 楔，底面 = 局部平面 (ly−lx)=38.2，
-    θ=45° 时该面全局水平 z=102、x∈[48,64]（16×14 承面，贴 FSR402 Ø12.7）。
+    θ=45° 时该面全局水平 z=102、x∈[39,52]（13×8 承面；FSR 放台顶样品下方）。
   target_platform 平台（v0.8 单件）：实心台 34×40×102（全局 x[46,80] y[-20,20]）
     + 柱头 14×12×29（x[66,80] y[-16,-4] z[102,131]）带西侧敞口导轮槽
     （11×5.5×14，嵌 623ZZ Ø10×4 轮心 (71.5,126)，M3×16 穿内圈锁前后壁）
@@ -88,10 +88,13 @@ BASE_X0, BASE_X1 = -44.0, 44.0     # 底板比塔(x±38)宽，四角 M3 孔塔�
 BASE_Y0, BASE_Y1 = -54.0, 54.0
 
 # 锄头脚（v0.7）：局部平面 (ly−lx)=FOOT_K 为承料底面
-FOOT_K    = 38.2      # 底面平面常数 → θ=45 时 z=75+K/√2=102
-FOOT_T2   = 10.0      # 脚厚（垂直承料面）
-FOOT_L    = 16.0      # 承料面沿面长
-FOOT_CX, FOOT_CY = 16.96, 62.24   # 局部 box 中心（推导见文件头注释）
+# 锄头脚（v0.8 三轮重定义）：与杆身同宽的腹侧 45° 楔，直接嵌入杆身实体
+FOOT_K    = 38.2      # 底面平面常数 ly−lx=C → θ=45 时 z=75+C/√2=102
+FOOT_T2   = 13.0      # 底面沿面宽（θ=45 全局 X 向 12mm 压带，容 FSR402）
+FOOT_L    = 20.0      # 沿底面长度
+FOOT_CX, FOOT_CY = 6.0, 58.34     # 中心：(13,20,8) 楔未平移 (ly−lx)min=−14.14
+                                   #  → CY−CX=52.34 使底面平面=38.2、θ=45 底 z=102.0；
+                                   #  楔 lx∈[−5.67,17.67] 嵌杆身(lx≤7) 12.67mm 一体
 
 # 系绳耳 + 导轮走线（v0.8，修「绳悬空没接上 / 柱头急折没滑轮」）：
 #   绳平面统一 y=ROPE_Y；摆杆 -Y 侧伸系绳耳板，孔沿 Y；平台柱头顶部开
@@ -185,27 +188,37 @@ def make_frame():
     return f
 
 # ============================================================
-# 2) swing_arm 摆杆 + 一体锄头压脚（平躺打印：轴沿局部 Z，杆沿局部 Y）
-#    装配映射：局部 (lx,ly,lz) → 全局 (lx, lz, ly)（局部Y→全局Z上、局部Z→全局Y轴）
+# 2) swing_arm 摆杆 + 一体锄头压脚 + 系绳耳（平躺打印：轴沿局部 Z，杆沿局部 Y）
+#    装配映射（真旋转 Rx+90）：全局 (X,Y,Z) = (lx, −lz, ly)
+#    —— 扭簧耳板放局部 lz∈[-12,-8] → 全局 y∈[8,12]（弹簧侧）；
+#       系绳耳板放局部 lz∈[3,12] → 全局 y∈[-12,-3]（绳平面侧）
 # ============================================================
 def foot_solid():
-    """锄头脚：box(厚,面长,宽) 绕局部Z转45° → 面法向 ±(0.707,∓0.707,0)；
-       底面（承料面）落在局部平面 ly−lx = FOOT_K"""
-    return box(FOOT_T2, FOOT_L, 14.0, cx=True).rotate([0, 0, 45]).translate([FOOT_CX, FOOT_CY, 0])
+    """锄头脚（v0.8 三轮重定义——用户指「这个方块你理解错了」）：
+       前版错误：①楔宽 14 > 杆身 8，两侧各凸 3mm 像贴了块独立板；②又加
+       融合筋更坐实「悬空方块」观感；③复核发现筋版底面实落 z=96（埋台
+       6mm），此前校核 0 干涉系验证脚本映射错误假阴性。
+       定稿：与杆身同宽（8）的 45° 楔，lx∈[−3.34,19.34] 嵌入杆身(lx≤7)
+       10mm 深实体融合（无筋无凸肩），腹侧凸出 12.3mm 即锄刃；θ=45 底面
+       水平 z=102.0、压带 X∈[42.3,54.3]（12×8 承面贴 FSR402）——真实网
+       格法重验（见 check 脚底实测行），样品放台顶 x∈[46,56] 带内。"""
+    return box(FOOT_T2, FOOT_L, ARM_T, cx=True).rotate([0, 0, 45]).translate([FOOT_CX, FOOT_CY, 0])
 
 def make_arm():
     hub = cyl(HUB_W, HUB_D/2, cx=True)
     bar = box(ARM_W, ARM_LEN, ARM_T).translate([-ARM_W/2, 0, -ARM_T/2])
     tip = cyl(ARM_T, ARM_W/2, cx=True).translate([0, ARM_LEN, 0])
-    tab = box(12, 10, 4).translate([-6, 10, 8])       # 扭簧耳板（+Y 侧）
-    # 系绳耳板（v0.8，-Y 侧）：局部 lx∈[-6,0]×ly∈[70,78]×lz∈[-12,-3]
-    #   （与杆身 lz≥-4 重叠 1mm 融合）→ 全局 y[-12,-3]，孔沿 Y @ (lx=-3,ly=76)
-    wing = box(6, 8, 9).translate([-6, 70, -12])
+    # 扭簧耳板（+Y 弹簧侧 → 局部 lz 负段）：lz∈[-12,-8]×ly[10,20]
+    tab = box(12, 10, 4).translate([-6, 10, -12])
+    # 系绳耳板（v0.8，-Y 绳侧 → 局部 lz 正段）：lx∈[-6,0]×ly[68,78]×
+    #   lz∈[0,12]（嵌入杆身 lz≤4 深 4mm、重叠 240mm³ 实体连接，非贴皮；
+    #   外伸段 lz∈[4,12] → 全局 y∈[-12,-4] 纯耳）→ 全局 y∈[-12,0]
+    wing = box(6, 10, 12).translate([-6, 68, 0])
     body = hub + bar + tip + tab + wing + foot_solid()
     body = body - hole_v(0, 0, -HUB_W/2-2, HUB_W/2+2, SHAFT_HOLE/2)   # 轴孔
     body = body - hole_v(0, ARM_LEN, -ARM_T/2-2, ARM_T/2+2, 1.6)      # 尖端备用孔
-    body = body - hole_v(TAB_LX, TAB_LY, -13, -2, 1.6)                # 系绳孔 Ø3.2 沿 Y
-    body = body - hole_v(0, TAB_R, 7, 13, 1.6)                        # 扭簧耳孔 Ø3.2
+    body = body - hole_v(TAB_LX, TAB_LY, -1, 13, 1.6)                 # 系绳孔 Ø3.2 沿 Y
+    body = body - hole_v(0, TAB_R, -13, -7, 1.6)                      # 扭簧耳孔 Ø3.2
     body = body - hole_x(0, 0, -HUB_D/2-2, -HUB_D/2+3, 1.25)          # 顶丝孔 M3 自攻
     return body.translate([HUB_D/2, 0, HUB_W/2])
 
@@ -281,17 +294,19 @@ def make_sheath_clamp():
 # 校验
 # ============================================================
 def arm_global(theta_deg):
-    """摆杆（含锄脚+系绳耳）全局实体：局部 (lx,ly,lz) → 全局 (lx, lz, ly) 再绕Y转 θ"""
+    """摆杆（含锄脚+系绳耳）全局实体。局部系（打印平躺）→ 全局装配系：
+       Rx(+90) 实测 +Y→+Z（杆身上指）、+Z→−Y → 全局 (X,Y,Z)=(lx, −lz, ly)；
+       扭簧耳板局部 lz∈[-12,-8]→全局 y∈[8,12]（弹簧侧）；系绳耳板局部
+       lz∈[0,12]→全局 y∈[-12,0]（绳平面侧）。再绕全局 Y 转 θ。"""
     a = math.radians(theta_deg)
     hub = cyl(HUB_W, HUB_D/2, cx=True).rotate([90, 0, 0])
-    bar = box(ARM_W, ARM_T, ARM_LEN).rotate([0, a, 0])
-    tipc = cyl(ARM_T, ARM_W/2, cx=True).rotate([90, 0, 0]).translate(
-        [ARM_LEN*math.sin(a), 0, ARM_LEN*math.cos(a)])
-    tab = box(12, 4, 10).rotate([0, a, 0]).translate([0, 8, 10])
-    wing = box(6, 9, 8).rotate([0, a, 0]).translate([-6, -12, 70])   # 系绳耳（v0.8）
-    # 锄脚：局部系构造 → 映射 (x,y,z)→(x, z, y) → 再绕Y转θ
-    foot = foot_solid().rotate([90, 0, 0]).rotate([0, a, 0])
-    return (hub + bar + tipc + tab + wing + foot).translate([0, 0, AXIS_HEIGHT])
+    bar = box(ARM_W, ARM_LEN, ARM_T).translate([-ARM_W/2, 0, -ARM_T/2]).rotate([90, 0, 0])
+    tipc = cyl(ARM_T, ARM_W/2, cx=True).translate([0, ARM_LEN, 0]).rotate([90, 0, 0])
+    tab = box(12, 10, 4).translate([-6, 10, -12]).rotate([90, 0, 0])
+    wing = box(6, 10, 12).translate([-6, 68, 0]).rotate([90, 0, 0])
+    foot = foot_solid().rotate([90, 0, 0])
+    # 注意：manifold rotate 参数单位为度；Ry(+θ) 实测把 +Z 摆向 +X（目标侧）
+    return (hub + bar + tipc + tab + wing + foot).rotate([0, theta_deg, 0]).translate([0, 0, AXIS_HEIGHT])
 
 def check():
     frame = make_frame()
@@ -310,17 +325,16 @@ def check():
     print("摆杆(含锄脚) ±45° 与门架最大干涉 = %.2f mm³（应≈0）" % worst)
     print("摆杆(含锄脚) ±45° 与平台最大干涉 = %.2f mm³（θ=45 脚触台顶=设计接触，应≈0）" % worstp)
 
-    # 脚底面 θ=45 水平性与落点
-    a = math.radians(45)
-    for lx in (FOOT_CX - FOOT_T2/2/math.sqrt(2), FOOT_CX + FOOT_L/2/math.sqrt(2)):
-        ly = lx + FOOT_K
-        gx = lx*math.cos(a) + ly*math.sin(a)
-        gz = AXIS_HEIGHT - lx*math.sin(a) + ly*math.cos(a)
-        print("  脚底端点 lx=%.1f → θ=45 全局(%.1f, %.1f)" % (lx, gx, gz))
-    # 压深速率
-    for th in (40, 42, 45):
+    # 脚底面 θ=45 实测（真实网格过滤，防公式假设错误）
+    m = arm_global(45).to_mesh().vert_properties
+    fb = [v for v in m if abs(v[1]) < 4.5 and v[2] < 102.6 and v[0] > 40]
+    if fb:
+        print("  θ=45 脚底面实测: z=%.2f, x∈[%.1f, %.1f]（台顶 102 / 样品带 [46,66]）"
+              % (min(v[2] for v in fb), min(v[0] for v in fb), max(v[0] for v in fb)))
+    # 压深速率（底面平面 ly−lx=FOOT_K 上一点 lx=10 → ly=48.2）
+    for th in (35, 40, 45):
         aa = math.radians(th)
-        lx, ly = FOOT_CX - FOOT_T2/(2*math.sqrt(2)), FOOT_CX - FOOT_T2/(2*math.sqrt(2)) + FOOT_K
+        lx, ly = 10.0, 10.0 + FOOT_K
         z = AXIS_HEIGHT - lx*math.sin(aa) + ly*math.cos(aa)
         print("  θ=%d° 脚底 z=%.1f" % (th, z))
 
@@ -345,8 +359,8 @@ def check():
     # 孔道贯通（真实件局部系，make_arm 已 translate [11,0,8]）
     arm = make_arm()
     cx0 = HUB_D/2
-    for nm, rr, px, py, z0, z1 in (("腱绳孔", 1.6, cx0, ARM_LEN, 4, 12),
-                                   ("扭簧耳孔", 1.6, cx0, TAB_R, 15, 21),
+    for nm, rr, px, py, z0, z1 in (("系绳孔", 1.6, cx0+TAB_LX, TAB_LY, 9, 20),
+                                   ("扭簧耳孔", 1.6, cx0, TAB_R, -5, 1),
                                    ("轴孔", SHAFT_HOLE/2, cx0, 0, 0, 16)):
         probe = cyl((z1-z0)+6, rr, cx=True).translate([px, py, (z0+z1)/2])
         Lp = (probe.volume() - intersect(probe, arm).volume()) / (math.pi*rr*rr)

@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STL = os.path.join(HERE, "stl")
 OUT = os.path.join(HERE, "drawings")
 
-THETA = 30.0          # 渲染工作位（度）
+THETA = 45.0          # 渲染工作位（度）——θ=45 按压工况定格（脚底水平触台）
 LIGHT = np.array([0.45, -0.55, 0.70]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
 # v0.8 走线常量（与 gen_print_parts.py 同步）
 ROPE_Y, WHEEL_X, WHEEL_Z, WHEEL_R = -10.0, 71.5, 126.0, 5.0
@@ -101,11 +101,12 @@ def hex2rgb(h):
 
 # ---------- 打印件（STL 实几何 → 装配位） ----------
 def arm_tris(theta_deg):
-    """摆杆：按生成器映射 局部(x,y,z)→全局(x-11, z-8, y)（局部Z→全局Y轴、
-       局部Y→全局Z上），再绕全局Y转 θ，轴心恒落 (0,·,75)"""
+    """摆杆：局部(lx,ly,lz)→全局(lx, −lz, ly)（manifold rotate(-90) 实测
+       +Y→+Z 杆上指、+Z→+Y 轴沿 Y；此前 (x,−z,y) 手算映射方向反了），
+       再绕全局Y转 θ，轴心恒落 (0,·,75)"""
     R = rot_mat(ry=theta_deg)
     t = load_stl("swing_arm.stl") - np.array([11.0, 0.0, 8.0])
-    t = t[:, :, [0, 2, 1]]          # (x, z, y)
+    t = np.stack([t[:, 0], -t[:, 2], t[:, 1]], axis=1)
     t = t @ R.T
     return t + np.array([0.0, 0.0, 75.0])
 
@@ -223,28 +224,28 @@ def render_detail(groups, fname):
        相机，看清 623ZZ 坐在槽里、M3 轴穿前后壁——回应「悬空块怎么装」"""
     keep = ("M9 平台 v0.8", "导轮 623ZZ", "导轮轴 M3×24",
             "鞘管 PTFE（走线 v0.8）", "腱绳（管口→绕轮→系绳耳）",
-            "摆杆 swing_arm θ=%d°" % THETA, "样品（硅胶 5mm）")
+            "样品（硅胶 5mm）")
     fig = plt.figure(figsize=(12, 10))
     ax = fig.add_subplot(111, projection='3d')
     for label, tris, col in groups:
         if label not in keep:
             continue
         rgb = np.array(hex2rgb(col))
+        alpha = {"M9 平台 v0.8": 0.45, "样品（硅胶 5mm）": 0.6}.get(label, 1.0)
         n = np.cross(tris[:,1]-tris[:,0], tris[:,2]-tris[:,0])
         ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln == 0] = 1
         inten = 0.42 + 0.58*np.abs((n/ln) @ LIGHT)
         fc = np.clip(rgb[None, :] * inten[:, None], 0, 1)
-        fc = np.hstack([fc, np.full((len(fc), 1), 1.0)])
+        fc = np.hstack([fc, np.full((len(fc), 1), alpha)])
         ax.add_collection3d(Poly3DCollection(tris, facecolors=fc, edgecolors='none'))
-    ax.text(84, -10, 140, "柱头敞口槽\n11×5.5×14", color="#8e44ad", fontsize=10, ha='center')
-    ax.text(71.5, -22, 126, "623ZZ Ø10×4\n坐槽内", color="#2c3e50", fontsize=10, ha='center')
-    ax.text(71.5, 2, 138, "M3×24 轮轴穿前后壁\n+内圈，点胶防松", color="#7f8c8d", fontsize=10, ha='center')
-    ax.text(56, -10, 128, "鞘管孔 Ø4.3 进槽\n管口 x=67.5 止于轮前", color="#8e44ad", fontsize=10, ha='center')
-    ax.text(40, -14, 112, "绳出管口→轮底\n绕 162–180°→系绳耳", color="#e74c3c", fontsize=10, ha='center')
-    ax.text(52, 6, 96, "台顶 z=102\n（样品承面）", color="#8e44ad", fontsize=10, ha='center')
-    ax.set_xlim(30, 92); ax.set_ylim(-34, 26); ax.set_zlim(90, 150)
-    ax.set_box_aspect((62, 60, 60))
-    ax.view_init(elev=22, azim=-138)
+    ax.text(84, -10, 150, "柱头敞口槽", color="#8e44ad", fontsize=10, ha='center')
+    ax.text(71.5, -26, 126, "623ZZ Ø10×4\n坐槽内", color="#2c3e50", fontsize=10, ha='center')
+    ax.text(88, 10, 140, "M3×24 轮轴\n穿前后壁+内圈", color="#7f8c8d", fontsize=10, ha='center')
+    ax.text(58, -16, 138, "鞘管孔 Ø4.3 进槽\n管口止于轮前 4mm", color="#8e44ad", fontsize=10, ha='center')
+    ax.text(20, -20, 128, "绳绕轮 162–180° 后\n切线出槽（另一端连摆杆\n系绳耳，见整机图）", color="#e74c3c", fontsize=10, ha='center')
+    ax.set_xlim(2, 95); ax.set_ylim(-42, 28); ax.set_zlim(80, 160)
+    ax.set_box_aspect((93, 70, 80))
+    ax.view_init(elev=16, azim=-118)
     ax.set_axis_off()
     ax.set_title("导轮安装特写（D19 v0.8）——柱头顶+西敞口槽嵌 623ZZ，M3 轴穿前后壁；\n"
                  "鞘管孔自西进槽、管口止于轮前 4mm，绳绕轮后直线连摆杆系绳耳", fontsize=13)
