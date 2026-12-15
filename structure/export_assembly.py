@@ -3,7 +3,7 @@
 dc-servo-lab 整机装配 3D 导出器（D19 v0.5）
 输出：
   1) structure/drawings/assembly_preview.stl —— 全机构装配态合并 STL（单一
-     文件，任意 3D 查看器直接打开，θ=30° 工作位；标准件以简化实体表达）
+     文件，任意 3D 查看器直接打开，θ=45° 按压工作位；标准件以简化实体表达）
   2) structure/drawings/assembly_3d_iso.png / assembly_3d_side.png —— 实体
      着色渲染图（替换线框版）
 打印件用 structure/stl/ 真实几何按装配位摆放；电机/KP08/光轴/鞘管/扭簧等
@@ -101,12 +101,14 @@ def hex2rgb(h):
 
 # ---------- 打印件（STL 实几何 → 装配位） ----------
 def arm_tris(theta_deg):
-    """摆杆：局部(lx,ly,lz)→全局(lx, −lz, ly)（manifold rotate(-90) 实测
-       +Y→+Z 杆上指、+Z→+Y 轴沿 Y；此前 (x,−z,y) 手算映射方向反了），
-       再绕全局Y转 θ，轴心恒落 (0,·,75)"""
-    R = rot_mat(ry=theta_deg)
+    """摆杆：局部(lx,ly,lz)→全局(lx, −lz, ly)（manifold Rx(+90) 实测
+       +Y→+Z 杆上指、+Z→−Y 轴沿 Y），再绕全局Y转 θ，轴心恒落 (0,·,75)。
+       注意：load_stl 返回 (N三角,3顶点,3坐标) 三维数组，轴重排必须索引
+       最后一轴（坐标分量）——此前误取顶点轴致模型自重叠错位，已修。"""
     t = load_stl("swing_arm.stl") - np.array([11.0, 0.0, 8.0])
-    t = np.stack([t[:, 0], -t[:, 2], t[:, 1]], axis=1)
+    t = t[..., [0, 2, 1]]          # (lx, lz, ly)
+    t[..., 1] = -t[..., 1]         # (lx, −lz, ly)
+    R = rot_mat(ry=theta_deg)
     t = t @ R.T
     return t + np.array([0.0, 0.0, 75.0])
 
@@ -257,7 +259,7 @@ def render_detail(groups, fname):
 def export_stl(groups, path):
     total = sum(len(t) for _, t, _ in groups)
     with open(path, 'wb') as f:
-        f.write(b"dc-servo-lab assembly_preview (theta=30deg, printed parts = real STL,"
+        f.write(b"dc-servo-lab assembly_preview (theta=45deg, printed parts = real STL,"
                 b" standard parts simplified)".ljust(80, b"\x00")[:80])
         f.write(struct.pack('<I', total))
         for _, tris, _ in groups:
@@ -277,7 +279,7 @@ if __name__ == "__main__":
     semi = {"M9 平台 v0.8": 0.75, "样品（硅胶 5mm）": 0.7,
             "底板 M2 亚克力 300×200×5": 0.18, "门架 joint_frame": 0.42}
     render(groups, "assembly_3d_iso.png", 30, -64,
-           "单腱鞘腱关节 · 整机装配 3D（D19 v0.8，θ=30°）\n"
+           "单腱鞘腱关节 · 整机装配 3D（D19 v0.8，θ=45° 按压位）\n"
            "锄头脚一体摆杆 + 矮平台 + 623ZZ 导轮系绳耳（绳全程过轮无急折）\n"
            "★ 交互查看：Windows「3D 查看器」/3dviewer.net 打开 structure/drawings/assembly_preview.stl",
            alpha_map=semi)
