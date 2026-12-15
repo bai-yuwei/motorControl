@@ -1,9 +1,9 @@
 # D19 v0.9 结构修订 · 详细修改文档
 
-> 状态：**待执行**（本文档仅为修改清单，尚未改动任何代码 / STL / 图纸 / 既有文档）
+> 状态：**已执行（2026-12-15，commit 107596f）**——§2/§3/§4 代码与图纸改动已落地，§5 文档回写完成，§9.3 判据复验全部通过；本文档保留作校核留痕与发单/装配对照依据。
 > 依据：2026-12-15 对 `structure/drawings/assembly_preview.stl` 与 `structure/stl/` 的独立复核（manifold3d 4.0 实体重算，不依赖脚本注释自述）+ 用户 4 项拍板
 > 影响范围：`structure/gen_print_parts.py`、`structure/export_assembly.py`、`structure/drawings/base_plate_layout.svg`、`docs/structure/structure_design.md`、`docs/hardware/plan_step3.md`、`docs/common/design_decisions.md`、采购清单 M4
-> 本文档为 `docs/structure/` 下的结构修订档案；执行完成后其内容回写至 `design_decisions.md` D19 v0.9 与上述各文档，本文档保留作校核留痕。
+> 本文档为 `docs/structure/` 下的结构修订档案；其核心结论已回写至 `design_decisions.md` D19 v0.9 与上述各文档。
 
 ---
 
