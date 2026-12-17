@@ -12,6 +12,7 @@
 import math
 from dataclasses import dataclass
 
+from .rig import transmission, contact_arm, E5_FACTOR, LIMITS
 from .params import DT, PlantParams
 from .elements.friction import joint_friction, sheath_friction
 from .elements.pwm import pwm_map
@@ -40,6 +41,12 @@ class PlantOutput:
     theta_m_meas: float  # 电机侧编码器测量（输出轴角），rad
     theta_j_meas: float  # 关节侧 AS5600 测量，rad
 
+    input_tension: float
+    contact_force: float
+    e5_vertical: float | None
+    e6_vertical: float | None
+    at_stop: bool  # true if any substep hit either mechanical stop
+
 
 class PlantModel:
     """直流减速电机腱鞘传动关节的逐拍被控对象模型。
@@ -54,7 +61,8 @@ class PlantModel:
 
     def __init__(self, params: PlantParams) -> None:
         self.p = params
-        # --- 初始状态：全部静止于零位（θ_j=0 自由下垂位）---
+        self._sample_phase = 0
+        # --- 初始状态：全部静止于零位（θ_j=0 杆身竖直向上）---
         self.theta_m = 0.0       # rad，电机轴侧
         self.w_m = 0.0           # rad/s
         self.i = 0.0             # A
@@ -72,18 +80,18 @@ class PlantModel:
         返回 (T, F_sheath, tau_load)，单位 N / N / N·m。
         """
         p = self.p
-        # 绳轮收绳位移 x_m = r·θ_m/N，摆杆端位移 x_j = L_arm·θ_j
-        # 摆杆臂长与质心距同轴（单杆），取 L_arm = L_c（§2 无独立 L_arm 字段）
         x_m = p.pulley_r * self.theta_m / p.gear_ratio
-        x_j = p.L_c * self.theta_j
+        x_j, radius = transmission(self.theta_j)
         delta = x_m - x_j
-        delta_dot = (p.pulley_r * self.w_m / p.gear_ratio) - (p.L_c * self.w_j)
+        cable_speed = p.pulley_r * self.w_m / p.gear_ratio
+        delta_dot = cable_speed - radius * self.w_j
         # 腱张力：T = max(k_t·δ + c_t·δ̇, 0)，单向约束「只拉不推」
         tension = max(p.k_t * delta + p.c_t * delta_dot, 0.0)
         if p.enable_sheath_friction:
-            f_sh = sheath_friction(delta_dot, tension, p.mu_sh, p.v_strib, p.tau_st_sh)
+            f_sh = sheath_friction(cable_speed, tension, p.mu_sh, p.v_strib, p.tau_st_sh)
         else:
             f_sh = 0.0
+        f_sh = max(f_sh, -tension)
         tau_load = p.pulley_r * (tension + f_sh)
         return tension, f_sh, tau_load
 
@@ -98,14 +106,14 @@ class PlantModel:
         c_env_active 为接触阻尼系数（无接触时 0，供半隐式阻尼积分）。
         """
         p = self.p
-        tau_tendon = p.L_c * tension
+        tau_tendon = transmission(self.theta_j)[1] * tension
         # 回程弹簧（完整公式口径，2.4 用户拍板）：
         # τ_s = -k_s·(θ_j - θ_s0) - τ_pre·sgn(θ_j - θ_eq)
         tau_spring = -p.k_s * (self.theta_j - p.theta_s0) - p.tau_pre * math.copysign(
             1.0, self.theta_j - p.theta_eq
         )
-        # 重力矩（恢复力矩口径，D15 v0.8）：τ_g = -m·g·L_c·sin(θ_j)
-        tau_grav = -p.m * p.g * p.L_c * math.sin(self.theta_j)
+        # 杆向上，重力使正偏角增大
+        tau_grav = p.m * p.g * p.L_c * math.sin(self.theta_j+p.com_angle)
         tau_fric = joint_friction(w_j, p.b_j, p.tau_cj)
         if p.enable_env_contact and self.theta_j > p.theta_contact:
             # 接触弹簧 + 阻尼；阻尼项单独返回（见下，半隐式处理防数值发散）
@@ -142,38 +150,32 @@ class PlantModel:
         else:
             v_m = p.bus_voltage * u_delayed
 
-        # --- 3) 电流方程：隐式（后向）欧拉（§3.2、§3.7）---
-        #   L_a·di/dt = V_m - R_a·i - K_e·ω_m
-        #   隐式：i_{n+1} = (i_n + (V_m - K_e·ω_n)·dt/L_a) / (1 + R_a·dt/L_a)
-        #   注：ω 用本拍初值；电流状态隐式化本身已保证无条件稳定
-        i_new = (
-            self.i + (v_m - p.K_e * self.w_m) * DT / p.L_a
-        ) / (1.0 + p.R_a * DT / p.L_a)
-
-        # --- 4) 力矩装配与机械方程：半隐式欧拉（§3.3–§3.5、§3.7）---
-        tension, f_sh, tau_load = self._tension_and_sheath()
-        # 转子：J_m·dω_m/dt = τ_m - τ_load/N - B_v·ω_m，τ_m = K_t·i
-        tau_m = p.K_t * i_new
-        w_m_new = (
-            self.w_m + (tau_m - tau_load / p.gear_ratio - p.B_v * self.w_m) * DT / p.J_m
-        )
-        theta_m_new = self.theta_m + w_m_new * DT
-        # 关节：J_j·dω_j/dt = L_arm·T + τ_s + τ_g - τ_fr,j - τ_env
-        # 接触阻尼项半隐式化：w_j_new = (w_j + dt·F0/J_j) / (1 + dt·c_env/J_j)
-        # 依据：显式阻尼稳定界 c_env·dt/J_j < 2（J_j=6e-5 → c_env < 0.12），
-        # schema 量程上限 0.5 越界必发散；半隐式化后无条件稳定（D15 v0.8 §3.7）。
-        F0, c_env_active = self._joint_torque(tension, self.w_j)
-        w_j_new = (self.w_j + F0 * DT / p.J_j) / (
-            1.0 + c_env_active * DT / p.J_j
-        )
-        theta_j_new = self.theta_j + w_j_new * DT
-
-        # --- 5) 状态落账 ---
-        self.i = i_new
-        self.w_m = w_m_new
-        self.theta_m = theta_m_new
-        self.w_j = w_j_new
-        self.theta_j = theta_j_new
+        # 1 kHz external clock. Substeps resolve the stiff tendon near peak moment arm.
+        h = DT / 10
+        hit_stop = False
+        for _ in range(10):
+            self.i = (self.i + (v_m-p.K_e*self.w_m)*h/p.L_a)/(1+p.R_a*h/p.L_a)
+            tension, f_sh, tau_load = self._tension_and_sheath()
+            self.w_m += h*(p.K_t*self.i-tau_load/p.gear_ratio-p.B_v*self.w_m)/p.J_m
+            self.theta_m += h*self.w_m
+            f0, damping = self._joint_torque(tension,self.w_j)
+            speed = (self.w_j+h*f0/p.J_j)/(1+h*damping/p.J_j)
+            # Unilateral paper contact cannot pull the tip during release.
+            if p.enable_env_contact and self.theta_j>p.theta_contact:
+                elastic = p.k_env*(self.theta_j-p.theta_contact)
+                speed = min(speed,self.w_j+h*(f0+elastic)/p.J_j)
+            pos = self.theta_j+h*speed
+            self.theta_j = min(LIMITS[1],max(LIMITS[0],pos))
+            hit_stop |= self.theta_j in LIMITS
+            self.w_j = speed if pos == self.theta_j else 0.
+        tension,f_sh,tau_load = self._tension_and_sheath()
+        force = 0.
+        if p.enable_env_contact and self.theta_j>p.theta_contact:
+            torque = p.k_env*(self.theta_j-p.theta_contact)+p.c_env*self.w_j
+            force = max(0.,torque)/contact_arm(self.theta_j)
+        self._sample_phase += p.hx_rate
+        ready = self._sample_phase >= 1000
+        self._sample_phase %= 1000
 
         # --- 6) 感知链量化（§3.6）---
         theta_m_output = self.theta_m / p.gear_ratio  # 输出轴角
@@ -191,6 +193,10 @@ class PlantModel:
             theta_j=self.theta_j,
             w_j=self.w_j,
             tension=tension,
+            input_tension=tension+f_sh, contact_force=force,
+            e5_vertical=(tension+f_sh)*E5_FACTOR if ready else None,
+            e6_vertical=force if ready else None,
+            at_stop=hit_stop,
             tau_load=tau_load,
             f_sheath=f_sh,
             v_m=v_m,

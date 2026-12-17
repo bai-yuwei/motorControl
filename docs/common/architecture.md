@@ -1,5 +1,7 @@
 # 系统架构
 
+> **单关节试制 v0.18**　[当前装配、仿真与验收基线](../../structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。
+
 ## 1. 定位
 
 面向机器人灵巧手部位的电机柔性、精确控制：以低成本带编码器直流减速电机作为灵巧手关节执行器的练手载体，聚焦单一复杂问题——**伺服控制算法从仿真到实机的可信迁移**。灵巧手关节的典型工况（小力矩、低速频繁启停、对摩擦爬行与反向空程敏感、要求柔顺交互）构成对被控对象与控制方案的约束来源；控制律具体路线暂不约束，留待对象模型与硬件定型后的专门规划拍板。最终产出带实测数据的控制方案对比研究报告、可复现代码库与演示视频，对标灵巧手 / 关节执行器与伺服软件岗位。
@@ -81,7 +83,7 @@ motorControl/
 │   └── results/         # 仿真运行产物（诊断图等，git 忽略不入库，D16；按子任务分子目录）
 ├── hardware/            # F411 实时层代码（裸机固件/驱动/时序/安全，D21 拆自 firmware/；二级布局任务⑥定稿）
 ├── software/            # 6ULL 工具层代码（上位机/记录/调参/对拍，D21 拆自 firmware/；二级布局任务⑥定稿）
-└── structure/           # 自研机械结构件（D20）：gen_print_parts.py + stl/ 打印件 + drawings/ 结构图纸
+└── structure/           # 自研机械结构件（D20）：gen_print_parts.py 打印件生成器 + gen_base_plate.py 底板出图器（D19 v0.11）+ export_assembly.py 装配导出器 + stl/ 打印件 + drawings/ 结构图纸
 ```
 
 顶层保持最小集（用户定稿，D11 v0.7：docs/sims/hardware/software/structure 五个功能目录；原 firmware/ 已随 D21 拆为 hardware/+software/；KiCad 工程 hardware/ 目录曾随 D18 v0.3 撤销，与本代码目录 hardware/ 语义不同）：算法核心的物理落位随任务④二级目录设计确定（见 `docs/common/design_decisions.md` D11/D12）。

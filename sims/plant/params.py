@@ -39,7 +39,7 @@ class PlantParams:
 
     # --- 传动 ---
     gear_ratio: float = 56.0           # 减速比 1:56（转子侧→输出侧）
-    pulley_r: float = 0.007            # m，绳轮半径
+    pulley_r: float = 0.0062            # m，绳轮半径
     k_t: float = 5.0e4                 # N/m，腱等效刚度
     c_t: float = 20.0                  # N·s/m，腱等效阻尼
 
@@ -50,8 +50,8 @@ class PlantParams:
 
     # --- 关节（摆杆 + 弹簧 + 轴承）---
     J_j: float = 6.0e-5                # kg·m²，关节侧折算惯量
-    m: float = 0.03                    # kg，摆杆质量
-    L_c: float = 0.04                  # m，摆杆质心距关节轴
+    m: float = 0.018                    # kg，摆杆质量
+    L_c: float = 0.03584                  # m，摆杆质心距关节轴
     g: float = 9.81                    # m/s²，重力加速度
     k_s: float = 0.3                   # N·m/rad，回程弹簧刚度
     tau_pre: float = 0.02              # N·m，弹簧预紧等效力矩
@@ -63,7 +63,11 @@ class PlantParams:
     # --- 环境接触（摄动参数，默认关闭）---
     k_env: float = 1.0                 # N·m/rad，环境接触刚度
     c_env: float = 0.05                # N·m·s/rad，环境接触阻尼
-    theta_contact: float = 0.5         # rad，接触面对应关节角
+    theta_contact: float = 0.7585835284944017         # rad，接触面对应关节角
+
+    # v0.18: COM offset from upright, nominally 18 g from CAD mass distribution
+    com_angle: float = 0.09412
+    hx_rate: int = 80
 
     # --- 感知链 ---
     enc_m_counts: float = 2464.0       # counts/转，电机侧输出轴四倍频计数
@@ -80,6 +84,7 @@ class PlantParams:
     def __post_init__(self) -> None:
         # 量程与合法性校验（schema §4.2 量程列的硬下/上限，防参数配置笔误静默发散）
         checks = (
+            (self.hx_rate in (10,80), "HX711 采样率仅支持 10/80 SPS"),
             (self.L_a > 0.0, "L_a 必须为正"),
             (self.R_a > 0.0, "R_a 必须为正"),
             (self.J_m > 0.0, "J_m 必须为正"),

@@ -1,5 +1,7 @@
 # dc-servo-lab
 
+> **单关节试制 v0.18**　[当前装配、仿真与验收基线](structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。 运行 `python -m sims.host.rig_check --csv press.csv` 复现实验。
+
 **把一枚带编码器减速电机改造成高性能伺服轴 —— 先仿真，再把同一套 C 控制内核部署到 STM32F411 + i.MX6ULL。**
 
 本项目聚焦一个深水区问题：*伺服控制算法从仿真到真实硬件的可信迁移* —— 系统辨识、前馈补偿、扰动观测器（DOB）、频域验证，并套用汽车行业 V 流程开发中严格的 MIL → SIL → PIL 工作流。
@@ -76,7 +78,7 @@ graph LR
 | `sims/results/` | 仿真运行产物（诊断图等；git 忽略不入库，D16） |
 | `hardware/` | F411 实时层代码：裸机固件、驱动、时序、安全（阶段二，D21 拆自 firmware/） |
 | `software/` | 6ULL 工具层代码：上位机、数据记录、调参、对拍工具（阶段二，D21 拆自 firmware/） |
-| `structure/` | 自研机械结构件（D20）：打印件生成器 + `stl/` 发单产物 + `drawings/` 结构图纸 |
+| `structure/` | 自研机械结构件（D20）：打印件生成器 + 底板出图器（v0.11）+ `stl/` 发单产物 + `drawings/` 结构图纸 |
 
 ## 环境要求
 

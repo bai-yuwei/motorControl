@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-dc-servo-lab 整机装配 3D 导出器（D19 v0.10）
+dc-servo-lab 整机装配 3D 导出器（D19 v0.18）
 输出：
   1) structure/drawings/assembly_preview.stl —— 全机构装配态合并 STL（θ=45° 按压位）
   2) structure/drawings/assembly_3d_iso.png / assembly_3d_side.png —— 实体着色渲染图
@@ -8,13 +8,27 @@ dc-servo-lab 整机装配 3D 导出器（D19 v0.10）
 打印件用 structure/stl/ 真实几何按装配位摆放；电机/KP08/光轴/鞘管/扭簧/张力传感器/
 轴承等标准件用简化体（示意装配关系，非采购尺寸精确模型）。
 
+v0.12 修订（实际装配与运动可靠性轮，独立复检发现 v0.11 自检漏检）：
+  · 门架止挡改**承槽底生根立柱**（v0.11 悬空块致 3 连通体，已修，断言0 硬校验）；
+  · 导轮立柱扫掠减除 1°→0.25°（消除 θ≈36.5° 透镜干涉 0.404mm³）；
+  · 槽套 Ø13.6→Ø15（壁厚 0.6→1.9）、轮心 z126→127、SHEATH_Z→121.2；轴长 M3×30→**×25**（尺寸链）；
+  · 摆杆托板下延+孔距 10、刀板 y 带 [−2,36]+**锥形沉孔**、绳轮结井→端面绳结腔（不切穿轮缘）；
+  · 新增 **e5_fairlead.stl**（E5 自由端绳导向套，替代实心占位）→ 11 STL/12 件；
+  · rope_geom 包角 mod 2π 连续化（修负角跳变）。
+v0.11 修订（可装配性修复轮，复核 4 处必装缺陷 + 拍板项落地）：
+  · 导轮立柱重构：顶梁 + **双叉耳**（Ø3.4 轴孔贯通 y[−18.1,−1.9]，M3×30 轴+螺母锁内圈）
+    + **鞘管出口夹持座**（Ø2.2 孔 @y−10/z120——v0.10 出口 118 mm 悬空无锚固已修）；
+  · 新增打印件 **pulley_sleeve.stl**（623ZZ U 型槽套，防脱绳，用户拍板②）；
+  · sheath_clamp 底座翼缘 + 通顶槽（破壁修复）；swing_arm 托板加宽（热熔孔侧穿修复）；
+    阶梯筋抬高 → 首次撞压板角 θ≈49°（超调余量 ≥4°）；pulley 加「结井」绳头锚固；
+    sensor_mount M5 孔距 20→**15**（信泰微档案 15/40/15）；整机西移 30 → 载物台落板；
+  · 打印件 9 STL/10 件 → **10 STL/11 件**。
 v0.10 修订（用户拍板「方案 B」：锄头状刀板 + 中空载物台 + 压板）：
-  · 摆杆去圆头/去楔脚，改阶梯筋 + 托板；锄头刀板**分体**（blade.stl）2×M3 锁托板；
+  · 摆杆去圆头/去楔脚，改阶梯筋 + 托板；中空盖框**分体**（blade.stl）2×M3 锁托板；
   · 平台柱头取消 → 载物台改**中空盒**（target_platform.stl）+ **压板**（clamp_frame.stl）；
-  · 623ZZ 导轮改**独立立柱**（guide_post.stl，单侧悬臂叉耳，轮悬臂装 M3×25 轴）；
-  · 张力传感器支座改**打印件**（sensor_mount.stl，底部 2×M3 盲孔 + 顶部 2×M5）；
-  · 打印件 5 STL/6 件 → 9 STL/10 件。
-v0.9 修订：绳轮装配位修正 (-143,-6,18.5)、底板 x[-220,80]、鞘管走线改 S 形双圆弧
+  · 623ZZ 导轮改**独立立柱**（guide_post.stl）；
+  · 张力传感器支座改**打印件**（sensor_mount.stl，底部 2×M3 盲孔 + 顶部 2×M5）。
+v0.9 修订：绳轮装配位修正 (-143,-6,18.5)、鞘管走线改 S 形双圆弧
   R≈29.7、腱绳去重零长度线段（此前 32 个三角面 NaN）、新增 E5 传感器组。
 """
 import os, math, struct, sys
@@ -39,11 +53,8 @@ LIGHT = np.array([0.45, -0.55, 0.70]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
 ROPE_Y, WHEEL_X, WHEEL_Z, WHEEL_R = P.ROPE_Y, P.WHEEL_X, P.WHEEL_Z, P.WHEEL_R
 TAB_LX, TAB_LY = P.TAB_LX, P.TAB_LY
 SHEATH_R = P.SHEATH_OD / 2.0      # 鞘管外半径（2×1.2 → 1.0）
-MOTOR_X, MOTOR_Z = -135.0, 26.5   # 电机轴心（横放，轴沿 Y）
-ARM_PRINT_SHIFT = np.array([P.HUB_D/2, 0.0, 12.0])     # 摆杆打印系平移
-_, BLADE_PRINT_OFF = P.blade_to_print(P.make_blade())   # 刀板打印系平移（逆变换用）
-
-# ---------- 基础工具 ----------
+MOTOR_X, MOTOR_Z = -135.0, 26.5   # 电机轴心（臂系；v0.11 整机渲染均在臂系，底板相对西移 AXIS_X）
+ARM_PRINT_SHIFT = np.array([P.HUB_D/2, 0.0, P.ARM_PRINT_Z])     # 摆杆建模系平移，送印包另行定向
 def load_stl(name):
     with open(os.path.join(STL, name), 'rb') as f:
         f.read(80); n = struct.unpack('<I', f.read(4))[0]
@@ -119,27 +130,30 @@ def arm_tris(theta_deg):
     t[..., 1] = -t[..., 1]         # (lx, −lz, ly)
     return t @ rot_mat(ry=theta_deg).T + np.array([0.0, 0.0, P.AXIS_HEIGHT])
 
-def blade_tris(theta_deg):
-    """刀板（分体件）：打印系（压面朝下贴床）→ 逆变换回局部系 → 同摆杆变换。
-       打印变换 print = R2·R1·local − off（R1=rz(−45)、R2=rx(90)），
-       故 local = R1⁻¹·R2⁻¹·(print + off)：先加回 off，再 rx(−90)，再 rz(+45)。"""
-    t = load_stl("blade.stl") + np.array(BLADE_PRINT_OFF)
-    t = t @ rot_mat(rx=-90).T
-    t = t @ rot_mat(rz=45).T
-    t = t[..., [0, 2, 1]]          # 局部 (lx,ly,lz) → (lx, lz, ly)
-    t[..., 1] = -t[..., 1]         # → (lx, −lz, ly) 与摆杆同系
-    return t @ rot_mat(ry=theta_deg).T + np.array([0.0, 0.0, P.AXIS_HEIGHT])
+def paper_mesh():
+    """仅示意纸面挠曲，边缘固定；非材料仿真。"""
+    paper=P.box(44,42,P.SAMPLE_T).translate([53,-4,P.SEAT_Z]).refine(22)
+    def sag(v):
+        x,y,z=v
+        return (x,y,z-2*max(0,1-((x-75)/18)**2)*max(0,1-((y-17)/17)**2))
+    m=paper.warp(sag).to_mesh()
+    return m.vert_properties[m.tri_verts].astype(float)
 
 # 绳轮：先绕 X 转 90°（件轴 Z→全局 Y），再平移到电机轴上。
 # 绕 rx=90 映射 (x,y,z)→(x,−z,y)：件 x 中心 8→全局 x、件 z 中心 4→全局 −y、
 # 件 y 中心 8→全局 z。目标轴心 (−135,·,26.5)、槽中心 y=−10 → pos = (−143,−6,18.5)。
 PULLEY_POS = (MOTOR_X - 8.0, -6.0, MOTOR_Z - 8.0)
+# 槽套装配位：rx(+90) 映射件 z∈[0,5]→y∈[−5,0]，再 +y 平移 −7.5 → 中心落绳平面 y=−10
+SLEEVE_POS = (WHEEL_X, -7.5, WHEEL_Z)
 PARTS = [
     ("joint_frame.stl",        None, (0, 0, 0),          "#34495e"),
     ("target_platform.stl",    None, (0, 0, 0),          "#8e44ad"),
-    ("clamp_frame.stl",        None, (0, 0, P.ST_TOP),   "#9b59b6"),
+    ("blade.stl", None, (0,0,P.ST_TOP), "#667c93"),
+    ("clamp_frame.stl",        None, (0, 0, P.PAPER_Z),   "#9b59b6"),
     ("guide_post.stl",         None, (0, 0, 0),          "#5d6d7e"),
+    ("pulley_sleeve.stl",      rot_mat(rx=90), SLEEVE_POS, "#2c3e50"),
     ("sensor_mount.stl",       None, (0, 0, 0),          "#b9770e"),
+    ("e5_fairlead.stl",        None, (0, 0, 0),          "#c0703a"),
     ("sheath_clamp.stl",       None, (-88, -18, 0),      "#16a085"),
     ("sheath_clamp.stl",       None, (-68, -18, 0),      "#148f77"),
     ("pulley.stl",             rot_mat(rx=90), PULLEY_POS, "#d35400"),
@@ -147,8 +161,9 @@ PARTS = [
 
 def build_groups():
     g = []
-    # 底板（亚克力 300×200×5；布局图口径 板坐标 = 全局 + (220,100)）
-    g.append(("底板 M2 亚克力 300×200×5", box_tris(-220,80,-100,100,-5,0), "#aeb6bf"))
+    # 底板（亚克力 300×200×5；v0.11 整机相对底板西移 30 → 臂系里板占 x[−190,110]；
+    #   板坐标 = 臂系 + 190）
+    g.append(("底板 M2 亚克力 300×200×5", box_tris(-190,110,-100,100,-5,0), "#aeb6bf"))
     # 电机（横放：轴线沿 Y，平行关节轴、垂直摆动面；轴心 (x=-135, z=26.5)）
     mot = tube_tris((MOTOR_X,-63,MOTOR_Z), (MOTOR_X,-33,MOTOR_Z), 18.5, 28)
     mot = np.vstack([mot, tube_tris((MOTOR_X,-33,MOTOR_Z), (MOTOR_X,-27,MOTOR_Z), 16.0, 28)])
@@ -165,32 +180,36 @@ def build_groups():
     g.append(("磁铁 Ø6×2", tube_tris((0,47,75),(0,49,75), 3.0, 16), "#e74c3c"))
     g.append(("AS5600 模块（门架沉腔）", box_tris(-11.5,11.5,51.5,54,63,87), "#27ae60"))
     # 打印件
-    labels = {"joint_frame.stl": "门架 joint_frame", "target_platform.stl": "载物台（中空盒）v0.10",
-              "clamp_frame.stl": "压板 clamp_frame", "guide_post.stl": "导轮立柱 guide_post",
+    labels = {"blade.stl":"固定下承框", "joint_frame.stl": "门架 joint_frame", "target_platform.stl": "载物台（中空盒）v0.12",
+              "clamp_frame.stl": "压板 clamp_frame", "guide_post.stl": "导轮立柱（双耳通轴+出口座）v0.12",
+              "pulley_sleeve.stl": "导轮 U 型槽套 v0.12",
               "sensor_mount.stl": "传感器支座 sensor_mount",
-              "sheath_clamp.stl": "鞘管卡箍", "pulley.stl": "绳轮 pulley"}
+              "e5_fairlead.stl": "E5 双耳导轮架",
+              "sheath_clamp.stl": "鞘管卡箍 v0.12", "pulley.stl": "绳轮 pulley（端面绳结腔锚绳）"}
     for name, R, pos, col in PARTS:
         g.append((labels[name], xform(load_stl(name), R, pos), col))
     g.append(("摆杆 swing_arm θ=%d°" % THETA, arm_tris(THETA), "#ca6f1e"))
-    g.append(("锄头刀板 blade θ=%d°" % THETA, blade_tris(THETA), "#e67e22"))
-    # 被测物（纸）：铺在盒口 z=102、压板夹边；θ=45 刀板压入 2 mm
-    g.append(("被测物（纸，铺盒口）", box_tris(51, 99, -6, 40, 102, 102.2), "#f1c40f"))
-    # 刀板锁紧 2×M3（沉头在压面）
-    scr = []
-    for lz in P.BOLT_LZ:
-        p0 = (P.BOLT_LX + 2.83, P.BOLT_LY - 2.83, lz)
-        p1 = (P.BOLT_LX - 1.0, P.BOLT_LY + 1.0, lz)
-        a = math.radians(THETA)
-        def gp(q):
-            return (q[0]*math.cos(a) + q[1]*math.sin(a), -q[2],
-                    P.AXIS_HEIGHT - q[0]*math.sin(a) + q[1]*math.cos(a))
-        scr.append(tube_tris(gp(p0), gp(p1), 1.5, 10))
-    g.append(("刀板锁紧 M3×8 ×2", np.vstack(scr), "#95a5a6"))
-    # 张力传感器 E5（方案 A：门架西侧，梁轴沿 Y，自由端挂绳孔 (-100,-10,38)）
-    hx, hy, hz = P.HOOK_XYZ
-    beam = box_tris(hx-6.35, hx+6.35, hy, hy+80, hz-6.35, hz+6.35)
-    hook = tube_tris((hx, hy-3, hz), (hx, hy+3, hz), 2.25, 14)
-    g.append(("E5 张力传感器（平行梁 10kg）", np.vstack([beam, hook]), "#f39c12"))
+    g.append(("试样",paper_mesh(),"#f1c40f"))
+    for x,y in P.FIXINGS:
+        z=P.PAPER_Z+P.CF_T
+        g.append(("固定框 M3×14",np.vstack([tube_tris((x,y,z-14),(x,y,z),1.5),
+                  tube_tris((x,y,z),(x,y,z+3),2.8)]),"#95a5a6"))
+    def mesh(obj):
+        m=obj.to_mesh()
+        return m.vert_properties[m.tri_verts].astype(float)
+    hx,hy,hz=P.HOOK_XYZ
+    g.append(("E5 悬臂梁",mesh(P.e5_beam()),"#f39c12"))
+    g.append(("E5 槽套",mesh(P.e5_wheel()),"#148f77"))
+    g.append(("E5 623ZZ",tube_tris((hx,hy-2,hz),(hx,hy+2,hz),5,32),"#566573"))
+    g.append(("E5 轴",tube_tris((hx,-18,hz),(hx,-4,hz),1.5),"#78909c"))
+    for y in P.M4_Y:
+        g.append(("M4",mesh(P.hole_v(hx,y,P.BRACKET_Z+4,P.BRACKET_Z+8,3.6)),"#566573"))
+    g.append(("E6 TAL221",mesh(P.e6_beam()),"#148f77"))
+    g.append(("E6 固定座",load_stl("e6_base.stl"),"#42566a"))
+    g.append(("E6 加载垫",load_stl("e6_spacer.stl"),"#e67e22"))
+    for x in P.E6_X:
+        for y,z,h in [(P.FIX_Y,3.4,16),(P.LOAD_Y,14,18)]:
+            g.append(("E6 M3",mesh(P.hole_v(x,y,z-3,z,2.75)+P.hole_v(x,y,z,z+h,1.5)),"#95a5a6"))
     # 扭簧（轴装，示意）：螺旋 y[8,14] r=8 + 两腿（定腿走 y[14,16] 缝隙）
     pts = []
     turns, n = 4, 40
@@ -205,15 +224,17 @@ def build_groups():
     sp = np.vstack([sp, path_tube([(pts[-1][0], 14, pts[-1][2]),
                                    (0, 15, 67), (0, 15.5, 40)], 0.5, 8)])
     g.append(("回程扭簧（示意）", sp, "#c0392b"))
-    # 鞘管（v0.9 F46/PFA 2×1.2，走线 = 水平段 + S 双圆弧 R≈30 + 水平段）
+    # 鞘管（v0.9 F46/PFA 2×1.2，走线 = 水平段 + S 双圆弧 R≈30 + 水平段，末端入立柱出口座孔）
     sp_pts, Rbend = P.sheath_path()
     tube = [(x, ROPE_Y, z) for x, z in sp_pts]
-    g.append(("鞘管 F46 2×1.2（走线 v0.9）", path_tube(tube, SHEATH_R, 14), "#8e44ad"))
-    # 623ZZ 导轮（Ø10×4，轮心 (71.5,126)，悬臂装于立柱叉耳）+ M3×25 轴 + 螺母
-    g.append(("导轮 623ZZ", tube_tris((WHEEL_X, -12.5, WHEEL_Z), (WHEEL_X, -7.5, WHEEL_Z), WHEEL_R, 28), "#2c3e50"))
-    g.append(("导轮轴 M3×25 + 螺母", np.vstack([
-        tube_tris((WHEEL_X, -32.0, WHEEL_Z), (WHEEL_X, -5.0, WHEEL_Z), 1.5, 12),
-        tube_tris((WHEEL_X, -7.4, WHEEL_Z), (WHEEL_X, -5.0, WHEEL_Z), 3.2, 6)]), "#95a5a6"))
+    g.append(("鞘管 F46 2×1.2（走线 v0.12：出口座夹持）", path_tube(tube, SHEATH_R, 14), "#8e44ad"))
+    # 623ZZ + 打印 U 型槽套（PARTS 已含槽套 STL 实几何）+ M3×14 轴（v0.13：−Y 沉头穿 Ø3.4 过孔、
+    #   +Y 耳 Ø2.5 攻牙免螺母——叉耳外移后 +Y 侧无螺母空间）（叉耳外侧 y<-17.9）
+    #   尺寸链：过孔段 10.8+攻牙 2.5+出头 0.7=14
+    g.append(("导轮 623ZZ", tube_tris((WHEEL_X, -12.0, WHEEL_Z), (WHEEL_X, -8.0, WHEEL_Z), 5.0, 28), "#1a252f"))
+    g.append(("导轮轴 M3×14（−Y 沉头/+Y 攻牙）", np.vstack([
+        tube_tris((WHEEL_X, -17.9, WHEEL_Z), (WHEEL_X, -3.9, WHEEL_Z), 1.5, 12),
+        tube_tris((WHEEL_X, -20.9, WHEEL_Z), (WHEEL_X, -17.9, WHEEL_Z), 2.75, 6)]), "#95a5a6"))
     # 腱绳：绳轮切点 → 张力传感器挂绳孔 → 穿鞘管 → 管口出绳 → 绕导轮 → 系绳耳
     aa = math.radians(THETA)
     px = TAB_LX*math.cos(aa) + TAB_LY*math.sin(aa)
@@ -221,14 +242,14 @@ def build_groups():
     dx, dz = px-WHEEL_X, pz-WHEEL_Z; d = math.hypot(dx, dz)
     phi = math.atan2(dz, dx) - math.acos(WHEEL_R/d)
     T = (WHEEL_X + WHEEL_R*math.cos(phi), WHEEL_Z + WHEEL_R*math.sin(phi))
-    tangent = (MOTOR_X, ROPE_Y, P.CLAMP_HOLE_Z)          # 绳轮上缘切点（z=33）
-    arc = [(66.0, ROPE_Y, P.SHEATH_Z)]                   # 管口出绳
+    inlet,_,_ = P.inlet_path()          # 绳轮上缘切点（z=33）
+    arc = [(sp_pts[-1][0], ROPE_Y, P.SHEATH_Z)]                   # 管口出绳（入立柱出口座孔）
     a0 = -math.pi/2                                       # 轮底入绳切点
     for i in range(17):
         t = a0 + (phi - a0) * i/16
         arc.append((WHEEL_X + WHEEL_R*math.cos(t), ROPE_Y, WHEEL_Z + WHEEL_R*math.sin(t)))
-    rope_pts = [tangent, (hx, ROPE_Y, hz)] + tube + arc + [(T[0], ROPE_Y, T[1]), (px, ROPE_Y, pz)]
-    g.append(("腱绳（绕传感器→穿鞘管→绕导轮→系绳耳）", path_tube(rope_pts, 0.45, 8), "#e74c3c"))
+    rope_pts = inlet + tube + arc + [(T[0], ROPE_Y, T[1]), (px, ROPE_Y, pz)]
+    g.append(("腱绳（绕传感器→穿鞘管→绕导轮→系绳耳）", path_tube(rope_pts, P.ROPE_R, 8), "#e74c3c"))
     return g
 
 # ---------- 实体着色渲染 ----------
@@ -249,19 +270,19 @@ def render(groups, fname, elev, azim, title, alpha_map=None):
     ax.text(MOTOR_X, -45, 52, "E1 电机（横放）", color="#2e86c1", fontsize=10, ha='center')
     ax.text(MOTOR_X, -13, 12, "绳轮 y[-14,-6]", color="#d35400", fontsize=10, ha='center')
     ax.text(0, 0, 100, "关节轴 z=75\nKP08×2+φ8轴", color="#1c2833", fontsize=9, ha='center')
-    ax.text(tip[0]-10, 0, tip[2]+16, "摆杆+阶梯筋托板 θ=%d°" % THETA, color="#ca6f1e", fontsize=10, ha='center')
-    ax.text(96, 20, 96, "锄头刀板 40×40×4\n压面 z=100 压入 2mm", color="#e67e22", fontsize=9)
-    ax.text(110, 0, 60, "载物台（中空盒）\n台顶 z=102", color="#8e44ad", fontsize=10)
-    ax.text(96, -30, 112, "压板\n(夹纸边)", color="#9b59b6", fontsize=9, ha='center')
+    ax.text(tip[0]-10, 0, tip[2]+16, "一体圆头摆杆 θ=%d°" % THETA, color="#ca6f1e", fontsize=10, ha='center')
+    ax.text(96, 20, 96, "固定夹纸框\n窗口 36×34", color="#e67e22", fontsize=9)
+    ax.text(110, 0, 60, "浮动夹纸台\n下方 E6 测反力", color="#8e44ad", fontsize=10)
+    ax.text(96, -30, 112, "固定下承框", color="#9b59b6", fontsize=9, ha='center')
     ax.text(-78, -10, 46, "鞘管卡箍×2\n(孔 z=33)", color="#16a085", fontsize=9, ha='center')
     ax.text(72, -46, 142, "导轮立柱\n623ZZ", color="#5d6d7e", fontsize=9, ha='center')
     ax.text(30, -10, 140, "腱绳绕轮→系绳耳", color="#e74c3c", fontsize=9, ha='center')
-    ax.text(-70, -26, 80, "鞘管 2×1.2：z33→S弧R30→z121", color="#8e44ad", fontsize=9)
+    ax.text(-70, -26, 80, "鞘管 2×1.2：z33→S弧R30→z121.2", color="#8e44ad", fontsize=9)
     ax.text(18, 20, 60, "扭簧(轴装)", color="#c0392b", fontsize=9)
     ax.text(66, 55, 78, "AS5600\n沉腔", color="#27ae60", fontsize=9)
-    ax.text(-100, 30, 52, "E5 张力传感器\n(支座打印件)", color="#f39c12", fontsize=9, ha='center')
-    ax.set_xlim(-225, 115); ax.set_ylim(-105, 105); ax.set_zlim(-8, 165)
-    ax.set_box_aspect((340, 210, 173))
+    ax.text(-100, 30, 52, "E5 安装待实测\n(仅示意)", color="#f39c12", fontsize=9, ha='center')
+    ax.set_xlim(-225, 130); ax.set_ylim(-105, 105); ax.set_zlim(-8, 165)
+    ax.set_box_aspect((355, 210, 173))
     ax.view_init(elev=elev, azim=azim)
     ax.set_axis_off()
     ax.set_title(title, fontsize=13)
@@ -270,39 +291,62 @@ def render(groups, fname, elev, azim, title, alpha_map=None):
     print("渲染:", fname)
 
 def render_detail(groups, fname):
-    """刀板/压板/载物台特写：看锄头刀板压在盒口纸上、压板夹住纸边、导轮立柱在台外"""
-    keep = ("载物台（中空盒）v0.10", "压板 clamp_frame", "锄头刀板 blade θ=45°",
-            "被测物（纸，铺盒口）", "导轮立柱 guide_post", "导轮 623ZZ",
-            "鞘管 F46 2×1.2（走线 v0.9）", "腱绳（绕传感器→穿鞘管→绕导轮→系绳耳）",
-            "刀板锁紧 M3×8 ×2")
-    fig = plt.figure(figsize=(12, 10))
-    ax = fig.add_subplot(111, projection='3d')
-    for label, tris, col in groups:
-        if label not in keep:
-            continue
-        rgb = np.array(hex2rgb(col))
-        alpha = {"载物台（中空盒）v0.10": 0.40, "压板 clamp_frame": 0.55,
-                 "被测物（纸，铺盒口）": 0.8}.get(label, 1.0)
-        n = np.cross(tris[:,1]-tris[:,0], tris[:,2]-tris[:,0])
-        ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln == 0] = 1
-        inten = 0.42 + 0.58*np.abs((n/ln) @ LIGHT)
-        fc = np.clip(rgb[None, :] * inten[:, None], 0, 1)
-        fc = np.hstack([fc, np.full((len(fc), 1), alpha)])
-        ax.add_collection3d(Poly3DCollection(tris, facecolors=fc, edgecolors='none'))
-    ax.text(75, 42, 128, "锄头刀板 40×40×4\nθ=45° 压面水平 z=100", color="#e67e22", fontsize=10, ha='center')
-    ax.text(75, 50, 108, "压板 4mm（开口 46×44）\n夹住纸边", color="#9b59b6", fontsize=10, ha='center')
-    ax.text(104, 0, 60, "载物台中空盒\n空腔 48×46×90", color="#8e44ad", fontsize=10)
-    ax.text(72, -40, 140, "导轮立柱（台外）\n叉耳悬臂装 623ZZ", color="#5d6d7e", fontsize=10, ha='center')
-    ax.text(40, -16, 132, "鞘管 z=121 → 绕导轮 → 系绳耳", color="#8e44ad", fontsize=9, ha='center')
-    ax.set_xlim(30, 110); ax.set_ylim(-48, 52); ax.set_zlim(50, 150)
-    ax.set_box_aspect((80, 100, 100))
-    ax.view_init(elev=18, azim=-62)
-    ax.set_axis_off()
-    ax.set_title("锄头刀板 + 压板 + 中空载物台安装特写（D19 v0.10，θ=45°）\n"
-                 "纸铺盒口、压板夹边、刀板压入 2 mm；导轮立柱在台外不占载物空间", fontsize=13)
-    fig.savefig(os.path.join(OUT, fname), dpi=170, bbox_inches='tight')
+    """闭合时俯视及穿过开窗的剖面，单位 mm。"""
+    from matplotlib.patches import Rectangle, Circle
+    fig,(a,b)=plt.subplots(1,2,figsize=(11,5.4),gridspec_kw={"width_ratios":[1,1.2]})
+    navy,orange,green,gold,base="#253750","#e98435","#13867c","#f6d05b","#a8bbd1"
+    def block(ax,x,y,w,h,c):
+        ax.add_patch(Rectangle((x,y),w,h,facecolor=c,edgecolor="white",linewidth=.8))
+    def note(ax,x,y,t,c=navy,size=11):
+        ax.text(x,y,t,ha="center",va="center",color=c,fontsize=size)
+    for ax in (a,b):
+        ax.set_aspect("equal"); ax.axis("off")
+    a.set(xlim=(43,107),ylim=(-20,56))
+    block(a,46,-11,58,56,base)
+    block(a,57,0,36,34,gold)
+    for xx,yy in P.FIXINGS: a.add_patch(Circle((xx,yy),2.8,color=navy))
+    a.plot([46,50,75],[0,2,17],lw=36,color=orange,solid_capstyle="round")
+    a.add_patch(Circle((75,17),5,color=orange))
+    note(a,75,51,"俯视  /  四角锁紧，纸边固定",size=14)
+    note(a,75,28,"纸样")
+    note(a,75,-16,"窗口 36 × 34 mm")
+    b.set(xlim=(40,110),ylim=(76,141))
+    note(b,75,136,"沿窗心剖面  /  45°",size=14)
+    for xx in (46,99): block(b,xx,81,5,17,base)
+    for xx in (46,93):
+        block(b,xx,98,11,4,navy)
+        block(b,xx,102.2,11,4,base)
+    xs=np.linspace(53,97,101)
+    b.plot(xs,102.1-2*np.maximum(0,1-((xs-75)/18)**2),color="#c69200",lw=2)
+    b.add_patch(Circle((75,105.2),5,color=orange))
+    b.fill_between([70,80],105.2,114,color=orange)
+    b.plot([50,75],[124,114],lw=27,color=orange,solid_capstyle="round")
+    note(b,92,119,"一体 R5")
+    note(b,75,91,"纸心下凹 2 mm")
+    note(b,75,81,"空腔")
+    fig.savefig(os.path.join(OUT,"paper_contact.png"),dpi=145,bbox_inches="tight")
     plt.close(fig)
-    print("渲染:", fname)
+    fig,ax=plt.subplots(figsize=(10,5))
+    ax.set(xlim=(-26,63),ylim=(-9,40),aspect="equal")
+    ax.axis("off")
+    block(ax,-11,0,56,10,navy)
+    block(ax,-5,10,6,4,navy)
+    block(ax,-5.5,14,47,6,green)
+    block(ax,35,20,6,6,orange)
+    block(ax,-11,26,56,12,base)
+    for y,z,h in [(-2,3.4,16),(38,14,18)]:
+        block(ax,y-1.5,z,3,h,"#53677a")
+        block(ax,y-2.75,z-3,5.5,3,"#53677a")
+    note(ax,17,33,"浮动夹纸台   /   仅右端受支撑")
+    note(ax,17,17,"TAL221    1 kg","white")
+    note(ax,17,5,"固定底座","white")
+    note(ax,17,-5,"沿梁纵剖   /   线缆端固定，加载端悬空   /   单位 mm")
+    for x,y,tx,ty,t in [(-2,11,-24,19,"M3×16"),(38,23,48,25,"6 mm 垫块"),(38,12,48,14,"M3×18")]:
+        ax.annotate(t,(x,y),(tx,ty),color=navy,arrowprops=dict(arrowstyle="->",color=navy))
+    ax.set_title("E6 安装方向与测力路径",fontsize=15)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT,fname),dpi=150,bbox_inches="tight")
+    plt.close(fig)
 
 # ---------- 合并 STL 导出 ----------
 def export_stl(groups, path):
@@ -323,7 +367,7 @@ def export_stl(groups, path):
             buf += struct.pack('<H', 0)
         chunks.append(bytes(buf)); total += len(tris)
     with open(path, 'wb') as f:
-        f.write(b"dc-servo-lab assembly_preview (D19 v0.10, theta=45deg, printed parts = real"
+        f.write(b"dc-servo-lab assembly_preview (D19 v0.18, theta=45deg, printed parts = real"
                 b" STL, standard parts simplified)".ljust(80, b"\x00")[:80])
         f.write(struct.pack('<I', total))
         for c in chunks:
@@ -334,15 +378,15 @@ def export_stl(groups, path):
 if __name__ == "__main__":
     groups = build_groups()
     export_stl(groups, os.path.join(OUT, "assembly_preview.stl"))
-    semi = {"载物台（中空盒）v0.10": 0.72, "压板 clamp_frame": 0.80,
-            "被测物（纸，铺盒口）": 0.75, "底板 M2 亚克力 300×200×5": 0.18,
+    semi = {"载物台（中空盒）v0.12": 0.72, "压板 clamp_frame": 0.80,
+            "试样": 0.75, "底板 M2 亚克力 300×200×5": 0.18,
             "门架 joint_frame": 0.42}
     render(groups, "assembly_3d_iso.png", 30, -64,
-           "单腱鞘腱关节 · 整机装配 3D（D19 v0.10，θ=45° 按压位）\n"
-           "锄头刀板 40×40×4（分体）+ 中空载物台 + 压板 ｜ 导轮立柱 ｜ 传感器支座打印件\n"
+           "单腱鞘腱关节 · 整机装配 3D（D19 v0.18，θ=45° 按压位）\n"
+           "固定夹纸框 + 中空载物台 + 固定下承框 ｜ 导轮立柱 ｜ 传感器支座打印件\n"
            "★ 交互查看：Windows「3D 查看器」/3dviewer.net 打开 structure/drawings/assembly_preview.stl",
            alpha_map=semi)
     render(groups, "assembly_3d_side.png", 10, -90,
-           "整机装配 3D · 侧视（v0.10：绳轮切线 z33→传感器挂绳孔→卡箍→S弧R30→z121→绕导轮→系绳耳；刀板压面 z=100）",
+           "整机装配 3D · 侧视（v0.12：绳轮切线 z33→传感器挂绳孔→卡箍→S弧R30→z121.2 出口座→绕导轮槽套→系绳耳；窗口 36×34）",
            alpha_map={"底板 M2 亚克力 300×200×5": 0.25})
     render_detail(groups, "assembly_detail_wheel.png")

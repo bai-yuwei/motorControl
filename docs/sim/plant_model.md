@@ -1,5 +1,7 @@
 # 被控对象模型方程与 plant 参数 schema 定义（子子任务 2.3）
 
+> **单关节试制 v0.18**　[当前装配、仿真与验收基线](../../structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。 新参数 com_angle（rad）、hx_rate（10 或 80 SPS）及接触、摩擦、重力、积分、限位和输出定义以基线及 sims/plant 为准，旧方程不再作为实现依据。
+
 > 状态：已定稿（用户 2026-12-05 拍板，D15）。
 > 本文档是 2.4 Python 实现（`sims/plant/`）与 2.5 参数 JSON（`sims/params/`）的直接依据；标称参数取自 `docs/hardware/hardware_design.md` §四 手册值，标注待辨识/待实测项。
 > 决策记录（含理由与被拒备选）：`docs/common/design_decisions.md` D15。
