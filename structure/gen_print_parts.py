@@ -164,6 +164,13 @@ MO_X0, MO_X1, MO_Y0, MO_Y1, MO_TOP = -118., -90., 44., 79., MOUNT_H
 def box(x, y, z, cx=False):
     return M.Manifold.cube([x, y, z], cx)
 
+def edge_box(x, y, z, cx=False, c=0.7):
+    """外露 XY 棱边倒角，Z 面保持平整作为装配基准。"""
+    c = min(c, x/2-0.05, y/2-0.05)
+    pts = [(c,0),(x-c,0),(x,c),(x,y-c),(x-c,y),(c,y),(0,y-c),(0,c)]
+    q = M.Manifold.extrude(M.CrossSection([pts]), z)
+    return q.translate((-x/2 if cx else 0, -y/2 if cx else 0, 0))
+
 def cyl(h, r, cx=False):
     return M.Manifold.cylinder(h, r, r, center=cx)
 
@@ -213,10 +220,10 @@ def save(mf, name):
 # 1) joint_frame 门架（一体打印，v0.6 以来未变）
 # ============================================================
 def make_frame():
-    f = box(BASE_X1-BASE_X0, BASE_Y1-BASE_Y0, FOOT_T).translate([BASE_X0, BASE_Y0, 0])
+    f = edge_box(BASE_X1-BASE_X0, BASE_Y1-BASE_Y0, FOOT_T, c=1.0).translate([BASE_X0, BASE_Y0, 0])
     for sgn in (-1, 1):
         y0 = TOWER_Y0 if sgn > 0 else -WALL_Y1
-        tower = box(TOWER_X, WALL_Y1-TOWER_Y0, TOWER_TOP-FOOT_T).translate([-TOWER_X/2, y0, FOOT_T])
+        tower = edge_box(TOWER_X, WALL_Y1-TOWER_Y0, TOWER_TOP-FOOT_T, c=0.8).translate([-TOWER_X/2, y0, FOOT_T])
         f = f + tower
         py0 = TOWER_Y0 if sgn > 0 else -WALL_Y0
         pocket = box(2*POCKET_X, WALL_Y0-TOWER_Y0, 40).translate([-POCKET_X, py0, DECK_Z])
@@ -313,7 +320,7 @@ FIX_Y, LOAD_Y = -2.,38.
 TRAY_Z=26.
 
 def make_e6_base():
-    b=rect((ST_X0,ST_X1,ST_Y0,ST_Y1),0,10)+rect((68,82,-5,1),10,4)
+    b=edge_box(ST_X1-ST_X0,ST_Y1-ST_Y0,10,c=0.8).translate([ST_X0,ST_Y0,0])+edge_box(14,6,4,c=0.6).translate([68,-5,10])
     for x,y in ST_BOLTS:
         b-=hole_v(x,y,-1,8,2.1)
     for x in E6_X:
@@ -322,7 +329,7 @@ def make_e6_base():
     return b-rect((69,81,-5,1),-1,4.4)
 
 def make_e6_spacer():
-    b=rect((68,82,35,41),20,6)
+    b=edge_box(14,6,6,c=0.6).translate([68,35,20])
     for x in E6_X:
         b-=hole_v(x,LOAD_Y,19,27,1.7)
     return b
@@ -335,7 +342,7 @@ def e6_beam():
     return b
 
 def make_platform():
-    p = rect((ST_X0,ST_X1,ST_Y0,ST_Y1),TRAY_Z,ST_TOP-TRAY_Z)
+    p = edge_box(ST_X1-ST_X0,ST_Y1-ST_Y0,ST_TOP-TRAY_Z,c=0.8).translate([ST_X0,ST_Y0,TRAY_Z])
     p -= rect((ST_X0+ST_WALL,ST_X1-ST_WALL,ST_Y0+ST_WALL,ST_Y1-ST_WALL),TRAY_Z+ST_BOT,ST_TOP)
     for bx in (ST_X0, ST_X1-BOSS_X):
         for by in (ST_Y0, ST_Y1-BOSS_Y):
@@ -406,7 +413,7 @@ def make_pulley_sleeve():
 
 # E5: bottom counterbores, M5 screws point up into beam threads.
 def make_sensor_mount():
-    b=rect((MO_X0,MO_X1,MO_Y0,MO_Y1),0,MOUNT_H)
+    b=edge_box(MO_X1-MO_X0,MO_Y1-MO_Y0,MOUNT_H,c=0.8).translate([MO_X0,MO_Y0,0])
     # Relieve the underside of the flexing span, leave the threaded end supported.
     b -= rect((-119,-101,43,52),6.8,2)
     for y in M5_Y:
@@ -456,8 +463,8 @@ def inlet_path():
 #    装配主体 y[−18,−2]（孔心 y=−10）、x[−88,−72]/[−68,−52]（臂系）。
 # ============================================================
 def make_sheath_clamp():
-    c = box(16, 34, 7).translate([0, -9, 0])                         # 安装翼缘（两侧露出各 ≥6.9）
-    c = c + box(16, 16, 38).translate([0, 0, 7])                     # 主体 z[7,45]
+    c = edge_box(16, 34, 7, c=0.8).translate([0, -9, 0])                         # 安装翼缘（两侧露出各 ≥6.9）
+    c = c + edge_box(16, 16, 38, c=0.8).translate([0, 0, 7])                     # 主体 z[7,45]
     c = c - hole_x(8, CLAMP_HOLE_Z, -1, 17, SHEATH_HOLE_R)          # Ø2.2 通孔（件坐标=装配 z=33）
     c = c - box(16, 1.2, 12).translate([0, 7.4, CLAMP_HOLE_Z])       # 顶槽通顶（z[33,45]=到顶）
     for hy in (-4.5, 20.5):
