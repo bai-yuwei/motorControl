@@ -10,11 +10,13 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+NETLIST = ROOT.parents[1] / "hardware/base_board/netlist.csv"
 CACHE = ROOT / "build" / "mx"
 FW = CACHE / "STM32Cube/Repository/STM32Cube_FW_F4_V1.28.3"
-PROJECT = CACHE / "generated/f411"
 IOC = ROOT / "f411.ioc"
+ENCODER_PINS = {"PA6": "S_TIM3_CH1", "PA7": "S_TIM3_CH2",
+                "PB8": "I2C1_SCL", "PB9": "I2C1_SDA"}
 
 # STM32CubeF4 v1.28.3 的子模块与本工程所需的 CMSIS 核心头文件。
 ARCHIVES = {
@@ -83,16 +85,18 @@ def fetch(host_only: bool) -> None:
             download(FW / path, f"{base}/{path}", digest)
 
 
-def check_pins() -> None:
+def check_pins(config: Path, encoders: bool = False) -> None:
     """逐一对照 Rev B 网表和诊断阶段允许的引脚功能。"""
-    with (ROOT / "base_board/netlist.csv").open(encoding="utf-8") as stream:
+    with NETLIST.open(encoding="utf-8") as stream:
         pins = {r["function"]: r["net"] for r in csv.DictReader(stream)
                 if r["reference"] in ("J6", "J7", "J8")
                 and r["function"].startswith("P") and r["net"] != "-"}
-    settings = dict(line.split("=", 1) for line in IOC.read_text().splitlines() if "=" in line)
+    settings = dict(line.split("=", 1) for line in config.read_text().splitlines() if "=" in line)
     modes = {"PA13": "SYS_JTMS-SWDIO", "PA14": "SYS_JTCK-SWCLK",
              "PA2": "USART2_TX", "PA3": "USART2_RX",
              **dict.fromkeys(("PA8", "PA9", "PB0", "PB12"), "GPIO_Output")}
+    if encoders:
+        modes.update(ENCODER_PINS)
     if len(pins) != 17 or settings["Mcu.CPN"] != "STM32F411CEU6":
         raise ValueError("器件或引脚数与 Rev B 不一致")
     for pin, net in pins.items():
@@ -117,7 +121,38 @@ def hook(source: Path, hooks: dict[str, str]) -> None:
     source.write_text(text, encoding="utf-8")
 
 
-def generate(cube: Path) -> None:
+def enable_encoders(config: Path) -> None:
+    """只修改独立诊断副本。沿用主配置的时钟、低输出、SWD 和串口。"""
+    lines = config.read_text(encoding="utf-8").splitlines()
+    settings = dict(line.split("=", 1) for line in lines if "=" in line)
+    for pin, signal in ENCODER_PINS.items():
+        settings[f"{pin}.Signal"] = signal
+    for ip in ("TIM3", "I2C1"):
+        index = int(settings["Mcu.IPNb"])
+        settings[f"Mcu.IP{index}"] = ip
+        settings["Mcu.IPNb"] = str(index + 1)
+    for channel in (1, 2):
+        key = f"SH.S_TIM3_CH{channel}"
+        settings[f"{key}.0"] = f"TIM3_CH{channel},Encoder_Interface"
+        settings[f"{key}.ConfNb"] = "1"
+    settings.update({
+        "TIM3.IPParameters": "EncoderMode,Period",
+        "TIM3.EncoderMode": "TIM_ENCODERMODE_TI12",
+        "TIM3.Period": "65535",
+        "PB8.Mode": "I2C", "PB9.Mode": "I2C",
+        "I2C1.IPParameters": "ClockSpeed",
+        "I2C1.ClockSpeed": "100000",
+    })
+    for irq in ("EV", "ER"):
+        settings[f"NVIC.I2C1_{irq}_IRQn"] = r"true\:2\:0\:false\:false\:true\:true\:true\:true"
+    settings["ProjectManager.functionlistsort"] += (
+        ",6-MX_TIM3_Init-TIM3-false-HAL-true,7-MX_I2C1_Init-I2C1-false-HAL-true")
+    config.write_text(lines[0] + "\n" + "".join(f"{k}={v}\n" for k, v in settings.items()),
+                      encoding="utf-8")
+    check_pins(config, True)
+
+
+def generate(cube: Path, encoders: bool) -> None:
     """在隔离工作目录中运行 CubeMX 的命令行生成器。"""
     cube = cube.resolve()
     java = cube / "jre/bin/java.exe"
@@ -127,10 +162,13 @@ def generate(cube: Path) -> None:
     work.mkdir()
     config = work / IOC.name
     shutil.copyfile(IOC, config)
-    script = CACHE / "generate.txt"
+    project = CACHE / ("generated_encoders" if encoders else "generated") / "f411"
+    if encoders:
+        enable_encoders(config)
+    script = CACHE / ("generate_encoders.txt" if encoders else "generate.txt")
     script.write_text(f"config load {config.as_posix()}\n"
                       "project generate noFirmwareDownload\nexit\n", encoding="utf-8")
-    log = CACHE / "generate.log"
+    log = CACHE / ("generate_encoders.log" if encoders else "generate.log")
     # 仅给当前 JVM 指定本地解析表，避免首次启动等待在线插件索引。
     hosts = CACHE / "local_hosts"
     hosts.write_text("127.0.0.1 localhost\n::1 localhost\n", encoding="ascii")
@@ -143,17 +181,20 @@ def generate(cube: Path) -> None:
     src = work / "Core/Src"
     if not (src / "main.c").exists():
         raise RuntimeError(f"CubeMX 生成失败，见 {log}")
+    check_pins(config, encoders)
     hook(src / "main.c", {"Includes": '#include "app.h"', "1": "app_early();",
                           "2": "app_run();"})
     hook(src / "stm32f4xx_it.c", {"Includes": '#include "app.h"',
                                   "TIM2_IRQn 0": "app_tick_begin();",
                                   "TIM2_IRQn 1": "app_tick_end();"})
     (work / "config.sha256").write_text(hashlib.sha256(IOC.read_bytes()).hexdigest())
-    PROJECT.parent.mkdir(exist_ok=True)
-    if PROJECT.exists():
-        PROJECT.rename(work.parent / "previous")
-    work.rename(PROJECT)
-    print(f"已生成 {PROJECT}，日志见 {log}")
+    if encoders:
+        (work / "generator.sha256").write_text(hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    project.parent.mkdir(exist_ok=True)
+    if project.exists():
+        project.rename(work.parent / "previous")
+    work.rename(project)
+    print(f"已生成 {project}，日志见 {log}")
 
 
 if __name__ == "__main__":
@@ -161,9 +202,15 @@ if __name__ == "__main__":
     parser.add_argument("--fetch", action="store_true", help="准备第三方缓存")
     parser.add_argument("--host-only", action="store_true", help="只准备主机测试依赖")
     parser.add_argument("--cube", type=Path, help="指定 CubeMX 安装目录，重新生成工程")
+    parser.add_argument("--encoders", action="store_true", help="生成独立的双编码器诊断工程")
     args = parser.parse_args()
-    check_pins()
+    check_pins(IOC)
     if args.fetch:
         fetch(args.host_only)
     if args.cube:
-        generate(args.cube)
+        generate(args.cube, args.encoders)
+    elif args.encoders and not args.fetch:
+        project = CACHE / "generated_encoders/f411"
+        if (project / "generator.sha256").read_text() != hashlib.sha256(Path(__file__).read_bytes()).hexdigest():
+            raise ValueError("诊断配置生成逻辑已变化，请使用 --encoders --cube 重新生成")
+        check_pins(project / IOC.name, True)

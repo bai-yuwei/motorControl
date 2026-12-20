@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 
-def verify(elf: Path) -> None:
+def verify(elf: Path, encoders: bool = False) -> None:
     """核对实际链接结果，避免只检查工程配置。"""
     listing = subprocess.check_output(
         ["arm-none-eabi-nm", "--defined-only", elf], text=True
@@ -36,8 +36,15 @@ def verify(elf: Path) -> None:
                         elf, raw], check=True)
         vectors = raw.read_bytes()
     # Cortex-M 的外部中断从第 16 项开始，F411 的 TIM2_IRQn 为 28。
-    for index, name in ((0, "_estack"), (1, "Reset_Handler"),
-                        (15, "SysTick_Handler"), (16 + 28, "TIM2_IRQHandler")):
+    checks = [(0, "_estack"), (1, "Reset_Handler"),
+              (15, "SysTick_Handler"), (16 + 28, "TIM2_IRQHandler")]
+    for name in ("encoder_start", "encoder_tick", "encoder_poll",
+                 "HAL_I2C_Mem_Read_IT", "HAL_TIM_Encoder_Start"):
+        if (name in symbols) != encoders:
+            raise ValueError(f"镜像与编码器配置不一致 {name}")
+    if encoders:
+        checks.extend([(16 + 31, "I2C1_EV_IRQHandler"), (16 + 32, "I2C1_ER_IRQHandler")])
+    for index, name in checks:
         target = symbols[name] | int(index != 0)
         if struct.unpack_from("<I", vectors, 4 * index)[0] != target:
             raise ValueError(f"向量表未绑定 {name}")
@@ -50,4 +57,4 @@ def verify(elf: Path) -> None:
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    verify(Path(sys.argv[1]), "--encoders" in sys.argv[2:])

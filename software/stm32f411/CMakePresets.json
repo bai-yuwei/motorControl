@@ -19,18 +19,30 @@
     {
       "name": "debug",
       "inherits": "base",
-      "toolchainFile": "${sourceDir}/arm_gcc.cmake"
+      "toolchainFile": "${sourceDir}/cmake/arm_gcc.cmake"
     },
     {
       "name": "release",
       "inherits": "debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "encoders",
+      "inherits": "debug",
+      "cacheVariables": { "F411_ENCODERS": "ON" }
+    },
+    {
+      "name": "encoders-release",
+      "inherits": "encoders",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     }
   ],
   "buildPresets": [
     { "name": "host", "configurePreset": "host" },
     { "name": "debug", "configurePreset": "debug" },
-    { "name": "release", "configurePreset": "release" }
+    { "name": "release", "configurePreset": "release" },
+    { "name": "encoders", "configurePreset": "encoders" },
+    { "name": "encoders-release", "configurePreset": "encoders-release" }
   ],
   "testPresets": [
     { "name": "host", "configurePreset": "host", "output": { "outputOnFailure": true } }

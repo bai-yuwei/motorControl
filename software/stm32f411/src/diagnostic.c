@@ -106,3 +106,38 @@ size_t diag_report(char line[DIAG_CAPACITY], const diagnostic *d, const diag_io 
     memcpy(line + used, suffix, sizeof suffix);
     return used + sizeof suffix - 1u;
 }
+
+#ifdef F411_ENCODERS
+/* 输出上拍原码和差分。角度与速度的标定由后续实测确定。返回含换行的字节数。 */
+size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s)
+{
+    const hall_snapshot *h = &s->hall;
+    const as_snapshot *a = &s->joint;
+    const struct { const char *label; int64_t value; } fields[] = {
+        {"enc_us=", h->timestamp_us}, {" hall=", h->raw}, {" sum=", h->total},
+        {" d1=", h->delta}, {" us1=", h->dt_us},
+        {" d8=", h->window_delta}, {" us8=", h->window_us},
+        {" hall_ok=", h->valid}, {" rejected=", h->rejected},
+        {" as_raw=", a->angle.raw}, {" status=", a->status}, {" as_us=", a->angle.timestamp_us},
+        {" seq=", a->angle.sequence}, {" as_ok=", a->angle.valid},
+        {" last_err=", a->last_error}, {" errors=", a->errors}, {" streak=", a->consecutive}
+    };
+    size_t used = 0;
+    for (size_t i = 0; i < sizeof fields / sizeof fields[0]; ++i) {
+        const size_t n = strlen(fields[i].label);
+        if (used + n + 11u + 3u > ENCODER_CAPACITY) {
+            return 0;
+        }
+        memcpy(line + used, fields[i].label, n);
+        used += n;
+        int64_t v = fields[i].value;
+        if (v < 0) {
+            line[used++] = '-';
+            v = -v;
+        }
+        used += number(line + used, (uint32_t)v, 10);
+    }
+    memcpy(line + used, "\r\n", 3);
+    return used + 2u;
+}
+#endif

@@ -15,7 +15,7 @@
 | 03A | [Rev B 样板](docs/hardware/plan_step3.md) | 针序、供电、温升、纹波和反灌检查 | 🔄 |
 | 03B | [机械试配](structure/base_plate_review.md) | 纸样、孔位、绳路、止挡及测力件试配 | 🔄 |
 | 03C | [采购、装配与无动力验收](docs/hardware/plan_step3.md) | 实物登记、独立断能、禁能联检 | 🔄 |
-| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | [禁能诊断固件离线构建和主机测试](docs/hardware/f411_build.md)已通过，待核板、SWD、复位波形和节拍实测 | 🔄 |
+| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | [默认禁能和双编码器诊断](docs/hardware/f411_build.md)已离线构建与测试，待核板、SWD、波形、节拍和手转验证 | 🔄 |
 | 04B | [i.MX6ULL Linux 开发](docs/hardware/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | ⬜ |
 | 04C | [通信与双端联调](docs/hardware/plan_link.md) | 协议、参数、异常、吞吐量和断链验证 | ⬜ |
 | 05 | [第一轮基础辨识](docs/sim/plan_control.md) | 脱绳测量与断电几何校核，修正对象模型及不确定范围 | ⬜ |
@@ -54,8 +54,9 @@ python -B -m sims.host.rig_check
 | [docs/common](docs/common/) | 架构、设计决策、跨阶段验收 |
 | [docs/sim](docs/sim/) 与 [sims](sims/) | 模型、宿主、单测、参数及场景。生成结果放 sims/results，忽略入库 |
 | [docs/hardware](docs/hardware/) | 电气、两端开发、通信、校准与试验 |
-| [hardware](hardware/) | F411 的 CubeMX 配置、应用、构建和主机测试。Rev B 工程单独保留在 hardware/base_board |
-| [software](software/) | i.MX6ULL 工具层，目前只有占位文件 |
+| [hardware](hardware/) | [Rev B 主板](hardware/base_board/)的原理图、PCB、网表、检查脚本与制板包 |
+| [software/stm32f411](software/stm32f411/) | [CubeMX 配置](software/stm32f411/f411.ioc)与 CMake 入口。源码在 src，头文件在 include，测试在 tests，工具在 tools，工具链在 cmake。详见[构建说明](docs/hardware/f411_build.md) |
+| [software/imx6ull](software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 
 F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建另见 [结构依赖](structure/requirements.txt)。协作规则见 [CODEBUDDY.md](CODEBUDDY.md)。

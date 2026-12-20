@@ -222,6 +222,6 @@ D15 schema 中标注"H3 实测"来源的字段（`docs/sim/plant_model.md` §4 /
 2. **认领任务**：**3.3 采购下单**——§2.1/§2.1a 清单 + D18 v0.3 增删项（删 PCB 打样与板级贴片件；恢复洞洞板小片+DC 转接线；新增 26AWG 硅胶线/2.54 压线壳/热缩管/M3 铜柱）更新 xlsx 后合单；3.4 装配按 `wiring_diagram.md` 接线表执行。
 3. **规划先行**：子子任务的接口/结构/协议变更先写决策（含理由与被拒备选），经用户确认后再实现（CODEBUDDY.md 硬性约束 3）。
 4. **完成后回写**：更新本文件状态表；同步 `docs/common/design_decisions.md` 与 `docs/common/architecture.md` §7（H1–H4 状态行）；按 decision-memory 规则收口检查单走变更清单 → 用户确认 → 中文提交。
-5. **纪律**：完成才勾选 ✅；文档/提交一律简体中文；采购与到货记录以本文件状态表为准，价格波动只需复核不重写决策；冒烟临时工程产物不入库；**目录纪律（D11 v0.7）**：顶层 docs/sims/hardware/software/structure 五功能目录（firmware/ 已拆分为 hardware/ + software/，D21），硬件设计类内容（接线表、装配方案、采购档案）一律以文档形式归 `docs/hardware/`，D22 已确认的 PCB 工程例外归 `hardware/base_board/`；除该工程外，顶层 hardware/ 放 F411 实时层代码、software/ 放 6ULL 工具层代码，互不混放；硬件设计类文档归 docs/hardware/（电气）与 docs/structure/（结构）。
+5. **纪律**：完成才勾选 ✅；文档/提交一律简体中文；采购与到货记录以本文件状态表为准，价格波动只需复核不重写决策；冒烟临时工程产物不入库；**目录纪律（D11 v0.8、D28）**：顶层 docs/sims/hardware/software/structure 五功能目录（firmware/ 已拆分为 hardware/ + software/，D21），硬件设计类内容（接线表、装配方案、采购档案）一律以文档形式归 `docs/hardware/`，D22 已确认的 PCB 工程例外归 `hardware/base_board/`；F411 固件与 6ULL 工具分别归 `software/stm32f411/` 和 `software/imx6ull/`。硬件设计类文档归 docs/hardware/（电气）与 docs/structure/（结构）。
 
 </details>

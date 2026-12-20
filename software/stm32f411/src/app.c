@@ -1,6 +1,9 @@
 #include "app.h"
 #include "diagnostic.h"
 #include "main.h"
+#ifdef F411_ENCODERS
+#include "encoder_port.h"
+#endif
 
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim5;
@@ -42,6 +45,9 @@ void app_tick_begin(void)
 {
     const uint32_t now = TIM5->CNT;
     diag_tick(&stats, now, outputs_low());
+#ifdef F411_ENCODERS
+    encoder_tick(now);
+#endif
     if (stats.state == FAULT) {
         __HAL_RCC_TIM1_FORCE_RESET();
         GPIOA->BSRR = (uint32_t)PWM_PINS << 16;
@@ -58,7 +64,11 @@ void app_tick_end(void)
 /* 主循环以毫秒为单位安排诊断输出。逐字节轮询，不等待串口，不解释接收数据。 */
 static void poll_uart(void)
 {
+#ifdef F411_ENCODERS
+    static char line[DIAG_CAPACITY + ENCODER_CAPACITY];
+#else
     static char line[DIAG_CAPACITY];
+#endif
     static size_t used, sent;
     static uint32_t last_ms;
     static bool first = true;
@@ -70,13 +80,23 @@ static void poll_uart(void)
         io.errors += (sr & err) != 0u;
     }
     const uint32_t now_ms = HAL_GetTick();
-    if (sent == used && (first || now_ms - last_ms >= 1000u)) {
+    if (sent == used && (first || now_ms - last_ms >= DIAG_PERIOD_MS)) {
         first = false;
         last_ms = now_ms;
         __disable_irq();
         const diagnostic s = stats;
+#ifdef F411_ENCODERS
+        encoder_snapshot enc = encoder_latest();
+#endif
         __enable_irq();
         used = diag_report(line, &s, &io);
+#ifdef F411_ENCODERS
+        if (s.state != STANDBY) {
+            enc.hall.valid = false;
+            enc.joint.angle.valid = false;
+        }
+        used += encoder_report(line + used, &enc);
+#endif
         sent = 0;
     }
     if (sent < used && (sr & USART_SR_TXE)) {
@@ -95,6 +115,9 @@ void app_run(void)
                  TIM5->PSC == 99u && TIM5->ARR == UINT32_MAX &&
                  USART2->BRR == 434u && outputs_low();
     ready = ready && HAL_TIM_Base_Start(&htim5) == HAL_OK;
+#ifdef F411_ENCODERS
+    ready = ready && encoder_start();
+#endif
     /* 初始化写 EGR 可能留下 UIF，不能把它当作第 0 拍。 */
     TIM2->CNT = 0;
     __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
@@ -112,6 +135,9 @@ void app_run(void)
             diag_check_liveness(&stats, TIM5->CNT);
             __enable_irq();
         }
+#ifdef F411_ENCODERS
+        encoder_poll();
+#endif
         poll_uart();
     }
 }

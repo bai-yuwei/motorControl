@@ -6,7 +6,16 @@
 #include <stdint.h>
 
 #define TICK_US 1000u
+#ifdef F411_ENCODERS
+#include "encoder.h"
+#define DIAG_VERSION "04A-enc-1"
+#define DIAG_PERIOD_MS 100u
+#define ENCODER_CAPACITY 384u
+size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s);
+#else
 #define DIAG_VERSION "04A-diag-1"
+#define DIAG_PERIOD_MS 1000u
+#endif
 #define DIAG_CAPACITY 320u
 
 typedef enum { SELF_TEST, STANDBY, FAULT } diag_state;

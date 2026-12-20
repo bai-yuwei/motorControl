@@ -2,7 +2,7 @@
 
 > **单关节试制 v0.18**　[当前装配、仿真与验收基线](../../structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。
 
-- 状态为 **v2.3**。D24–D27 于 2026-12-20 修订项目规划。以下为执行依据，旧版记录保留原编号，冲突处按最新修订执行。
+- 状态为 **v2.5**。D28 明确板级工程归属和软件子目录。D24–D27 于 2026-12-20 修订项目规划。以下为执行依据，旧版记录保留原编号，冲突处按最新修订执行。
 - 入口为[路线图](../../README.md)、[架构与旧编号对照](architecture.md)、[验收矩阵](acceptance.md)。D18 的直插方案已由 D22 取代，D14/D15/D19 的器件、几何和建模假设按 D24、D26 修订。D23 仅覆盖 F411 工具链。
 - 规划已采纳。涉及实际接口字节布局、运行参数、硬件变更和新目录的细节仍按文末清单确认。本文不授予上电、运动或发单许可。
 
@@ -56,18 +56,18 @@
 ### D10 模块边界（概念层约束，物理目录映射见 D11）
 - 仿真侧（sims/）：只调用算法核心，不实现控制律。
 - 算法核心：无任何硬件依赖；物理位置随二级目录设计确定。
-- 嵌入式侧（顶层 `hardware/` + `software/`，D21 由 firmware/ 拆分）：hardware/ 存 F411 实时层（裸机/驱动/时序/安全），software/ 存 6ULL 工具层（上位机/记录/调参）。
+- 嵌入式侧按 D28 统一归 `software/`。F411 负责裸机驱动、时序与安全，6ULL 负责上位机、记录与调参。
 - 工具与分析职能：不参与控制回路；物理位置随二级目录设计确定。
 
 ### D11 顶层目录结构（用户定稿）
-- 顶层功能目录：docs/（文档）、sims/（仿真）、hardware/（嵌入式实时层）、software/（工具层）、structure/（自研结构件）；根级工程文件：README.md、.gitignore、requirements.txt（阶段一 Python 依赖入口）。
-- 目标机代码 v0.7（D21）由单一 firmware/ 拆为顶层 `hardware/`（F411 实时层）+ `software/`（6ULL 工具层）；阶段一全部仿真侧工作位于 sims/。
+- 顶层功能目录：docs/（文档）、sims/（仿真）、hardware/（板级硬件工程）、software/（F411 固件和 6ULL 工具）、structure/（自研结构件）；根级工程文件：README.md、.gitignore、requirements.txt（阶段一 Python 依赖入口）。
+- v0.8（D28）将两端软件归入 `software/`，板级工程归入 `hardware/`。阶段一仿真侧工作位于 sims/。
 - 二级目录设计整体后置：算法核心、测试、第三方库、参数与场景数据的物理位置在任务②/③/⑤规划时确定；本决策只锁定顶层，不预设任何二级结构。
 - data/、logs/ 等运行输出不入库（.gitignore 已排除）。
 - 修订（v0.3）：顶层结构不变；docs/ 与 sims/ 的二级布局由 D12 定稿，原「任务②/③/⑤分摊」口径中 docs/ 与 sims/ 部分在任务②一次定稿。
 - 修订（v0.4，步骤③ 3.2，2026-12-12 定稿；**同日 v0.5 撤销**）：曾新增顶层 `hardware/` 功能目录承载 KiCad 工程；因放弃定制 PCB 方案（见 D18 v0.3 撤销），本修订**作废**，顶层维持三功能目录（docs/sims/firmware）。相关规范（CODEBUDDY.md 约束 1、architecture §6、README 结构表、repo-structure/RULE.mdc）已同步回退。
 - 修订（v0.6，步骤③ 3.3，2026-12-13，用户指令）：新增顶层功能目录 **`structure/`**（自研机械结构件设计文件与 STL 产物，见 D20）；顶层为四功能目录 **docs/、sims/、firmware/、structure/**。
-- 修订（v0.7，步骤③ 3.3，2026-12-13，用户指令，见 D21）：顶层 `firmware/` 拆分为 **`hardware/`（F411 实时层代码）+ `software/`（6ULL 工具层代码）** 两目录；顶层为五功能目录 **docs/、sims/、hardware/、software/、structure/**（注：此 `hardware/` 为阶段二目标机代码目录，与 v0.5 撤销的 KiCad 工程 `hardware/`、文档目录 `docs/hardware/` 语义不同，不复用旧路径内容）。
+- 历史修订（v0.7，步骤③ 3.3，2026-12-13，代码归属已由 D28 修订，见 D21）：顶层 `firmware/` 拆分为 **`hardware/`（F411 实时层代码）+ `software/`（6ULL 工具层代码）** 两目录；顶层为五功能目录 **docs/、sims/、hardware/、software/、structure/**（注：此 `hardware/` 为阶段二目标机代码目录，与 v0.5 撤销的 KiCad 工程 `hardware/`、文档目录 `docs/hardware/` 语义不同，不复用旧路径内容）。
 
 ### D12 二级目录布局（docs/ 与 sims/，任务②定稿）
 - **docs/ 二级目录**（三类，v0.6 修订后四类）：
@@ -312,7 +312,7 @@
 - 背景：用户 2026-12-13 提出三点目录重构：① `docs/` 下新增结构文档目录，把结构部分文档归入；② 原 `docs/hardware/hardware_design.md` 混合电气选型与机械结构，拆分文档分别归位；③ 顶层 `firmware/` 改为 `hardware/` + `software/` 两目录。
 - 决策：
   1. **新增 `docs/structure/`**（阶段二结构文档目录，与 docs/hardware 电气文档并列）：`hardware_design.md` §0.1 传动结构决策记录、§0.2 结构组成与可视化、§0.3 腱鞘传动件采购清单整体迁出为 **`docs/structure/structure_design.md`**（关节机构结构设计文档，含结构件与电气侧接口约定附录）；`hardware_design.md` 保留电气选型/候选对比/需求约束/电气信号链/标称参数表/评判体系/MCU 算力等电气与总体内容（§0.2 传动结构行改指向结构文档）。
-  2. **顶层 firmware/ 拆分**：`firmware/`（原仅 .gitkeep 占位，无代码迁移负担）删除，新建顶层 **`hardware/`**（F411 实时层：裸机固件、驱动、时序、安全）与 **`software/`**（6ULL 工具层：上位机、数据记录、调参、对拍工具）两目录，各含 .gitkeep 占位；二级布局仍后置任务⑥定稿。
+  2. **顶层 firmware/ 拆分（历史记录，代码归属按 D28 执行）**：`firmware/`（原仅 .gitkeep 占位，无代码迁移负担）删除，新建顶层 **`hardware/`**（F411 实时层：裸机固件、驱动、时序、安全）与 **`software/`**（6ULL 工具层：上位机、数据记录、调参、对拍工具）两目录，各含 .gitkeep 占位；二级布局仍后置任务⑥定稿。
   3. 交叉引用全量改写：`hardware_design.md §0.2/§0.3` → `structure_design.md §0.2/§0.3`；`firmware/` → `hardware/ + software/`（涉及 D10/D11、architecture §6、README 结构表、CODEBUDDY.md 约束 1、repo-structure 归位表、plan_step3 纪律段、datasheets 引用）。
 - 理由：结构文档与电气文档职责分离，与顶层 `structure/`（设计文件/产物）形成「文档在 docs/structure、工程在 structure/」对称；firmware 单目录混放实时层与工具层两类目标机代码，按运行平台（MCU vs ARM Linux）拆分边界更清晰，符合 D10「实时层/工具层」既有分层。
 - 被拒备选：① 结构文档留在 docs/hardware（用户明确要求单列，且与电气文档职责混淆）；② 顶层保留 firmware 仅在其下分 hardware/software 二级（用户明确要顶层两目录，且 firmware 名与「硬件」语义易与顶层 hardware/ 冲突）；③ hardware_design 不拆只加索引（拆分更彻底，避免单文档跨职责）。
@@ -338,7 +338,7 @@
 - 日常烧录采用 OpenOCD + ST-Link，经 SWD 连接目标板。在线调试采用 GDB + Cortex-Debug，OpenOCD 提供 GDB 服务。STM32CubeProgrammer 用于备用烧录与芯片维护。
 - 理由：命令行和编辑器可以复用同一份构建配置，烧录与调试可以核对同一份 ELF 产物。
 - 被替代方案：步骤⑥初稿中的 Keil MDK 工程建议。项目按用户选定的 CMake 工具链维护，避免重复维护工程配置。
-- 状态：选型已确认。[禁能诊断工程](../hardware/f411_build.md)已验证离线生成、交叉构建与主机单测，SWD 和板级验收仍按[开发计划 §3](../hardware/plan_step6.md)执行。沿用现有 hardware 层，生成副本不入库。暂不定义 04C 命令帧。
+- 状态：选型已确认。[禁能诊断工程](../hardware/f411_build.md)已验证离线生成、交叉构建与主机单测，SWD 和板级验收仍按[开发计划 §3](../hardware/plan_step6.md)执行。工程位于 `software/stm32f411/`，生成副本不入库。暂不定义 04C 命令帧。
 
 ### D24 执行基线与首次运动（修订 D14、D18、D19）
 
@@ -361,6 +361,13 @@
 
 - 采用 01–14 编号，03、04 分线。保留原文件名与历史决策编号，避免旧引用失效。现有目录不变。跨阶段验收归 docs/common，Linux、接口与台架计划归 docs/hardware，控制与仿真归 docs/sim。最终报告在 14 归 docs 根级。
 - 规划与实现分开跟踪。拒绝将数字检查、模拟串口或未定阈值的曲线当作实物通过记录。变更后必须复跑受影响验证。
+
+### D28 固件与板级工程归属（2026-12-20，修订 D10、D11、D21）
+
+- `software/` 按平台分为 `stm32f411/`（04A 实时固件）和 `imx6ull/`（04B Linux 工具）。两端的运行职责保持 D25 约定。
+- F411 工程根目录保留 `f411.ioc`、`CMakeLists.txt` 和 `CMakePresets.json`。`src/` 存实现，`include/` 存头文件，`tests/` 存主机测试，`tools/` 存生成和镜像检查脚本，`cmake/` 存工具链。分开管理两端的构建和测试，避免所有文件混在同一层。
+- `hardware/base_board/` 保存 Rev B 原理图、PCB、网表、检查脚本和制板资料。固件只读引用该网表。构建输出留在 `software/stm32f411/build/`，不入库。电气和固件说明仍归 `docs/hardware/`。
+- 原先按处理器把 F411 源码放在硬件目录，容易与板级设计混淆。取消该归位方式，保留现有顶层目录和单份网表。
 
 ## 2. 待定事项与最迟确认点
 

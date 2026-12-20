@@ -19,8 +19,8 @@ static bool wrapped_delta(int32_t diff, int32_t modulus, int32_t *result)
     return true;
 }
 
-/* TIM3 两拍之间的输出轴角增量（rad）。限值按每拍计数传入，异常返回假。 */
-bool hall_step(uint16_t previous, uint16_t current, uint16_t limit, float *delta_rad)
+/* TIM3 两拍原码按模 65536 作差，超过每拍计数上限返回假。 */
+bool hall_delta(uint16_t previous, uint16_t current, uint16_t limit, int32_t *counts)
 {
     int32_t delta;
     if (limit == 0u || limit >= 32768u ||
@@ -28,16 +28,32 @@ bool hall_step(uint16_t previous, uint16_t current, uint16_t limit, float *delta
         delta > (int32_t)limit || delta < -(int32_t)limit) {
         return false;
     }
-    *delta_rad = (float)delta * (TURN_RAD / 2464.0f);
+    *counts = delta;
     return true;
+}
+
+/* TIM3 两拍之间的输出轴角增量（rad）。限值按每拍计数传入，异常返回假。 */
+bool hall_step(uint16_t previous, uint16_t current, uint16_t limit, float *delta_rad)
+{
+    int32_t delta;
+    if (!hall_delta(previous, current, limit, &delta)) {
+        return false;
+    }
+    *delta_rad = (float)delta * HALL_RAD_PER_COUNT;
+    return true;
+}
+
+/* AS5600 的 MD、ML、MH 分别为 1、0、0 时返回真。 */
+bool as_magnet_ok(uint8_t status)
+{
+    return (status & 0x38u) == 0x20u;
 }
 
 /* AS5600 相对机械零位的关节角（rad），方向为 ±1。磁场或原码异常返回假。 */
 bool joint_angle(uint16_t zero, int direction, uint8_t status, uint16_t raw, float *rad)
 {
     int32_t delta;
-    /* STATUS 的 MD、ML、MH 必须分别为 1、0、0。 */
-    if ((status & 0x38u) != 0x20u || raw >= 4096u || zero >= 4096u ||
+    if (!as_magnet_ok(status) || raw >= 4096u || zero >= 4096u ||
         (direction != 1 && direction != -1) ||
         !wrapped_delta((int32_t)raw - zero, 4096, &delta)) {
         return false;

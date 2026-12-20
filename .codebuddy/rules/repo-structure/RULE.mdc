@@ -8,7 +8,7 @@ provider:
 
 # 仓库目录结构与文件归位规范
 
-依据：`docs/common/design_decisions.md` D11/D12（顶层与二级目录结构，D11 v0.5 撤销 KiCad hardware/、v0.6 新增 structure/、v0.7 firmware 拆 hardware/software，D12 v0.5 撤销 docs/hardware/stl/）、D20、`docs/common/architecture.md` §6。
+依据：`docs/common/design_decisions.md` D11/D12（顶层与二级目录结构，D11 v0.5 撤销 KiCad hardware/、v0.6 新增 structure/、v0.7 firmware 拆 hardware/software、v0.8 按 D28 统一软件归属，D12 v0.5 撤销 docs/hardware/stl/）、D20、`docs/common/architecture.md` §6。
 
 ## 1. 顶层结构（唯一合法布局）
 
@@ -20,8 +20,10 @@ motorControl/
 ├── requirements.txt     # 阶段一 Python 依赖唯一入口
 ├── docs/                # 全部文档（二级布局见 §2a）
 ├── sims/                # 阶段一仿真全部工作（二级布局见 §2b）
-├── hardware/            # 目标机实时层代码（F411 裸机固件/驱动/时序/安全；二级布局04A/04B定稿，D21）
-├── software/            # 目标机工具层代码（6ULL 上位机/记录/调参/对拍；二级布局04A/04B定稿，D21）
+├── hardware/            # 板级硬件工程（Rev B 原理图、PCB、网表、板级检查与制板包，D22、D28）
+├── software/            # 按运行平台组织软件（D28）
+│   ├── stm32f411/       # .ioc 与 CMake 入口，src/ 实现、include/ 头文件、tests/ 测试、tools/ 脚本、cmake/ 工具链
+│   └── imx6ull/         # 04B Linux 主机工具
 └── structure/           # 自研机械结构件（D20；布局见 §2c）
 ```
 
@@ -95,8 +97,8 @@ structure/
 
 ## 4. 禁止事项
 
-- 禁止在 D11 v0.7 登记的五个功能目录（docs/、sims/、hardware/、software/、structure/）之外新建顶层目录（原 firmware/ 已随 D21 拆分为 hardware/ + software/）。
+- 禁止在 D11 v0.8 登记的五个功能目录（docs/、sims/、hardware/、software/、structure/）之外新建顶层目录（软硬件归属见 D28）。
 - 禁止在 docs/、sims/ 下新建 D12 未登记的二级目录。
-- 除上文 D22、D27 随件说明外，禁止将说明性文档放入代码目录（hardware/、software/、sims/、structure/）、将代码放入 docs/；电气设计类内容（接线表、装配方案）归 `docs/hardware/`、结构设计类内容（关节机构、传动结构）归 `docs/structure/`（D21 拆分；D18 v0.3 曾撤销 KiCad 工程 hardware/ 目录，与顶层代码目录 hardware/ 语义不同；D20 起自研结构件设计文件与产物归顶层 `structure/`，D12 v0.4 曾在 docs/hardware/ 放代码的例外已撤销）。
+- 除上文 D22、D27 随件说明外，禁止将说明性文档放入代码目录（hardware/、software/、sims/、structure/）、将代码放入 docs/；电气设计类内容（接线表、装配方案）归 `docs/hardware/`、结构设计类内容（关节机构、传动结构）归 `docs/structure/`（D21 拆分；板级工程按 D22、D28 归 hardware/base_board/；D20 起自研结构件设计文件与产物归顶层 `structure/`，D12 v0.4 曾在 docs/hardware/ 放代码的例外已撤销）。
 - 禁止提交构建产物（build/、*.o、*.elf 等）与运行数据（data/、logs/）。
 - 禁止在仓库根级堆放脚本或临时文件；临时实验产物一律不入库。
