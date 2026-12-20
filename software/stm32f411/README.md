@@ -1,0 +1,65 @@
+# STM32F411 固件目录
+
+这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。第一次读代码建议从 [src/app.c](src/app.c) 开始。查看开发状态请读[进展与待办](../../docs/README.md)，复现构建请读[构建记录](../../docs/hardware/f411_build.md)。
+
+**当前四种镜像均为禁能诊断。** TIM1 保持复位，PA8、PA9 保持低电平。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
+
+## 目录结构
+
+```text
+stm32f411/
+├── README.md            本页
+├── f411.ioc             CubeMX 基础配置，定义芯片、时钟和引脚
+├── CMakeLists.txt       主机测试、固件目标和编译选项
+├── CMakePresets.json    构建预设和各自的输出路径
+├── cmake/
+│   └── arm_gcc.cmake    Cortex-M4 交叉编译工具链
+├── include/             应用头文件，与 src 中的模块同名
+├── src/                 调度、诊断、观测、驱动和互锁逻辑
+├── tests/               Unity 主机测试及模拟外设
+├── tools/
+│   ├── prepare_f411.py  准备依赖、核对网表、生成 CubeMX 工程
+│   └── verify_f411.py   检查 ELF 的向量表、内存布局和功能隔离
+└── build/               本地生成，Git 忽略
+    ├── mx/              依赖缓存、CubeMX 生成副本及日志
+    ├── host/            主机测试程序
+    └── <固件预设>/      每个预设独立存放 ELF、链接映射和中间文件
+```
+
+基础配置和生成脚本都在版本库中。修改引脚或外设时，从 [f411.ioc](f411.ioc) 和 [prepare_f411.py](tools/prepare_f411.py) 入手，对照[底板网表](../../hardware/base_board/netlist.csv)。重新生成会替换 `build/mx/` 下的工程副本。
+
+## 按功能查代码
+
+| 功能 | 实现 | 对应测试 |
+|---|---|---|
+| 上电禁能、TIM2 中断、主循环、故障关断、看门狗 | [app.c](src/app.c) | [test_app.c](tests/test_app.c) |
+| 节拍统计、首故障锁存、串口格式 | [diagnostic.c](src/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
+| 编码器差分、角度、HX711 补码、ADC 电压换算 | [observation.c](src/observation.c) | [test_f411.c](tests/test_f411.c) |
+| 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](src/encoder.c)、[encoder_port.c](src/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
+| 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](src/sensors.c) | [test_sensors.c](tests/test_sensors.c) |
+| 双 PWM 换向、限幅、停止撤权与故障锁存 | [pwm_guard.c](src/pwm_guard.c) | [test_pwm_guard.c](tests/test_pwm_guard.c) |
+
+[tests/main.h](tests/main.h) 和 [tests/app_hal.h](tests/app_hal.h) 只在主机测试中模拟外设。目标机使用 CubeMX 生成的头文件。互锁模块单独交叉编译，当前四种固件均未链接它。
+
+## 选择构建预设
+
+| Debug / Release | 相对上一行增加的功能 | ELF 文件 |
+|---|---|---|
+| `debug` / `release` | 基础禁能、时基、只读串口 | `f411_diag.elf` |
+| `encoders` / `encoders-release` | 霍尔编码器和 AS5600 | `f411_encoders.elf` |
+| `sensors` / `sensors-release` | 双 HX711 和双通道 ADC | `f411_sensors.elf` |
+| `watchdog` / `watchdog-release` | 软件启动独立看门狗 IWDG | `f411_watchdog.elf` |
+
+只跑主机测试时，在本目录使用 PowerShell 执行以下命令。需要 Python 3.11+、GCC、CMake 和 Ninja。首次准备会下载并校验 Unity，已有缓存时可跳过第一步。
+
+```powershell
+python -X utf8 -B tools/prepare_f411.py --fetch --host-only
+if ($LASTEXITCODE) { throw '测试依赖准备失败' }
+cmake --preset host
+if ($LASTEXITCODE) { throw '配置失败' }
+cmake --build --preset host
+if ($LASTEXITCODE) { throw '构建失败' }
+ctest --preset host --output-on-failure
+```
+
+主机测试无需连接开发板。固件生成、各预设的构建命令、串口字段与上板前置条件见[构建记录](../../docs/hardware/f411_build.md)。

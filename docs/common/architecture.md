@@ -86,10 +86,10 @@ flowchart TD
 | 位置 | 落位规则 |
 |---|---|
 | 根级 | README、CODEBUDDY、依赖和工具配置 |
-| docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与两端开发及台架试验、结构沿革。docs 根级留给 14 最终报告 |
+| docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与两端开发及台架试验、结构沿革。docs 根级保留[开发进展与文档索引](../README.md)和 14 最终报告 |
 | sims/plant、host、tests、params、results | 对象与 elements、宿主与分析、pytest、权威参数与 scenarios、本地生成结果 |
 | hardware | Rev B 原理图、PCB、网表、板级检查脚本与制板包位于 base_board |
-| [software/stm32f411](../../software/stm32f411/) | [F411 工程](../hardware/f411_build.md)根目录保留 .ioc 和 CMake 入口。src、include、tests、tools、cmake 分别存放源码、头文件、测试、脚本和工具链。build 仅存本地生成物与依赖 |
+| [software/stm32f411](../../software/stm32f411/) | [F411 工程](../hardware/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。src、include、tests、tools、cmake 分别存放源码、头文件、测试、脚本和工具链。build 仅存本地生成物与依赖 |
 | [software/imx6ull](../../software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
 | structure | 生成器、stl、drawings、v0.18 试配说明与打印包 |
 

@@ -75,7 +75,7 @@
   - `docs/sim/`：阶段一文档（任务规划 plan_step*.md、仿真实验报告）；
   - `docs/hardware/`：阶段二电气文档（电气选型、接线表、标定与实测报告）；
   - `docs/structure/`：阶段二结构文档（关节机构结构设计，D21 自 hardware_design §0.1–§0.3 拆出）；
-  - `docs/` 根级：仅允许放最终三方案对比报告（任务⑩产出时落位，混合仿真与实测数据，不归任何一类）。
+  - `docs/` 根级保留[开发进展与文档索引](../README.md)和阶段 14 的最终对比报告。README 汇总已有交付、待开发和待实测事项，路线图状态仍以[项目主页](../../README.md)为准。
 - **sims/ 二级目录**（四类）：
   - `sims/plant/`：被控对象模型（Python）；
   - `sims/host/`：仿真宿主；
@@ -365,7 +365,7 @@
 ### D28 固件与板级工程归属（2026-12-20，修订 D10、D11、D21）
 
 - `software/` 按平台分为 `stm32f411/`（04A 实时固件）和 `imx6ull/`（04B Linux 工具）。两端的运行职责保持 D25 约定。
-- F411 工程根目录保留 `f411.ioc`、`CMakeLists.txt` 和 `CMakePresets.json`。`src/` 存实现，`include/` 存头文件，`tests/` 存主机测试，`tools/` 存生成和镜像检查脚本，`cmake/` 存工具链。分开管理两端的构建和测试，避免所有文件混在同一层。
+- F411 工程根目录保留[目录说明](../../software/stm32f411/README.md)、`f411.ioc`、`CMakeLists.txt` 和 `CMakePresets.json`。`src/` 存实现，`include/` 存头文件，`tests/` 存主机测试，`tools/` 存生成和镜像检查脚本，`cmake/` 存工具链。分开管理两端的构建和测试，避免所有文件混在同一层。
 - `hardware/base_board/` 保存 Rev B 原理图、PCB、网表、检查脚本和制板资料。固件只读引用该网表。构建输出留在 `software/stm32f411/build/`，不入库。电气和固件说明仍归 `docs/hardware/`。
 - 原先按处理器把 F411 源码放在硬件目录，容易与板级设计混淆。取消该归位方式，保留现有顶层目录和单份网表。
 

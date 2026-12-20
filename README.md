@@ -4,6 +4,8 @@
 
 **当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型、PCB 数字检查记录和 [F411 禁能诊断工程](docs/hardware/f411_build.md)。待样板实测、机械试配及电机参数复核。Linux 工具和控制内核尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
 
+[开发进展与待办](docs/README.md) · [STM32F411 工程目录](software/stm32f411/README.md) · [固件构建与验证](docs/hardware/f411_build.md)
+
 ## 路线图
 
 本表跟踪总进度。🔄 表示已有部分交付或正在复核，⬜ 表示尚无实现或试验记录，✅ 要求通过验收并同步证据。已有计划不计实现完成。按前置条件推进，可并行启动的任务无需等待同编号其他分支收尾。

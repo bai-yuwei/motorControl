@@ -22,7 +22,7 @@ motorControl/
 ├── sims/                # 阶段一仿真全部工作（二级布局见 §2b）
 ├── hardware/            # 板级硬件工程（Rev B 原理图、PCB、网表、板级检查与制板包，D22、D28）
 ├── software/            # 按运行平台组织软件（D28）
-│   ├── stm32f411/       # .ioc 与 CMake 入口，src/ 实现、include/ 头文件、tests/ 测试、tools/ 脚本、cmake/ 工具链
+│   ├── stm32f411/       # README.md 目录说明、.ioc 与 CMake 入口，src/ 实现、include/ 头文件、tests/ 测试、tools/ 脚本、cmake/ 工具链
 │   └── imx6ull/         # 04B Linux 主机工具
 └── structure/           # 自研机械结构件（D20；布局见 §2c）
 ```
@@ -31,11 +31,12 @@ motorControl/
 
 ```
 docs/
+├── README.md            # 开发进展与文档索引
 ├── common/              # 跨阶段文档：architecture.md、design_decisions.md、acceptance.md
 ├── sim/                 # 阶段一：任务规划（plan_step*.md）、仿真实验报告
 ├── hardware/            # 电气、F411、6ULL、接口与实物验证计划及报告
 ├── structure/           # 阶段二结构文档：关节机构结构设计（D21）
-└── （根级仅允许最终控制方案对比报告，14落位）
+└── （最终控制方案对比报告，14 落位）
 ```
 
 | 文件类型 | 归属位置 | 说明 |
@@ -44,9 +45,9 @@ docs/
 | 阶段一任务规划（plan_step*.md）、仿真实验报告 | `docs/sim/` | 每个路线图步骤一份子 README 管理子任务 |
 | 阶段二电气设计、接线表、标定与实测报告 | `docs/hardware/` | 电气信号链、选型、接线、04A/B/C 和台架试验计划 |
 | 阶段二结构设计（关节机构、传动结构、结构件方案） | `docs/structure/` | 机械结构类文档（D21 自 hardware_design 拆出） |
-| 最终控制方案对比报告 | `docs/` 根级 | 唯一根级文档例外（D12） |
+| 开发进展与文档索引、最终控制方案对比报告 | `docs/` 根级 | README.md 和阶段 14 最终报告（D12） |
 
-D22、D27 保留 hardware/base_board 板级工程、structure 试配与交付说明。除此之外禁止将 .md 文档散落在 sims/、hardware/、software/、structure/ 或仓库根级。
+D22、D27 保留 hardware/base_board 板级工程、structure 试配与交付说明。D28 保留 software/stm32f411/README.md 作为工程目录说明。除此之外禁止将 .md 文档散落在 sims/、hardware/、software/、structure/ 或仓库根级。
 
 ## 2b. sims/ 二级结构与归位表（D12）
 
