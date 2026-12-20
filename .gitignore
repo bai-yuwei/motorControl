@@ -33,6 +33,8 @@ JLinkLog.txt
 *.jlink
 
 # IDE / editor
+*.kicad_prl
+~*.kicad_*.lck
 .vscode/
 .idea/
 .clangd/

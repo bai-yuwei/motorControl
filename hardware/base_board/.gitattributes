@@ -1,0 +1,9 @@
+# SHA256SUMS.txt 和 CAM 压缩包按原始字节核验，保留各文件的实际换行符。
+base_board.kicad_pcb -text whitespace=cr-at-eol
+base_board.kicad_sch -text whitespace=cr-at-eol
+base_board.kicad_pro -text
+board_parts.py -text whitespace=cr-at-eol
+netlist.csv -text whitespace=cr-at-eol
+fabrication/*.csv -text whitespace=cr-at-eol
+fabrication/*.g* -text whitespace=cr-at-eol
+fabrication/*.drl -text whitespace=cr-at-eol

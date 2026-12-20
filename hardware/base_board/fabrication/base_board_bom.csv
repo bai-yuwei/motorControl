@@ -1,0 +1,51 @@
+﻿Ref,Value,Function,Assembly,Qty,LCSC,MPN,Package,Footprint,URL
+J1,DC-005,DC-005,FIT,1,C381115,DC-005-5A-2.5,插件,base_board_local:DC-005-5A-2.5,https://item.szlcsc.com/353347.html?asst=lcsc_agent
+F1,3A hold,3A hold,FIT,1,C48985875,1812L300/30GR,1812,Fuse:Fuse_1812_4532Metric,https://item.szlcsc.com/51318599.html?asst=lcsc_agent
+J2,KCD1 loop,KCD1 loop,FIT,1,C5183929,"MKDS 1,5/ 2-5,08","插件,P=5.08mm","TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",https://item.szlcsc.com/5848879.html?asst=lcsc_agent
+J3,IBT B,IBT B,FIT,1,C5183929,"MKDS 1,5/ 2-5,08","插件,P=5.08mm","TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",https://item.szlcsc.com/5848879.html?asst=lcsc_agent
+J4,IBT M,IBT M,FIT,1,C5183929,"MKDS 1,5/ 2-5,08","插件,P=5.08mm","TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",https://item.szlcsc.com/5848879.html?asst=lcsc_agent
+J5,Motor,Motor,FIT,1,C5183929,"MKDS 1,5/ 2-5,08","插件,P=5.08mm","TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",https://item.szlcsc.com/5848879.html?asst=lcsc_agent
+D1,SS54,D_PROT,FIT,1,C7420369,SS54,SMA(DO-214AC),Diode_SMD:D_SMA,https://item.szlcsc.com/8397191.html?asst=lcsc_agent
+U1,MP1584EN,MP1584EN,FIT,1,C15051,MP1584EN-LF-Z,SOIC-8-EP,base_board_local:MP1584EN_SOIC8E,https://item.szlcsc.com/15724.html?asst=lcsc_agent
+D2,B340A,D_SW,FIT,1,C48642440,B340A,SMA,Diode_SMD:D_SMA,https://item.szlcsc.com/50921404.html?asst=lcsc_agent
+L1,15uH,15uH,FIT,1,C128693,SMMS0630-150M,"SMD,7.3x6.6mm",base_board_local:SMMS0630,https://item.szlcsc.com/139978.html?asst=lcsc_agent
+C1,10u/50V,C_IN1,FIT,1,C138687,CL32B106KBJNNNE,1210,Capacitor_SMD:C_1210_3225Metric,https://item.szlcsc.com/150006.html?asst=lcsc_agent
+C2,100n/50V,C_IN2,FIT,1,C5137467,FCC0805B104K500DT,0805,Capacitor_SMD:C_0805_2012Metric,https://item.szlcsc.com/5746969.html?asst=lcsc_agent
+C3,100n/50V,C_BST,FIT,1,C5137467,FCC0805B104K500DT,0805,Capacitor_SMD:C_0805_2012Metric,https://item.szlcsc.com/5746969.html?asst=lcsc_agent
+C4,22u/16V,C_OUT1,FIT,1,C55530,CL32B226KOJNNNE,1210,Capacitor_SMD:C_1210_3225Metric,https://item.szlcsc.com/56557.html?asst=lcsc_agent
+C5,100n/50V,C_OUT2,FIT,1,C5137467,FCC0805B104K500DT,0805,Capacitor_SMD:C_0805_2012Metric,https://item.szlcsc.com/5746969.html?asst=lcsc_agent
+C6,150p,C_COMP,FIT,1,C107111,CC0805JRNPO9BN151,0805,Capacitor_SMD:C_0805_2012Metric,https://item.szlcsc.com/108327.html?asst=lcsc_agent
+C7,DNP,HF trim,DNP,0,,,,Capacitor_SMD:C_0805_2012Metric,
+R1,210k,R_FB1,FIT,1,C17547,0805W8F2103T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18235.html?asst=lcsc_agent
+R2,40.2k,R_FB2,FIT,1,C2933438,FRC0805F4022TS,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/3279540.html?asst=lcsc_agent
+R3,100k,R_COMP,FIT,1,C149504,0805W8F1003T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/160838.html?asst=lcsc_agent
+R4,100k,R_FREQ,FIT,1,C149504,0805W8F1003T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/160838.html?asst=lcsc_agent
+R5,100k,EN high,FIT,1,C149504,0805W8F1003T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/160838.html?asst=lcsc_agent
+R6,24.9k,EN low,FIT,1,C2930185,FRC0805F2492TS,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/3267118.html?asst=lcsc_agent
+J6,F411 west,F411 west,FIT,1,C2905423,KH-2.54FH-1X20P-H8.5,"插件,P=2.54mm",Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical,https://item.szlcsc.com/3175197.html?asst=lcsc_agent
+J7,F411 east,F411 east,FIT,1,C2905423,KH-2.54FH-1X20P-H8.5,"插件,P=2.54mm",Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical,https://item.szlcsc.com/3175197.html?asst=lcsc_agent
+J8,Core SWD,Core SWD,FIT,1,C2905415,KH-2.54FH-1X4P-H8.5,"插件,P=2.54mm",Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical,https://item.szlcsc.com/3175189.html?asst=lcsc_agent
+J9,SWD,SWD,FIT,1,C32713270,HX PZ2.54-1x4P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,https://item.szlcsc.com/34444550.html?asst=lcsc_agent
+J10,IBT-2,IBT-2,FIT,1,C92271,DS1023-2*4SF11,"插件,P=2.54mm",Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical,https://item.szlcsc.com/93464.html?asst=lcsc_agent
+J11,HX711 E5,HX711 E5,FIT,1,C32713271,HX PZ2.54-1x5P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,https://item.szlcsc.com/34444551.html?asst=lcsc_agent
+J12,HX711 E6,HX711 E6,FIT,1,C32713271,HX PZ2.54-1x5P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,https://item.szlcsc.com/34444551.html?asst=lcsc_agent
+J13,Encoder,Encoder,FIT,1,C32713270,HX PZ2.54-1x4P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,https://item.szlcsc.com/34444550.html?asst=lcsc_agent
+J14,AS5600,AS5600,FIT,1,C32713270,HX PZ2.54-1x4P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,https://item.szlcsc.com/34444550.html?asst=lcsc_agent
+J15,UART,UART,FIT,1,C32713270,HX PZ2.54-1x4P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,https://item.szlcsc.com/34444550.html?asst=lcsc_agent
+J16,FSR opt,FSR opt,DNP,0,C32713268,HX PZ2.54-1x2P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,https://item.szlcsc.com/34444548.html?asst=lcsc_agent
+JP17,R_EN,R_EN,FIT,1,C32713268,HX PZ2.54-1x2P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,https://item.szlcsc.com/34444548.html?asst=lcsc_agent
+JP18,L_EN,L_EN,FIT,1,C32713268,HX PZ2.54-1x2P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,https://item.szlcsc.com/34444548.html?asst=lcsc_agent
+JP19,CORE_5V,CORE_5V,FIT,1,C32713268,HX PZ2.54-1x2P ZZ,"插件,P=2.54mm",Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,https://item.szlcsc.com/34444548.html?asst=lcsc_agent
+R7,4.7k,R_SCL,FIT,1,C17673,0805W8F4701T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18361.html?asst=lcsc_agent
+R8,4.7k,R_SDA,FIT,1,C17673,0805W8F4701T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18361.html?asst=lcsc_agent
+R9,10k,R_ENC_A,FIT,1,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent
+R10,10k,R_ENC_B,FIT,1,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent
+R11,1k,R_RIS,FIT,1,C17513,0805W8F1001T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18201.html?asst=lcsc_agent
+R12,1k,R_LIS,FIT,1,C17513,0805W8F1001T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18201.html?asst=lcsc_agent
+R13,10k,R_FSR,DNP,0,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent
+C8,100n/50V,R_IS_ADC RC,FIT,1,C5137467,FCC0805B104K500DT,0805,Capacitor_SMD:C_0805_2012Metric,https://item.szlcsc.com/5746969.html?asst=lcsc_agent
+C9,100n/50V,L_IS_ADC RC,FIT,1,C5137467,FCC0805B104K500DT,0805,Capacitor_SMD:C_0805_2012Metric,https://item.szlcsc.com/5746969.html?asst=lcsc_agent
+R14,10k,RPWM idle,FIT,1,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent
+R15,10k,LPWM idle,FIT,1,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent
+R16,10k,R_EN idle,FIT,1,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent
+R17,10k,L_EN idle,FIT,1,C17414,0805W8F1002T5E,0805,Resistor_SMD:R_0805_2012Metric,https://item.szlcsc.com/18102.html?asst=lcsc_agent

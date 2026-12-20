@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="200mm" viewBox="0 0 300 200">
+<title>M2 试制轮廓，核实 E1/E2 后使用，单位 mm，按线中心加工</title>
+<g fill="none" stroke="black" stroke-width="0.05">
+<circle cx="149" cy="148" r="1.7"/>
+<circle cx="149" cy="52" r="1.7"/>
+<circle cx="231" cy="148" r="1.7"/>
+<circle cx="231" cy="52" r="1.7"/>
+<circle cx="265" cy="137" r="1.7"/>
+<circle cx="258" cy="137" r="1.7"/>
+<circle cx="90" cy="29.5" r="1.7"/>
+<circle cx="90" cy="50.5" r="1.7"/>
+<circle cx="110" cy="97.5" r="1.7"/>
+<circle cx="110" cy="122.5" r="1.7"/>
+<circle cx="130" cy="97.5" r="1.7"/>
+<circle cx="130" cy="122.5" r="1.7"/>
+<circle cx="266" cy="107.5" r="1.7"/>
+<circle cx="266" cy="58.5" r="1.7"/>
+<circle cx="240" cy="58.5" r="1.7"/>
+<circle cx="240" cy="107.5" r="1.7"/>
+<circle cx="10" cy="190" r="1.7"/>
+<circle cx="10" cy="10" r="1.7"/>
+<circle cx="290" cy="190" r="1.7"/>
+<circle cx="290" cy="10" r="1.7"/>
+<circle cx="130" cy="85" r="1.7"/>
+<circle cx="36" cy="85" r="1.7"/>
+<circle cx="130" cy="11" r="1.7"/>
+<circle cx="36" cy="11" r="1.7"/>
+<circle cx="92" cy="185" r="2"/>
+<circle cx="92" cy="145" r="2"/>
+<circle cx="132" cy="185" r="2"/>
+<circle cx="132" cy="145" r="2"/>
+<path d="M38.2 147.8 A1.8 1.8 0 0 1 41.8 147.8 V154.2 A1.8 1.8 0 0 1 38.2 154.2 Z"/>
+<path d="M38.2 123.8 A1.8 1.8 0 0 1 41.8 123.8 V130.2 A1.8 1.8 0 0 1 38.2 130.2 Z"/>
+<path d="M68.2 147.8 A1.8 1.8 0 0 1 71.8 147.8 V154.2 A1.8 1.8 0 0 1 68.2 154.2 Z"/>
+<path d="M68.2 123.8 A1.8 1.8 0 0 1 71.8 123.8 V130.2 A1.8 1.8 0 0 1 68.2 130.2 Z"/>
+<rect width="300" height="200"/>
+</g></svg>

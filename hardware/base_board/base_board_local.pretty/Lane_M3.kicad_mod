@@ -1,0 +1,7 @@
+(footprint "Lane_M3" (version 20240108) (generator pcbnew)
+ (layer "F.Cu") (descr "D22 validation coupon only")
+ (property "Reference" "REF**" (at 0 -5) (layer "F.SilkS") (effects (font (size 0.8 0.8)(thickness 0.12))))
+ (property "Value" "Lane_M3" (at 0 5) (layer "F.Fab") (effects (font (size 1 1)(thickness 0.15))))
+ (attr through_hole)
+ (pad "1" np_thru_hole circle (at 0 0)(size 3.2 3.2)(drill 3.2) (layers "*.Cu" "*.Mask"))
+)

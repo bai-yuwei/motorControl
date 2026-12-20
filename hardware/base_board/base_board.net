@@ -1,0 +1,5630 @@
+(export
+	(version "E")
+	(design
+		(source "F:\\gitBash\\motorControl\\hardware\\base_board\\base_board.kicad_sch")
+		(date "2026-12-20T11:15:56")
+		(tool "Eeschema 10.0.9")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "D22   /   STM32F411 motor controller carrier")
+				(company)
+				(rev "B")
+				(date)
+				(source "base_board.kicad_sch")
+				(comment
+					(number "1")
+					(value "12 V DC   |   5 V / 1 A validation target   |   3.3 V I/O")
+				)
+				(comment
+					(number "2")
+					(value "ENGINEERING SAMPLE    -    Verify module pinouts before assembly")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "C1")
+			(value "10u/50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(datasheet "https://item.szlcsc.com/150006.html?asst=lcsc_agent")
+			(description "C_IN1")
+			(fields
+				(field
+					(name "LCSC") "C138687")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/150006.html?asst=lcsc_agent")
+				(field
+					(name "Description") "C_IN1")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "BULK")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C138687")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d535822b-5c78-5c9e-94ed-3beda928bb0d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C2")
+			(value "100n/50V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+			(description "C_IN2")
+			(fields
+				(field
+					(name "LCSC") "C5137467")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+				(field
+					(name "Description") "C_IN2")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5137467")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0210ec77-d1bd-5422-955c-b041c5086c24")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C3")
+			(value "100n/50V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+			(description "C_BST")
+			(fields
+				(field
+					(name "LCSC") "C5137467")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+				(field
+					(name "Description") "C_BST")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5137467")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "bf1d8c42-a84a-5f10-9e38-57623ad196d9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C4")
+			(value "22u/16V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(datasheet "https://item.szlcsc.com/56557.html?asst=lcsc_agent")
+			(description "C_OUT1")
+			(fields
+				(field
+					(name "LCSC") "C55530")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/56557.html?asst=lcsc_agent")
+				(field
+					(name "Description") "C_OUT1")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "BULK")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C55530")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "cee0adcd-ab48-5550-9072-70c359771cad")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C5")
+			(value "100n/50V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+			(description "C_OUT2")
+			(fields
+				(field
+					(name "LCSC") "C5137467")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+				(field
+					(name "Description") "C_OUT2")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5137467")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d2538d5c-5752-54d2-a297-a69fcf2d574d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C6")
+			(value "150p")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/108327.html?asst=lcsc_agent")
+			(description "C_COMP")
+			(fields
+				(field
+					(name "LCSC") "C107111")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/108327.html?asst=lcsc_agent")
+				(field
+					(name "Description") "C_COMP")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C107111")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "68c5249b-24b1-5d01-9feb-bd2190beea67")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C7")
+			(value "DNP")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(description "HF trim")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "HF trim")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a876b037-3f30-55c6-b2ed-aa5b9f44c319")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C8")
+			(value "100n/50V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+			(description "R_IS_ADC RC")
+			(fields
+				(field
+					(name "LCSC") "C5137467")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_IS_ADC RC")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5137467")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "484093a0-3099-5047-947a-517159cf822a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C9")
+			(value "100n/50V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+			(description "L_IS_ADC RC")
+			(fields
+				(field
+					(name "LCSC") "C5137467")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5746969.html?asst=lcsc_agent")
+				(field
+					(name "Description") "L_IS_ADC RC")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "C")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5137467")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c13e22c5-7502-5ede-a574-c78f0c73877d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D1")
+			(value "SS54")
+			(footprint "Diode_SMD:D_SMA")
+			(datasheet "https://item.szlcsc.com/8397191.html?asst=lcsc_agent")
+			(description "D_PROT")
+			(fields
+				(field
+					(name "LCSC") "C7420369")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/8397191.html?asst=lcsc_agent")
+				(field
+					(name "Description") "D_PROT")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "D")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C7420369")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "5ad20610-0897-548f-8f33-c426ea69a394")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D2")
+			(value "B340A")
+			(footprint "Diode_SMD:D_SMA")
+			(datasheet "https://item.szlcsc.com/50921404.html?asst=lcsc_agent")
+			(description "D_SW")
+			(fields
+				(field
+					(name "LCSC") "C48642440")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/50921404.html?asst=lcsc_agent")
+				(field
+					(name "Description") "D_SW")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "D")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C48642440")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "898fd935-a714-5b0b-ad62-e4642a235c58")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "F1")
+			(value "3A hold")
+			(footprint "Fuse:Fuse_1812_4532Metric")
+			(datasheet "https://item.szlcsc.com/51318599.html?asst=lcsc_agent")
+			(description "3A hold")
+			(fields
+				(field
+					(name "LCSC") "C48985875")
+				(field
+					(name "Footprint") "Fuse:Fuse_1812_4532Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/51318599.html?asst=lcsc_agent")
+				(field
+					(name "Description") "3A hold")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "PPTC")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C48985875")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c12795c1-605c-5f94-b41d-b309cde38dc4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "H1")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "M3")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "H")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "fef79a17-2b6e-5cb1-8951-ca6ab4e693a9")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H2")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "M3")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "H")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6c1ab8b9-ee3f-50ad-943c-e231f7fdcdcf")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H3")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "M3")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "H")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "5c9cbad8-50de-50bb-8dca-7006b14f4040")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H4")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "M3")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "H")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b5b237ff-93cd-5dc4-8d5c-2e4f57dcd842")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "DC-005")
+			(footprint "base_board_local:DC-005-5A-2.5")
+			(datasheet "https://item.szlcsc.com/353347.html?asst=lcsc_agent")
+			(description "DC-005")
+			(fields
+				(field
+					(name "LCSC") "C381115")
+				(field
+					(name "Footprint") "base_board_local:DC-005-5A-2.5")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/353347.html?asst=lcsc_agent")
+				(field
+					(name "Description") "DC-005")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J1")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C381115")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "e9b0b2eb-5f46-5d2a-ae09-f63b5703a097")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J2")
+			(value "KCD1 loop")
+			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+			(datasheet "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+			(description "KCD1 loop")
+			(fields
+				(field
+					(name "LCSC") "C5183929")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+				(field
+					(name "Description") "KCD1 loop")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J2")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5183929")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b5618919-7fd8-55da-b1c9-9bbb4827d0dc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J3")
+			(value "IBT B")
+			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+			(datasheet "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+			(description "IBT B")
+			(fields
+				(field
+					(name "LCSC") "C5183929")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+				(field
+					(name "Description") "IBT B")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J3")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5183929")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3a8e37d5-6996-5dc5-9462-550670e0b919")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J4")
+			(value "IBT M")
+			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+			(datasheet "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+			(description "IBT M")
+			(fields
+				(field
+					(name "LCSC") "C5183929")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+				(field
+					(name "Description") "IBT M")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J4")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5183929")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f669b86d-b654-55d0-afa6-342451e3a09e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J5")
+			(value "Motor")
+			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+			(datasheet "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+			(description "Motor")
+			(fields
+				(field
+					(name "LCSC") "C5183929")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/5848879.html?asst=lcsc_agent")
+				(field
+					(name "Description") "Motor")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J5")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C5183929")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "95727886-0746-547e-b8cb-3b437e5cb280")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J6")
+			(value "F411 west")
+			(footprint "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/3175197.html?asst=lcsc_agent")
+			(description "F411 west")
+			(fields
+				(field
+					(name "LCSC") "C2905423")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/3175197.html?asst=lcsc_agent")
+				(field
+					(name "Description") "F411 west")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J6")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C2905423")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b7731312-7f82-5ac3-a803-24fe210dd742")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "20")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J7")
+			(value "F411 east")
+			(footprint "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/3175197.html?asst=lcsc_agent")
+			(description "F411 east")
+			(fields
+				(field
+					(name "LCSC") "C2905423")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/3175197.html?asst=lcsc_agent")
+				(field
+					(name "Description") "F411 east")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J7")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C2905423")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "12bd36e4-9be2-542d-b4e6-7a9c50233604")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "20")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J8")
+			(value "Core SWD")
+			(footprint "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/3175189.html?asst=lcsc_agent")
+			(description "Core SWD")
+			(fields
+				(field
+					(name "LCSC") "C2905415")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/3175189.html?asst=lcsc_agent")
+				(field
+					(name "Description") "Core SWD")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J8")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C2905415")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1062817b-f758-59aa-9178-29f0c4a0632d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J9")
+			(value "SWD")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+			(description "SWD")
+			(fields
+				(field
+					(name "LCSC") "C32713270")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+				(field
+					(name "Description") "SWD")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J9")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713270")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "34e24aa0-4c3a-576c-874e-701704045aaf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J10")
+			(value "IBT-2")
+			(footprint "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/93464.html?asst=lcsc_agent")
+			(description "IBT-2")
+			(fields
+				(field
+					(name "LCSC") "C92271")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/93464.html?asst=lcsc_agent")
+				(field
+					(name "Description") "IBT-2")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J10")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C92271")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3972211d-734d-5805-a45e-c5496efa10d3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J11")
+			(value "HX711 E5")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444551.html?asst=lcsc_agent")
+			(description "HX711 E5")
+			(fields
+				(field
+					(name "LCSC") "C32713271")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444551.html?asst=lcsc_agent")
+				(field
+					(name "Description") "HX711 E5")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J11")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713271")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0e4ccbd7-4c7b-5584-b388-e25eb3e614ec")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J12")
+			(value "HX711 E6")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444551.html?asst=lcsc_agent")
+			(description "HX711 E6")
+			(fields
+				(field
+					(name "LCSC") "C32713271")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444551.html?asst=lcsc_agent")
+				(field
+					(name "Description") "HX711 E6")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J12")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713271")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "408cc0f6-7877-5964-b6b8-318269bda76e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J13")
+			(value "Encoder")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+			(description "Encoder")
+			(fields
+				(field
+					(name "LCSC") "C32713270")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+				(field
+					(name "Description") "Encoder")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J13")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713270")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7fda1a1e-f24b-56a1-964f-813a7da43df7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J14")
+			(value "AS5600")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+			(description "AS5600")
+			(fields
+				(field
+					(name "LCSC") "C32713270")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+				(field
+					(name "Description") "AS5600")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J14")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713270")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "aa6547d0-eaf7-5027-99d2-532266bf8006")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J15")
+			(value "UART")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+			(description "UART")
+			(fields
+				(field
+					(name "LCSC") "C32713270")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444550.html?asst=lcsc_agent")
+				(field
+					(name "Description") "UART")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J15")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713270")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "bf2e271a-5320-53a0-bb26-43276a205cd4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J16")
+			(value "FSR opt")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+			(description "FSR opt")
+			(fields
+				(field
+					(name "LCSC") "C32713268")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+				(field
+					(name "Description") "FSR opt")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Port_J16")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713268")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d3eb8d48-60df-572a-9386-5b6aa1876b38")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "JP17")
+			(value "R_EN")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+			(description "R_EN")
+			(fields
+				(field
+					(name "LCSC") "C32713268")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_EN")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Jumper")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713268")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ffd0e252-f5e4-5726-9efb-6e742bd3decf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "JP18")
+			(value "L_EN")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+			(description "L_EN")
+			(fields
+				(field
+					(name "LCSC") "C32713268")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+				(field
+					(name "Description") "L_EN")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Jumper")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713268")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "84bc1e62-d3d1-5d98-a6a3-fd3751cb5828")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "JP19")
+			(value "CORE_5V")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+			(datasheet "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+			(description "CORE_5V")
+			(fields
+				(field
+					(name "LCSC") "C32713268")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/34444548.html?asst=lcsc_agent")
+				(field
+					(name "Description") "CORE_5V")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "Jumper")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C32713268")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "50c5f7aa-85b1-5bbf-b52a-01e488599cf6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "L1")
+			(value "15uH")
+			(footprint "base_board_local:SMMS0630")
+			(datasheet "https://item.szlcsc.com/139978.html?asst=lcsc_agent")
+			(description "15uH")
+			(fields
+				(field
+					(name "LCSC") "C128693")
+				(field
+					(name "Footprint") "base_board_local:SMMS0630")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/139978.html?asst=lcsc_agent")
+				(field
+					(name "Description") "15uH")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "L")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C128693")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "5b30dc7c-630d-5d8c-b835-ec7d5861fd2e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "210k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18235.html?asst=lcsc_agent")
+			(description "R_FB1")
+			(fields
+				(field
+					(name "LCSC") "C17547")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18235.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_FB1")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17547")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "4b91abc2-1157-5f6b-9f62-bce473015c62")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R2")
+			(value "40.2k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/3279540.html?asst=lcsc_agent")
+			(description "R_FB2")
+			(fields
+				(field
+					(name "LCSC") "C2933438")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/3279540.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_FB2")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C2933438")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "26be970e-42ca-595e-ac24-41f13f248ab0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R3")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/160838.html?asst=lcsc_agent")
+			(description "R_COMP")
+			(fields
+				(field
+					(name "LCSC") "C149504")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/160838.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_COMP")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C149504")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6cef096b-25d2-5144-9037-6fec7f13eaf5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R4")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/160838.html?asst=lcsc_agent")
+			(description "R_FREQ")
+			(fields
+				(field
+					(name "LCSC") "C149504")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/160838.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_FREQ")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C149504")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8573daaa-1e51-565f-be55-f13262813245")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R5")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/160838.html?asst=lcsc_agent")
+			(description "EN high")
+			(fields
+				(field
+					(name "LCSC") "C149504")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/160838.html?asst=lcsc_agent")
+				(field
+					(name "Description") "EN high")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C149504")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "e3199a20-ab09-5d5d-9f82-1f6e1eb614ff")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R6")
+			(value "24.9k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/3267118.html?asst=lcsc_agent")
+			(description "EN low")
+			(fields
+				(field
+					(name "LCSC") "C2930185")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/3267118.html?asst=lcsc_agent")
+				(field
+					(name "Description") "EN low")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C2930185")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6b82adca-479c-5cbe-9a12-101485955b2b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R7")
+			(value "4.7k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18361.html?asst=lcsc_agent")
+			(description "R_SCL")
+			(fields
+				(field
+					(name "LCSC") "C17673")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18361.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_SCL")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17673")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8df0524c-bec1-527b-a6af-1889dd26ff25")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R8")
+			(value "4.7k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18361.html?asst=lcsc_agent")
+			(description "R_SDA")
+			(fields
+				(field
+					(name "LCSC") "C17673")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18361.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_SDA")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17673")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "68c82ea7-7df2-5909-bc5b-5c265263f250")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R9")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "R_ENC_A")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_ENC_A")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "acf77234-8853-50fc-85c1-928a7111db85")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R10")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "R_ENC_B")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_ENC_B")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "af13e867-4031-5eed-a46b-9e5cf19bab76")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R11")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18201.html?asst=lcsc_agent")
+			(description "R_RIS")
+			(fields
+				(field
+					(name "LCSC") "C17513")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18201.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_RIS")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17513")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "4d6702c0-e613-5e15-9ce9-f7fed1db4936")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R12")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18201.html?asst=lcsc_agent")
+			(description "R_LIS")
+			(fields
+				(field
+					(name "LCSC") "C17513")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18201.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_LIS")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17513")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "cadf3066-7409-5318-95f6-7cce594cd800")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R13")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "R_FSR")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_FSR")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "08801c40-8708-5fcc-a950-d579e2c5578d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R14")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "RPWM idle")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "RPWM idle")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9e0c8739-f790-58f8-90bb-05a51cf67ba9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R15")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "LPWM idle")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "LPWM idle")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "4fb8d54b-245f-5cfe-8094-3e58d4c70161")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R16")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "R_EN idle")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "R_EN idle")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f155120a-3377-5db7-b425-bcf71ee75de8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R17")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(datasheet "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+			(description "L_EN idle")
+			(fields
+				(field
+					(name "LCSC") "C17414")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/18102.html?asst=lcsc_agent")
+				(field
+					(name "Description") "L_EN idle")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "R")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C17414")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "990771de-849c-5d28-baf2-94ade5f22ffa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP1")
+			(value "+12V_BUS")
+			(footprint "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+			(description "+12V_BUS")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "+12V_BUS")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "TP")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "2588ae7d-10ff-520e-8ab0-167822223ebd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP2")
+			(value "+5V")
+			(footprint "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+			(description "+5V")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "+5V")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "TP")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "cd3d9b35-4edb-5763-8f25-893bf5bdc0bb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP3")
+			(value "GND")
+			(footprint "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+			(description "GND")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "GND")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "TP")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d1f51dfb-519d-51c6-95e9-24deb5074b55")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U1")
+			(value "MP1584EN")
+			(footprint "base_board_local:MP1584EN_SOIC8E")
+			(datasheet "https://item.szlcsc.com/15724.html?asst=lcsc_agent")
+			(description "MP1584EN")
+			(fields
+				(field
+					(name "LCSC") "C15051")
+				(field
+					(name "Footprint") "base_board_local:MP1584EN_SOIC8E")
+				(field
+					(name "Datasheet") "https://item.szlcsc.com/15724.html?asst=lcsc_agent")
+				(field
+					(name "Description") "MP1584EN")
+			)
+			(libsource
+				(lib "BaseBoard")
+				(part "MP1584EN")
+				(description "")
+			)
+			(property
+				(name "LCSC")
+				(value "C15051")
+			)
+			(property
+				(name "Sheetname")
+				(value "base_board")
+			)
+			(property
+				(name "Sheetfile")
+				(value "base_board.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a98c513f-92b0-5808-b227-8f6ce1d770eb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "9")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "BaseBoard")
+			(part "BULK")
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "BULK")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "C")
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "C")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "D")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "H")
+			(fields
+				(field
+					(name "Reference") "H")
+				(field
+					(name "Value") "H")
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Jumper")
+			(fields
+				(field
+					(name "Reference") "JP")
+				(field
+					(name "Value") "Jumper")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "L")
+			(fields
+				(field
+					(name "Reference") "L")
+				(field
+					(name "Value") "L")
+				(field
+					(name "Footprint") "base_board_local:SMMS0630")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "MP1584EN")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "MP1584EN")
+				(field
+					(name "Footprint") "base_board_local:MP1584EN_SOIC8E")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "SW")
+					(type "output")
+				)
+				(pin
+					(num "2")
+					(name "EN")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "COMP")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "FB")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "6")
+					(name "FREQ")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "VIN")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "BST")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "EP")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "PPTC")
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "PPTC")
+				(field
+					(name "Footprint") "Fuse:Fuse_1812_4532Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J1")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J1")
+				(field
+					(name "Footprint") "base_board_local:DC-005-5A-2.5")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "CENTER")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "SLEEVE")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "BREAK")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J10")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J10")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "R_IS")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "L_IS")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "R_EN")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "L_EN")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "RPWM")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "LPWM")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J11")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J11")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "VDD")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "DT")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "SCK")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J12")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J12")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "VDD")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "DT")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "SCK")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J13")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J13")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "B")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J14")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J14")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "SCL")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "SDA")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J15")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J15")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VREF")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "TX")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "RX")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J16")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J16")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "SIGNAL")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J2")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J2")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "RETURN")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "FUSED")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J3")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J3")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "B+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J4")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J4")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "M+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "M-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J5")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J5")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "M+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "M-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J6")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J6")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "PB12")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "PB13")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "PB14")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "PB15")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "PA8")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "PA9")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "PA10")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "PA11")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "PA12")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "PA15")
+					(type "passive")
+				)
+				(pin
+					(num "11")
+					(name "PB3")
+					(type "passive")
+				)
+				(pin
+					(num "12")
+					(name "PB4")
+					(type "passive")
+				)
+				(pin
+					(num "13")
+					(name "PB5")
+					(type "passive")
+				)
+				(pin
+					(num "14")
+					(name "PB6")
+					(type "passive")
+				)
+				(pin
+					(num "15")
+					(name "PB7")
+					(type "passive")
+				)
+				(pin
+					(num "16")
+					(name "PB8")
+					(type "passive")
+				)
+				(pin
+					(num "17")
+					(name "PB9")
+					(type "passive")
+				)
+				(pin
+					(num "18")
+					(name "5V")
+					(type "passive")
+				)
+				(pin
+					(num "19")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "20")
+					(name "3V3")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J7")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J7")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "5V")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "3V3")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "PB10")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "PB2")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "PB1")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "PB0")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "PA7")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "PA6")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "PA5")
+					(type "passive")
+				)
+				(pin
+					(num "11")
+					(name "PA4")
+					(type "passive")
+				)
+				(pin
+					(num "12")
+					(name "PA3")
+					(type "passive")
+				)
+				(pin
+					(num "13")
+					(name "PA2")
+					(type "passive")
+				)
+				(pin
+					(num "14")
+					(name "PA1")
+					(type "passive")
+				)
+				(pin
+					(num "15")
+					(name "PA0")
+					(type "passive")
+				)
+				(pin
+					(num "16")
+					(name "NRST")
+					(type "passive")
+				)
+				(pin
+					(num "17")
+					(name "PC15")
+					(type "passive")
+				)
+				(pin
+					(num "18")
+					(name "PC14")
+					(type "passive")
+				)
+				(pin
+					(num "19")
+					(name "PC13")
+					(type "passive")
+				)
+				(pin
+					(num "20")
+					(name "VBAT")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J8")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J8")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "3V3")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "DIO")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "CLK")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "Port_J9")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Port_J9")
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VREF")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "DIO")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "CLK")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "R")
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "BaseBoard")
+			(part "TP")
+			(fields
+				(field
+					(name "Reference") "TP")
+				(field
+					(name "Value") "TP")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Plated_Hole_D2.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "~")
+					(type "passive")
+				)
+			)
+		)
+	)
+	(libraries
+		(library
+			(logical "BaseBoard")
+			(uri "${KIPRJMOD}/BaseBoard.kicad_sym")
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "+3V3")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "2")
+				(pinfunction "VDD_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J12")
+				(pin "2")
+				(pinfunction "VDD_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J14")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J15")
+				(pin "1")
+				(pinfunction "VREF_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J16")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "20")
+				(pinfunction "3V3_20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "3")
+				(pinfunction "3V3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "1")
+				(pinfunction "3V3_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "1")
+				(pinfunction "VREF_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP17")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP18")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R10")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "2")
+			(name "+5V")
+			(class "Default")
+			(node
+				(ref "C4")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C5")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J11")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J12")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP19")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "L1")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP2")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "+12V_BUS")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J3")
+				(pin "1")
+				(pinfunction "B+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP1")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "7")
+				(pinfunction "VIN_7")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "4")
+			(name "+12V_RAW")
+			(class "Default")
+			(node
+				(ref "F1")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "CENTER_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "+12V_SW")
+			(class "Default")
+			(node
+				(ref "D1")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "1")
+				(pinfunction "RETURN_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "6")
+			(name "BST")
+			(class "Default")
+			(node
+				(ref "C3")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "8")
+				(pinfunction "BST_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "7")
+			(name "BUCK_EN")
+			(class "Default")
+			(node
+				(ref "R5")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "2")
+				(pinfunction "EN_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "8")
+			(name "COMP")
+			(class "Default")
+			(node
+				(ref "C6")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C7")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "COMP_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "COMP_RC")
+			(class "Default")
+			(node
+				(ref "C6")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "CORE_5V")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "18")
+				(pinfunction "5V_18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "1")
+				(pinfunction "5V_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP19")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "ENC_A")
+			(class "Default")
+			(node
+				(ref "J13")
+				(pin "3")
+				(pinfunction "A_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "9")
+				(pinfunction "PA6_9")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "ENC_B")
+			(class "Default")
+			(node
+				(ref "J13")
+				(pin "4")
+				(pinfunction "B_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "8")
+				(pinfunction "PA7_8")
+				(pintype "passive")
+			)
+			(node
+				(ref "R10")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "13")
+			(name "FB")
+			(class "Default")
+			(node
+				(ref "R1")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "FB_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "14")
+			(name "FREQ")
+			(class "Default")
+			(node
+				(ref "R4")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "FREQ_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "FSR_ADC")
+			(class "Default")
+			(node
+				(ref "J16")
+				(pin "2")
+				(pinfunction "SIGNAL_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "11")
+				(pinfunction "PA4_11")
+				(pintype "passive")
+			)
+			(node
+				(ref "R13")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "16")
+			(name "FUSED")
+			(class "Default")
+			(node
+				(ref "F1")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "2")
+				(pinfunction "FUSED_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "17")
+			(name "GND")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C4")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C5")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C7")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C8")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "SLEEVE_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J11")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J12")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J14")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J15")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J3")
+				(pin "2")
+				(pinfunction "B-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "19")
+				(pinfunction "GND_19")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R13")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R14")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R15")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R16")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R17")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R4")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP3")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "5")
+				(pinfunction "GND_5")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U1")
+				(pin "9")
+				(pinfunction "EP_9")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "18")
+			(name "HX1_DT")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "4")
+				(pinfunction "DT_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "6")
+				(pinfunction "PB1_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "HX1_SCK")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "5")
+				(pinfunction "SCK_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "7")
+				(pinfunction "PB0_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "20")
+			(name "HX2_DT")
+			(class "Default")
+			(node
+				(ref "J12")
+				(pin "4")
+				(pinfunction "DT_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "2")
+				(pinfunction "PB13_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
+			(name "HX2_SCK")
+			(class "Default")
+			(node
+				(ref "J12")
+				(pin "5")
+				(pinfunction "SCK_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "1")
+				(pinfunction "PB12_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "I2C_SCL")
+			(class "Default")
+			(node
+				(ref "J14")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "16")
+				(pinfunction "PB8_16")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "I2C_SDA")
+			(class "Default")
+			(node
+				(ref "J14")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "17")
+				(pinfunction "PB9_17")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
+			(name "LPWM")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "8")
+				(pinfunction "LPWM_8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "6")
+				(pinfunction "PA9_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "R15")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "25")
+			(name "L_EN")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "6")
+				(pinfunction "L_EN_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP18")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R17")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
+			(name "L_IS")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "4")
+				(pinfunction "L_IS_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "L_IS_ADC")
+			(class "Default")
+			(node
+				(ref "C9")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "14")
+				(pinfunction "PA1_14")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "28")
+			(name "M+")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "1")
+				(pinfunction "M+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "1")
+				(pinfunction "M+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "29")
+			(name "M-")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "2")
+				(pinfunction "M-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "2")
+				(pinfunction "M-_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "30")
+			(name "RPWM")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "7")
+				(pinfunction "RPWM_7")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "5")
+				(pinfunction "PA8_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "R14")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
+			(name "R_EN")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "5")
+				(pinfunction "R_EN_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP17")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R16")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
+			(name "R_IS")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "3")
+				(pinfunction "R_IS_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R11")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "R_IS_ADC")
+			(class "Default")
+			(node
+				(ref "C8")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "10")
+				(pinfunction "PA5_10")
+				(pintype "passive")
+			)
+			(node
+				(ref "R11")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "34")
+			(name "SWCLK")
+			(class "Default")
+			(node
+				(ref "J8")
+				(pin "3")
+				(pinfunction "CLK_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "4")
+				(pinfunction "CLK_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "35")
+			(name "SWDIO")
+			(class "Default")
+			(node
+				(ref "J8")
+				(pin "2")
+				(pinfunction "DIO_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "3")
+				(pinfunction "DIO_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "36")
+			(name "SW_NODE")
+			(class "Default")
+			(node
+				(ref "C3")
+				(pin "2")
+				(pinfunction "~_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "L1")
+				(pin "1")
+				(pinfunction "~_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "SW_1")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "37")
+			(name "UART_RX")
+			(class "Default")
+			(node
+				(ref "J15")
+				(pin "4")
+				(pinfunction "RX_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "12")
+				(pinfunction "PA3_12")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "UART_TX")
+			(class "Default")
+			(node
+				(ref "J15")
+				(pin "3")
+				(pinfunction "TX_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "13")
+				(pinfunction "PA2_13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "39")
+			(name "unconnected-(J1-BREAK-Pad3)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "3")
+				(pinfunction "BREAK_3")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "40")
+			(name "unconnected-(J6-PA10-Pad7)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "7")
+				(pinfunction "PA10_7")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "41")
+			(name "unconnected-(J6-PA11-Pad8)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "8")
+				(pinfunction "PA11_8")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "42")
+			(name "unconnected-(J6-PA12-Pad9)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "9")
+				(pinfunction "PA12_9")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "43")
+			(name "unconnected-(J6-PA15-Pad10)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "10")
+				(pinfunction "PA15_10")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "44")
+			(name "unconnected-(J6-PB3-Pad11)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "11")
+				(pinfunction "PB3_11")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "45")
+			(name "unconnected-(J6-PB4-Pad12)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "12")
+				(pinfunction "PB4_12")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "46")
+			(name "unconnected-(J6-PB5-Pad13)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "13")
+				(pinfunction "PB5_13")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "47")
+			(name "unconnected-(J6-PB6-Pad14)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "14")
+				(pinfunction "PB6_14")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "48")
+			(name "unconnected-(J6-PB7-Pad15)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "15")
+				(pinfunction "PB7_15")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "49")
+			(name "unconnected-(J6-PB14-Pad3)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "3")
+				(pinfunction "PB14_3")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "50")
+			(name "unconnected-(J6-PB15-Pad4)")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "4")
+				(pinfunction "PB15_4")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(J7-NRST-Pad16)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "16")
+				(pinfunction "NRST_16")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "52")
+			(name "unconnected-(J7-PA0-Pad15)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "15")
+				(pinfunction "PA0_15")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "53")
+			(name "unconnected-(J7-PB2-Pad5)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "5")
+				(pinfunction "PB2_5")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "54")
+			(name "unconnected-(J7-PB10-Pad4)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "4")
+				(pinfunction "PB10_4")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "55")
+			(name "unconnected-(J7-PC13-Pad19)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "19")
+				(pinfunction "PC13_19")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "56")
+			(name "unconnected-(J7-PC14-Pad18)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "18")
+				(pinfunction "PC14_18")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "57")
+			(name "unconnected-(J7-PC15-Pad17)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "17")
+				(pinfunction "PC15_17")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "58")
+			(name "unconnected-(J7-VBAT-Pad20)")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "20")
+				(pinfunction "VBAT_20")
+				(pintype "passive+no_connect")
+			)
+		)
+	)
+)
