@@ -53,10 +53,10 @@ graph LR
 |---|---|---|
 | 1 | 接口层约定 + 仓库骨架 | ✅ |
 | 2 | 对象仿真模型（非理想环节可配置） | ✅ |
-| 3 | 硬件环境搭建（选型、采购、组装，子步骤 H1–H4 见架构文档 §7；H2 定制 PCB 已撤销） | 🔄 |
+| 3 | 硬件环境搭建（选型、采购、组装，[D22 Rev B 底板](docs/hardware/pcb_base_board.md)已完成设计，待样板验证） | 🔄 |
 | 4 | 控制律路线规划与实现（纯 C + 测试，路线待对象模型与硬件定型后专门规划） | ⬜ |
 | 5 | 调参、工况测试、冻结仿真基线 | ⬜ |
-| 6 | 目标机运行时层（F411 固件 + 6ULL 工具链） | ⬜ |
+| 6 | 目标机运行时层（[STM32F411 固件开发计划](docs/hardware/plan_step6.md) + 6ULL 工具链，已启动规划） | 🔄 |
 | 7 | 迁移一致性门槛（仿真 vs. 目标机） | ⬜ |
 | 8 | 基础真机闭环 + 时序测量 | ⬜ |
 | 9 | 目标机辨识、模型标定闭环 | ⬜ |
@@ -84,6 +84,7 @@ graph LR
 
 - Python 3.11+，含 NumPy / SciPy / Matplotlib（Windows 原生，无需 GPU）—— 阶段一
 - 任意宿主机 C99 编译器 + CMake，用于控制内核单元测试
+- STM32F411 固件采用 STM32CubeMX、VS Code、CMake + Ninja 和 Arm GNU GCC。使用 OpenOCD + ST-Link 烧录，GDB + Cortex-Debug 在线调试，STM32CubeProgrammer 备用烧录及维护。详见[开发计划 §3](docs/hardware/plan_step6.md)。
 - 硬件（预算 ¥200–300，即插即用，无需机械装配；选型已于任务② 2.2 定稿）：JGB37-520 带编码器减速电机、BTS7960 驱动器、STM32F411CEU6 板、ST-Link、可选 W5500 以太网模块 —— 阶段二
 
 ## 文档
@@ -92,4 +93,5 @@ graph LR
 - [docs/common/design_decisions.md](docs/common/design_decisions.md) —— 接口层决策清单（控制内核三个调用方的唯一事实来源）
 - [docs/sim/plan_step2.md](docs/sim/plan_step2.md) —— 步骤②子任务管理（子 README：状态表、决策登记、续接指引）
 - [docs/hardware/plan_step3.md](docs/hardware/plan_step3.md) —— 步骤③子任务管理（子 README：采购清单、冒烟验证项、参数回填清单）
+- [docs/hardware/plan_step6.md](docs/hardware/plan_step6.md) —— STM32F411 软件设计与开发步骤，含 Rev B 引脚、实时调度、安全停机及验收清单
 - [CODEBUDDY.md](CODEBUDDY.md) —— 项目规范入口：目录结构约束、编码标准与决策记录机制（详细规则在 `.codebuddy/rules/`）
