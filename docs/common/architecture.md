@@ -88,7 +88,7 @@ flowchart TD
 | 根级 | README、CODEBUDDY、依赖和工具配置 |
 | docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与两端开发及台架试验、结构沿革。docs 根级留给 14 最终报告 |
 | sims/plant、host、tests、params、results | 对象与 elements、宿主与分析、pytest、权威参数与 scenarios、本地生成结果 |
-| hardware | F411 固件，保留 base_board 及其制板包，固件不得混入板图工程 |
+| hardware | [F411 禁能诊断](../hardware/f411_build.md)的 .ioc、CMake、应用与主机测试在本层。生成代码和依赖仅在本地构建目录。保留 base_board 及其制板包 |
 | software | 6ULL 工具，部署配置和测试随 04B 定位 |
 | structure | 生成器、stl、drawings、v0.18 试配说明与打印包 |
 

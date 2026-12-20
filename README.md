@@ -2,7 +2,7 @@
 
 用带编码器的减速电机、腱绳和可更换负载，研究低速跟踪、换向、抗扰动及柔顺接触。PC 和 STM32F411 共用一份 C99 控制内核。i.MX6ULL 运行 Linux，负责试验编排、参数、采集、对拍和网络服务。最终交付实测对比报告、可复现代码与演示视频。
 
-**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型和 PCB 数字检查记录。待样板实测、机械试配及电机参数复核。固件、Linux 工具和控制内核尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
+**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型、PCB 数字检查记录和 [F411 禁能诊断工程](docs/hardware/f411_build.md)。待样板实测、机械试配及电机参数复核。Linux 工具和控制内核尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
 
 ## 路线图
 
@@ -15,7 +15,7 @@
 | 03A | [Rev B 样板](docs/hardware/plan_step3.md) | 针序、供电、温升、纹波和反灌检查 | 🔄 |
 | 03B | [机械试配](structure/base_plate_review.md) | 纸样、孔位、绳路、止挡及测力件试配 | 🔄 |
 | 03C | [采购、装配与无动力验收](docs/hardware/plan_step3.md) | 实物登记、独立断能、禁能联检 | 🔄 |
-| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | 启动、驱动、安全、限时点动与后续内核集成分开验收，现仅完成纸面核对与工具选型 | 🔄 |
+| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | [禁能诊断固件离线构建和主机测试](docs/hardware/f411_build.md)已通过，待核板、SWD、复位波形和节拍实测 | 🔄 |
 | 04B | [i.MX6ULL Linux 开发](docs/hardware/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | ⬜ |
 | 04C | [通信与双端联调](docs/hardware/plan_link.md) | 协议、参数、异常、吞吐量和断链验证 | ⬜ |
 | 05 | [第一轮基础辨识](docs/sim/plan_control.md) | 脱绳测量与断电几何校核，修正对象模型及不确定范围 | ⬜ |
@@ -54,7 +54,7 @@ python -B -m sims.host.rig_check
 | [docs/common](docs/common/) | 架构、设计决策、跨阶段验收 |
 | [docs/sim](docs/sim/) 与 [sims](sims/) | 模型、宿主、单测、参数及场景。生成结果放 sims/results，忽略入库 |
 | [docs/hardware](docs/hardware/) | 电气、两端开发、通信、校准与试验 |
-| [hardware](hardware/) | Rev B 工程在 hardware/base_board，F411 固件另行落位 |
+| [hardware](hardware/) | F411 的 CubeMX 配置、应用、构建和主机测试。Rev B 工程单独保留在 hardware/base_board |
 | [software](software/) | i.MX6ULL 工具层，目前只有占位文件 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 

@@ -338,7 +338,7 @@
 - 日常烧录采用 OpenOCD + ST-Link，经 SWD 连接目标板。在线调试采用 GDB + Cortex-Debug，OpenOCD 提供 GDB 服务。STM32CubeProgrammer 用于备用烧录与芯片维护。
 - 理由：命令行和编辑器可以复用同一份构建配置，烧录与调试可以核对同一份 ELF 产物。
 - 被替代方案：步骤⑥初稿中的 Keil MDK 工程建议。项目按用户选定的 CMake 工具链维护，避免重复维护工程配置。
-- 状态：选型已确认。环境和板级验证见[开发计划 §3](../hardware/plan_step6.md)，尚未完成。
+- 状态：选型已确认。[禁能诊断工程](../hardware/f411_build.md)已验证离线生成、交叉构建与主机单测，SWD 和板级验收仍按[开发计划 §3](../hardware/plan_step6.md)执行。沿用现有 hardware 层，生成副本不入库。暂不定义 04C 命令帧。
 
 ### D24 执行基线与首次运动（修订 D14、D18、D19）
 

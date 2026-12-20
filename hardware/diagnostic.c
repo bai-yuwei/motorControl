@@ -1,0 +1,108 @@
+#include "diagnostic.h"
+#include <string.h>
+
+/* 锁存首次故障及微秒时间，复位前不清除。调用者串行化写入。 */
+void diag_fail(volatile diagnostic *d, diag_fault cause, uint32_t now_us)
+{
+    if (d->state != FAULT) {
+        d->first_fault = cause;
+        d->fault_us = now_us;
+        d->state = FAULT;
+    }
+}
+
+/* 零初始化实例完成时基和输出自检后进入禁能待机。时间单位为 µs。 */
+void diag_start(volatile diagnostic *d, bool ready, uint32_t now_us)
+{
+    if (!ready) {
+        diag_fail(d, INIT_FAILED, now_us);
+    } else if (d->state == SELF_TEST) {
+        d->last_us = now_us;
+        d->state = STANDBY;
+    }
+}
+
+/* 记录本拍入口时间（µs）及输出回读。第 0 拍起每四拍调度一次空外环。 */
+void diag_tick(volatile diagnostic *d, uint32_t now_us, bool outputs_low)
+{
+    const uint32_t dt = now_us - d->last_us;
+    const uint32_t jitter = dt > TICK_US ? dt - TICK_US : TICK_US - dt;
+    if (!outputs_low) {
+        diag_fail(d, OUTPUT_HIGH, now_us);
+    }
+    if (jitter > d->max_jitter_us) {
+        d->max_jitter_us = jitter;
+    }
+    if (dt >= 2u * TICK_US) {
+        d->gaps++;
+        diag_fail(d, TICK_LOST, now_us);
+    }
+    d->last_us = now_us;
+    if (d->ticks % 4u == 0u) {
+        d->outer_ticks++;
+    }
+    d->ticks++;
+}
+
+/* 更新处理时间上界（µs），处理结束前下一拍已挂起也算超期。 */
+void diag_finish(volatile diagnostic *d, uint32_t end_us, bool pending)
+{
+    const uint32_t elapsed = end_us - d->last_us;
+    if (elapsed > d->max_work_us) {
+        d->max_work_us = elapsed;
+    }
+    if (pending || elapsed >= TICK_US) {
+        d->overruns++;
+        diag_fail(d, TICK_OVERRUN, end_us);
+    }
+}
+
+/* 主循环独立检查 TIM2 停摆，时间取自同一自由运行计数器（µs）。 */
+void diag_check_liveness(volatile diagnostic *d, uint32_t now_us)
+{
+    if (d->state == STANDBY && now_us - d->last_us >= 2u * TICK_US) {
+        diag_fail(d, TICK_LOST, now_us);
+    }
+}
+
+/* 向固定缓冲区追加十进制值或八位复位标志，返回写入字节数。 */
+static size_t number(char *out, uint32_t value, unsigned base)
+{
+    char digits[10];
+    size_t n = 0;
+    do {
+        digits[n++] = "0123456789abcdef"[value % base];
+        value /= base;
+    } while (value || (base == 16u && n < 8u));
+    for (size_t i = 0; i < n; ++i) {
+        out[i] = digits[n - i - 1];
+    }
+    return n;
+}
+
+/* 将一致快照格式化为一行只读日志，时间单位 µs。返回字节数，空间不足返回零。 */
+size_t diag_report(char line[DIAG_CAPACITY], const diagnostic *d, const diag_io *io)
+{
+    const struct { const char *name; uint32_t value; unsigned base; } fields[] = {
+        {"fw=" DIAG_VERSION " reset=0x", io->reset_flags, 16},
+        {" state=", d->state, 10}, {" fault=", d->first_fault, 10},
+        {" fault_us=", d->fault_us, 10}, {" ticks=", d->ticks, 10},
+        {" outer=", d->outer_ticks, 10}, {" jitter_us=", d->max_jitter_us, 10},
+        {" work_us=", d->max_work_us, 10}, {" gaps=", d->gaps, 10},
+        {" overruns=", d->overruns, 10}, {" rx_drop=", io->discarded, 10},
+        {" rx_err=", io->errors, 10}
+    };
+    static const char suffix[] = " motion=disabled\r\n";
+    size_t used = 0;
+    for (size_t i = 0; i < sizeof fields / sizeof fields[0]; ++i) {
+        const size_t n = strlen(fields[i].name);
+        if (used + n + 10u + sizeof suffix > DIAG_CAPACITY) {
+            return 0;
+        }
+        memcpy(line + used, fields[i].name, n);
+        used += n;
+        used += number(line + used, fields[i].value, fields[i].base);
+    }
+    memcpy(line + used, suffix, sizeof suffix);
+    return used + sizeof suffix - 1u;
+}

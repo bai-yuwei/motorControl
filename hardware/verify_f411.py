@@ -1,0 +1,53 @@
+"""离线检查最终 ELF 的向量绑定、内存布局和诊断边界。"""
+
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+def verify(elf: Path) -> None:
+    """核对实际链接结果，避免只检查工程配置。"""
+    listing = subprocess.check_output(
+        ["arm-none-eabi-nm", "--defined-only", elf], text=True
+    )
+    symbols = {}
+    for row in listing.splitlines():
+        address, _, name = row.split(maxsplit=2)
+        symbols[name] = int(address, 16)
+    expected = {
+        "g_pfnVectors": 0x08000000, "_sdata": 0x20000000, "_estack": 0x20020000,
+        "_Min_Heap_Size": 0, "_Min_Stack_Size": 4096,
+    }
+    for name, value in expected.items():
+        if symbols.get(name) != value:
+            raise ValueError(f"链接布局不符 {name}")
+    for name in ("main", "app_early", "app_run", "app_tick_begin", "app_tick_end"):
+        if not 0x08000000 <= symbols[name] < 0x08080000:
+            raise ValueError(f"应用入口不在 Flash 内 {name}")
+    for name in ("_malloc_r", "malloc", "_sbrk", "HAL_TIM_PWM_Start",
+                 "HAL_TIM_PWM_Start_IT", "HAL_TIM_PWM_Start_DMA"):
+        if name in symbols:
+            raise ValueError(f"诊断镜像不应链接 {name}")
+    with tempfile.TemporaryDirectory() as folder:
+        raw = Path(folder) / "vectors.bin"
+        subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".isr_vector",
+                        elf, raw], check=True)
+        vectors = raw.read_bytes()
+    # Cortex-M 的外部中断从第 16 项开始，F411 的 TIM2_IRQn 为 28。
+    for index, name in ((0, "_estack"), (1, "Reset_Handler"),
+                        (15, "SysTick_Handler"), (16 + 28, "TIM2_IRQHandler")):
+        target = symbols[name] | int(index != 0)
+        if struct.unpack_from("<I", vectors, 4 * index)[0] != target:
+            raise ValueError(f"向量表未绑定 {name}")
+        if index and symbols[name] == symbols["Default_Handler"]:
+            raise ValueError(f"{name} 仍指向默认异常入口")
+    gap = symbols["_sstack"] - symbols["_ebss"]
+    if gap < 0:
+        raise ValueError("静态数据与预留栈重叠")
+    print(f"{elf.name} 向量和布局检查通过，BSS 末端距预留栈底 {gap} 字节。")
+
+
+if __name__ == "__main__":
+    verify(Path(sys.argv[1]))
