@@ -1,6 +1,6 @@
 # 04A 禁能诊断固件构建与复核
 
-2026-12-20，基于 `5f2404b` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-1` 保持传感器输入高阻，`04A-enc-1` 启用双编码器采集，`04A-sensors-1` 再增加双 HX711 与双通道 ADC。三种镜像均保持 TIM1 复位和 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
+2026-12-20，基于 `cbcf3bc` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-2` 保持传感器输入高阻，`04A-enc-2` 启用双编码器，`04A-sensors-2` 增加双 HX711 与双通道 ADC，`04A-watchdog-1` 在采集配置上增加独立看门狗。四种镜像均保持 TIM1 复位和 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
 
 ## 从空目录复现
 
@@ -33,18 +33,18 @@ foreach ($mode in 'host','debug','release') {
 |---|---|
 | 工具 | CubeMX 6.19.0-RC3、DB 6.0.190、STM32CubeF4 1.28.3、HAL 1.8.5、Arm GNU GCC 10.3.1、CMake 4.1.0、Ninja 1.13.1、MinGW GCC 8.1.0、Python 3.13.7 |
 | 编译 | Debug、Release 清洁构建零错误零警告，二次 Ninja 无工作。应用采用 Cortex-M4、Thumb、FPv4-SP-D16、硬浮点 ABI。ELF 和 map 在 `build/<预设>/f411_diag.{elf,map}` |
-| Debug | Flash 12,800 B，RAM 4,736 B，含预留栈 4,096 B，BSS 末端距栈底 126,336 B |
-| Release | Flash 8,480 B，RAM 4,744 B，含预留栈 4,096 B，BSS 末端距栈底 126,332 B |
+| Debug | Flash 12,932 B，RAM 4,744 B，含预留栈 4,096 B，BSS 末端距栈底 126,332 B |
+| Release | Flash 8,640 B，RAM 4,744 B，含预留栈 4,096 B，BSS 末端距栈底 126,328 B |
 | [镜像检查](../../software/stm32f411/tools/verify_f411.py) | 初始栈顶 0x20020000。核对向量表、复位、SysTick、TIM2 中断入口、应用符号及禁用的分配与 PWM 启动函数。链接空间为静态预算，运行栈高水位待测 |
 | [主机测试](../../software/stm32f411/tests/test_f411.c) | 基础组 Unity 10 项通过。另有双编码器逻辑 9 项和模拟 HAL 1 项，下文单列。合成 60,000 拍、15,000 次空外环，覆盖 TIM5 回绕、迟拍、停摆、超期、首故障保持、诊断长度、双角度过零、磁场状态、双 HX711 符号与缺样、ADC 码值换算。合成时长不代表实机连续运行 |
 | 原有回归 | 底板 169 焊盘检查通过，pytest 101 项通过，anyio 与 dash 各有一条插件弃用警告。按压仿真 3913 ms，终点 45.004°，每路 313 个样本，接触样本 17 个 |
 
-另取空目录从下载依赖开始复测，重新生成后分别运行 `arm-none-eabi-objcopy -O binary` 提取可加载内容。两次构建同一配置的 SHA-256 一致。按 D28 迁到 `software/stm32f411/` 后，使用本地依赖重新生成和编译，两个配置的结果仍与下表一致。带调试路径的完整 ELF 不参与此比较。
+此前已从空目录复测依赖下载和重新生成。本轮使用本地缓存清洁构建，三个已有镜像因更新故障关断路径而升至版本 2。下表及后续各表均以 `arm-none-eabi-objcopy -O binary` 提取的可加载内容计算 SHA-256，带调试路径的完整 ELF 不参与比较。
 
 | 配置 | 固件二进制 SHA-256 |
 |---|---|
-| Debug | `17F7DCE1699732EEB5BB6EB5F895D3B96504920F460F9C560F8CFE83638D2A1A` |
-| Release | `0B7F74285C94F394D67DEBE6C58F800D73909FCB448BC649F4F999DFEDBD10DB` |
+| Debug | `B87498878F01EC26F9E8DEC28A28F5A3C1ACFA42620E6260A65E0920D7141554` |
+| Release | `B46BF4C3B11F141BA125931A169B9C6224A214048CC0C2E4102AAF43F4CB8012` |
 
 首次试跑曾因 CubeMX 更新插件索引超时。准备脚本现为生成进程单独指定仅含 localhost 的解析表，依赖由前面的下载步骤准备。生成日志仍有 ST 在线服务不可达和可选虚拟引脚 `VP_RIF_VS_RIF1` 不适用于 F411 的提示。已核对生成的 HSE、PLL、GPIO、TIM2、TIM5 与 USART2 设置。上表零警告仅指编译和链接。
 
@@ -81,8 +81,8 @@ foreach ($mode in 'host','encoders','encoders-release') {
 
 | 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
-| encoders | 25,792 B | 5,528 B | `80C7986F11E65FC0A7EF006ADD6ACB9D2AA3F1F7EEDA08C7C394B68F82212763` |
-| encoders-release | 16,492 B | 5,528 B | `4DB75D311FC6AF1637FBC5F7574AFF9F07A120CE6B02369F1B774B2100724C85` |
+| encoders | 25,928 B | 5,536 B | `BC9194C03C065D01901CC90FC4AE678BDBEC5E135E51E33A1768A0855062B026` |
+| encoders-release | 16,628 B | 5,536 B | `2989D195531044465698329FBBBA52B40C4145CF904F83F09DBE75D635CD4A42` |
 
 编码器镜像与 04A.5 共用串口字段格式化函数，上表已更新为本轮结果。默认二进制与上表默认版本一致。独立镜像额外核对 I²C1 事件和错误向量，默认镜像禁止链接编码器采集入口。均未烧录。
 
@@ -114,7 +114,7 @@ foreach ($mode in 'host','encoders','encoders-release') {
 
 ### 构建与复核
 
-在 `software/stm32f411/` 执行。已有缓存时省略 `--fetch`。各生成命令共用临时工作区，须依次执行。`--sensors` 已包含编码器配置，不能和 `--encoders` 同时传入。修改准备脚本后分别重新生成两种独立镜像，修改基础 .ioc 后三种镜像均需重新生成。
+在 `software/stm32f411/` 执行。已有缓存时省略 `--fetch`。各生成命令共用临时工作区，须依次执行。`--sensors` 已包含编码器配置，不能和 `--encoders` 同时传入。修改准备脚本后分别重新生成两种独立镜像，修改基础 .ioc 后需要重新生成默认、编码器和采集三份工程，看门狗镜像复用采集工程。
 
 ```powershell
 python -X utf8 -B tools/prepare_f411.py --fetch --sensors --cube "$env:CUBEMX_HOME"
@@ -133,10 +133,10 @@ foreach ($mode in 'host','sensors','sensors-release') {
 
 | 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
-| sensors | 34,360 B | 6,272 B | `D025D8A498C1AFD7F5413F40DB77D67F6F1AE629C8A1C8DE0B29696C85C576E9` |
-| sensors-release | 22,376 B | 6,280 B | `6C5DB1C1CCC5457337714A5CC6682AFED0ECD39BC92818E1465FB236D4017588` |
+| sensors | 34,684 B | 6,280 B | `8D2493904E1BE1FABAE1DCD96C6C5B21416738EEEF0ACA53EABD5BB794EA0366` |
+| sensors-release | 22,736 B | 6,288 B | `C60B73D83639BA6207E34D6BAE1F0AB5CAEC0F9EF647E7CEF6683AF9E1B82EBE` |
 
-六个 ARM 配置均通过清洁构建、增量构建和 ELF 检查。采集镜像额外检查 EXTI1、EXTI15_10、ADC、DMA2 Stream0 向量及四个强回调符号。其他镜像禁止链接采集入口。
+采集和看门狗镜像额外检查 EXTI1、EXTI15_10、ADC、DMA2 Stream0 向量及四个强回调符号。默认和双编码器镜像禁止链接采集入口。
 
 ### 采样与故障处理
 
@@ -162,7 +162,7 @@ foreach ($mode in 'host','sensors','sensors-release') {
 
 ## 04A.6 双 PWM 互锁离线验证
 
-[互锁模块](../../software/stm32f411/src/pwm_guard.c)按 100 MHz、ARR=4999 计算预期的 RPWM、LPWM 比较计数和主输出许可。它没有外设访问，也没有接入串口。ARM 构建将它单独编译为对象文件。[ELF 检查](../../software/stm32f411/tools/verify_f411.py)拒绝三种禁能镜像链接互锁入口或 HAL 的 PWM 启动函数。
+[互锁模块](../../software/stm32f411/src/pwm_guard.c)按 100 MHz、ARR=4999 计算预期的 RPWM、LPWM 比较计数和主输出许可。它没有外设访问，也没有接入串口。ARM 构建将它单独编译为对象文件。[ELF 检查](../../software/stm32f411/tools/verify_f411.py)拒绝四种禁能镜像链接互锁入口或 HAL 的 PWM 启动函数。
 
 | 输入与条件 | 模型行为 |
 |---|---|
@@ -186,9 +186,45 @@ if ($LASTEXITCODE) { throw '互锁测试失败' }
 
 [24 项互锁测试](../../software/stm32f411/tests/test_pwm_guard.c)在常规主机构建与 GCC `-O2` 下均通过。模拟更新相对控制拍偏移 1–50 µs，覆盖正反两种初始方向和 1%、20%、100% 三档请求，共 300 组换向。检查比较值互斥、双零保持和反向恢复。另测计时及序号回绕、旧回执、引脚未回低、旧命令跨授权和保护条件失效。测试采用的 1500 µs 保持时间等数值仅用于合成输入，未批准用于实板。
 
-本轮合计 12 组 CTest、53 项 Unity 通过。六种 ARM 配置清洁构建和 ELF 检查通过，二次构建无工作，可加载二进制 SHA-256 与 04A.5 记录一致。Release 互锁对象的代码段为 760 B，静态数据和 BSS 均为 0 B，实例由调用者持有。
+提交 `cbcf3bc` 时共 12 组 CTest、53 项 Unity 通过。Release 互锁对象的代码段为 760 B，静态数据和 BSS 均为 0 B，实例由调用者持有。最新回归结果见下节。
 
 **尚待实测**。后续须验证 TIM1 主输出关断、预装载值在更新事件后生效、两路引脚真实电平、故障至双低延时和看门狗复位。写入预装载寄存器不能单独作为生效确认。保持 JP17、JP18 断开并隔离功率级，按[04A.6 清单](plan_step6.md#04a6-双-pwm-与故障状态机)核验，首次点动仍限 04A.8。
+
+## 04A.6 独立看门狗与故障关断
+
+**仅 `watchdog` 和 `watchdog-release` 软件启动 IWDG。** 该镜像包含双编码器、双 HX711 和 ADC，沿用 04A.4、04A.5 的全部电气前置条件。首次 SWD、单步、冷启动和复位检查仍用默认镜像。IWDG 软件启动后只能通过复位停止，调试暂停可能触发复位。须先核实选项字节为软件启动模式，固件不修改选项字节。硬件启动模式下即使程序拒绝软件初始化，看门狗也可能已在运行。
+
+在 `software/stm32f411/` 执行。先按 04A.5 生成采集工程，以下构建从已校验的 STM32CubeF4 缓存编译 ST 的 IWDG 驱动，无需另建 .ioc。
+
+```powershell
+foreach ($mode in 'host','watchdog','watchdog-release') {
+    cmake --preset $mode
+    if ($LASTEXITCODE) { throw '配置失败' }
+    cmake --build --preset $mode --clean-first
+    if ($LASTEXITCODE) { throw '构建失败' }
+    ctest --test-dir build/$mode --output-on-failure
+    if ($LASTEXITCODE) { throw '验证失败' }
+}
+```
+
+产物为 `build/<预设>/f411_watchdog.elf` 和同目录的 `f411_diag.map`。
+
+| 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
+|---|---:|---:|---|
+| watchdog | 35,364 B | 6,304 B | `E57FD618BFB581C3A5B622832C3298907C99F52FFF42B74E82EBDB590D3E656F` |
+| watchdog-release | 23,292 B | 6,312 B | `65EC46B2D8B2A4F2ACD317CAB9F6FE68E46278E6737948D71BC26FC5070C5A6F` |
+
+[应用](../../software/stm32f411/src/app.c)在时钟、引脚、时基和采集启动检查通过后、TIM2 启动前初始化 IWDG。标称 LSI 为 32 kHz，分频 32，重装载值 99，对应约 100 ms。初始化之前的停摆不在看门狗覆盖范围内。硬件复位时间随 LSI 实际频率变化。
+
+- 只有主循环完成一轮服务后才能刷新。TIM2 拍号、TIM5 微秒计数和 SysTick 毫秒计数均须相对上次刷新推进。刷新前在同一临界区检查禁能状态、引脚回读和节拍年龄。TIM2 有更新挂起时暂缓刷新。中断不喂狗。
+- 达到 2 ms 未收到 TIM2 节拍时，主循环按原有停摆规则锁存故障。TIM2 和主循环还检查距上次刷新是否达到 10 ms。任一检查失败后即使调度恢复也不会补喂。若 CPU 完全停住，软件无法再执行关断，须靠 IWDG 复位与独立硬件断能。以上时间仅用于禁能诊断。
+- 四种镜像在初始化、节拍入口、出口或主循环检测到故障时立即重新置 TIM1 复位，并清 PA8/PA9 和 PB0/PB12 的输出锁存器。采集镜像在每个 SCK 上升沿前复查许可，阻止故障中断返回后继续读出半帧。应用层的停机检查不替代真实波形测量。
+
+串口沿用三行采集格式，`fw=04A-watchdog-1`。故障码 5 表示启动时检测到 RCC_CSR 位 29 的 IWDG 复位标志，6 表示刷新进度超时，7 表示启动模式、初始化或刷新异常。发现 IWDG 复位标志后保留原始 `reset` 值，进入只读故障状态，不再软件启动 IWDG、采集和 TIM2 节拍。首故障保存在 RAM，复位前的最后一行未必发送完毕，复位标志不能还原全部起因。
+
+[13 个应用场景](../../software/stm32f411/tests/test_app.c)独立模拟冷启动，覆盖正常刷新与回绕、四种停摆、更新挂起、处理超期、引脚异常、复位标志、选项字节及初始化和刷新失败。[HX711 中断测试](../../software/stm32f411/tests/test_sensors.c)在第 7 个时钟后撤销许可，核对另一通道没有启动，半帧没有发布。合计 26 组 CTest、67 项 Unity 通过。八个 ARM 配置清洁构建和 ELF 检查通过，二次构建无工作。仅看门狗配置链接 IWDG 初始化和刷新函数。
+
+**实板待验**。保持电机和功率级断开，分别验证主循环卡死、TIM2 停摆和全局停摆。记录最后一次刷新到复位的时间、PA8/PA9 波形、冷启动串口原文及复位标志。排除调试冻结对测量的影响，按[验收矩阵](../common/acceptance.md)核对独立断能预算。
 
 ## 调试配置备忘
 

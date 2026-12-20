@@ -30,6 +30,7 @@ typedef struct {
 } sensor_snapshot;
 
 bool sensors_start(void);
+void sensors_inhibit(void);
 void sensors_tick(uint32_t now_us);
 void sensors_poll(void);
 sensor_snapshot sensors_latest(void);

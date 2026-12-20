@@ -18,6 +18,17 @@ typedef struct {
     bool ready, stuck, high;
 } device;
 static device a, b;
+static bool interrupt_frame;
+
+/* 模拟第七个下降沿之后发生故障中断。 */
+void restore_interrupts(uint32_t mask)
+{
+    irq_mask = mask;
+    if (!mask && interrupt_frame && a.clocks == 7) {
+        interrupt_frame = false;
+        sensors_inhibit();
+    }
+}
 
 void setUp(void) {}
 void tearDown(void) { TEST_ASSERT_EQUAL_UINT32(0, irq_mask); }
@@ -151,6 +162,23 @@ static void test_dual_hx711(void)
     TEST_ASSERT_FALSE(s.e5.value.valid);
 }
 
+/* 中断在帧中途撤销许可，不能补齐剩余时钟或开始另一通道。 */
+static void test_inhibit(void)
+{
+    TEST_ASSERT_TRUE(sensors_start());
+    ready(&a, 123);
+    ready(&b, 456);
+    interrupt_frame = true;
+    sensors_poll();
+    sensors_poll();
+    TEST_ASSERT_FALSE(interrupt_frame);
+    TEST_ASSERT_FALSE(a.high || b.high);
+    TEST_ASSERT_EQUAL_UINT32(7, a.clocks);
+    TEST_ASSERT_EQUAL_UINT32(0, b.clocks);
+    TEST_ASSERT_EQUAL_UINT32(0, sensors_latest().e5.value.sequence);
+    TEST_ASSERT_FALSE(sensors_latest().e5.value.valid);
+}
+
 /* 交替交接两半区，模拟跨回绕的采样时间（µs）、过期与漏拍。 */
 static void test_adc_pairs(void)
 {
@@ -253,7 +281,9 @@ static void test_report(void)
 int main(int argc, char **argv)
 {
     UNITY_BEGIN();
-    if (argc == 2 && !strcmp(argv[1], "pairs")) {
+    if (argc == 2 && !strcmp(argv[1], "inhibit")) {
+        RUN_TEST(test_inhibit);
+    } else if (argc == 2 && !strcmp(argv[1], "pairs")) {
         RUN_TEST(test_adc_pairs);
     } else if (argc == 2) {
         fault = argv[1];

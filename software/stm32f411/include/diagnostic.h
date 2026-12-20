@@ -10,23 +10,30 @@
 #include "encoder.h"
 #ifdef F411_SENSORS
 #include "sensors.h"
-#define DIAG_VERSION "04A-sensors-1"
+#ifdef F411_WATCHDOG
+#define DIAG_VERSION "04A-watchdog-1"
+#else
+#define DIAG_VERSION "04A-sensors-2"
+#endif
 #define SENSOR_CAPACITY 416u
 size_t sensor_report(char line[SENSOR_CAPACITY], const sensor_snapshot *s);
 #else
-#define DIAG_VERSION "04A-enc-1"
+#define DIAG_VERSION "04A-enc-2"
 #endif
 #define DIAG_PERIOD_MS 100u
 #define ENCODER_CAPACITY 384u
 size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s);
 #else
-#define DIAG_VERSION "04A-diag-1"
+#define DIAG_VERSION "04A-diag-2"
 #define DIAG_PERIOD_MS 1000u
 #endif
 #define DIAG_CAPACITY 320u
 
 typedef enum { SELF_TEST, STANDBY, FAULT } diag_state;
-typedef enum { NO_FAULT, INIT_FAILED, OUTPUT_HIGH, TICK_LOST, TICK_OVERRUN } diag_fault;
+typedef enum {
+    NO_FAULT, INIT_FAILED, OUTPUT_HIGH, TICK_LOST, TICK_OVERRUN,
+    WATCHDOG_RESET, SUPERVISION_LOST, WATCHDOG_FAILED
+} diag_fault;
 
 typedef struct {
     diag_state state;

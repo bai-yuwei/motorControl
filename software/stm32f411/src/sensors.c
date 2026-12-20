@@ -20,6 +20,12 @@ static volatile uint32_t trigger_us, trigger_seq;
 static volatile current_pair adc, tick_pair;
 static __ALIGNED(4) volatile uint16_t scan[4];
 
+/* 由故障路径撤销采集许可，禁止新的就绪事件。 */
+void sensors_inhibit(void)
+{
+    enabled = false;
+}
+
 /* 由下降沿中断锁存本路时间（µs）。读帧前屏蔽本线，另一通道仍可独立就绪。 */
 void HAL_GPIO_EXTI_Callback(uint16_t pin)
 {
@@ -48,6 +54,11 @@ static uint32_t pulse(const hx711 *h, uint32_t *peak_us)
 {
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
+    /* 在拉高前的同一临界区复核，防止从故障中断返回后再发一个时钟。 */
+    if (!enabled) {
+        __set_PRIMASK(mask);
+        return 0;
+    }
     uint32_t start = TIM5->CNT;
     HAL_GPIO_WritePin(GPIOB, h->sck, GPIO_PIN_SET);
     settle();
@@ -79,10 +90,13 @@ static void service_force(hx711 *h)
     uint32_t bits = 0, peak = 0;
     bool ok = HAL_GPIO_ReadPin(GPIOB, h->dt) == GPIO_PIN_RESET;
     if (ok) {
-        for (unsigned i = 0; i < 24; ++i) {
+        for (unsigned i = 0; i < 24 && enabled; ++i) {
             bits = (bits << 1) | pulse(h, &peak);
         }
         (void)pulse(h, &peak);
+        if (!enabled) {
+            return;
+        }
         ok = HAL_GPIO_ReadPin(GPIOB, h->dt) == GPIO_PIN_SET &&
              peak < 50u && TIM5->CNT - ready <= FORCE_MAX_AGE_US;
     }
@@ -130,7 +144,7 @@ void HAL_ADC_ErrorCallback(ADC_HandleTypeDef *handle)
 /* DMA 每半区正好一对 R_IS、L_IS。只读取当前不归 DMA 的半区。 */
 static void scan_complete(ADC_HandleTypeDef *handle, unsigned offset)
 {
-    if (handle != &hadc1 || adc.errors) {
+    if (!enabled || handle != &hadc1 || adc.errors) {
         return;
     }
     uint32_t mask = __get_PRIMASK();
@@ -194,6 +208,8 @@ void sensors_poll(void)
 {
     if (enabled) {
         service_force(&e5);
+    }
+    if (enabled) {
         service_force(&e6);
     }
 }
@@ -202,6 +218,10 @@ void sensors_poll(void)
 sensor_snapshot sensors_latest(void)
 {
     sensor_snapshot s = {e5.channel, e6.channel, tick_pair};
+    if (!enabled) {
+        s.e5.value.valid = s.e6.value.valid = s.adc.valid = false;
+        return s;
+    }
     /* 两个节拍之间也可能越过年龄上限，按快照时刻复核。 */
     const uint32_t now = TIM5->CNT;
     s.e5.value.valid = sample_fresh(&s.e5.value, now, FORCE_MAX_AGE_US);

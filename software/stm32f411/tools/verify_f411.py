@@ -7,7 +7,8 @@ import tempfile
 from pathlib import Path
 
 
-def verify(elf: Path, encoders: bool = False, sensors: bool = False) -> None:
+def verify(elf: Path, encoders: bool = False, sensors: bool = False,
+           watchdog: bool = False) -> None:
     """核对实际链接结果，避免只检查工程配置。"""
     listing = subprocess.check_output(
         ["arm-none-eabi-nm", "--defined-only", elf], text=True
@@ -51,6 +52,9 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False) -> None:
     for name in ("sensors_start", "sensors_tick", "sensors_poll", "HAL_ADC_Start_DMA"):
         if (name in symbols) != sensors:
             raise ValueError(f"镜像与采集配置不一致 {name}")
+    for name in ("HAL_IWDG_Init", "HAL_IWDG_Refresh"):
+        if (name in symbols) != watchdog or (watchdog and name not in functions):
+            raise ValueError(f"镜像与独立看门狗配置不一致 {name}")
     if sensors:
         for name in ("HAL_GPIO_EXTI_Callback", "HAL_ADC_ConvHalfCpltCallback",
                      "HAL_ADC_ConvCpltCallback", "HAL_ADC_ErrorCallback"):
@@ -72,4 +76,5 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False) -> None:
 
 if __name__ == "__main__":
     sensors = "--sensors" in sys.argv[2:]
-    verify(Path(sys.argv[1]), sensors or "--encoders" in sys.argv[2:], sensors)
+    verify(Path(sys.argv[1]), sensors or "--encoders" in sys.argv[2:], sensors,
+           "--watchdog" in sys.argv[2:])

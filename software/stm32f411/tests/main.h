@@ -46,7 +46,9 @@ void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *bus);
 int HAL_I2C_DeInit(I2C_HandleTypeDef *bus);
 int HAL_I2C_Init(I2C_HandleTypeDef *bus);
 
-#ifdef F411_SENSORS
+#if defined(TEST_APP)
+#include "app_hal.h"
+#elif defined(F411_SENSORS)
 typedef struct { uint32_t remaining; } DMA_HandleTypeDef;
 typedef struct {
     struct { uint32_t NbrOfConversion, ExternalTrigConv; } Init;
@@ -79,7 +81,8 @@ extern uint32_t irq_mask;
 #define __disable_irq() (irq_mask = 1u)
 #define __enable_irq() (irq_mask = 0u)
 #define __get_PRIMASK() (irq_mask)
-#define __set_PRIMASK(mask) (irq_mask = (mask))
+void restore_interrupts(uint32_t mask);
+#define __set_PRIMASK(mask) restore_interrupts(mask)
 int HAL_GPIO_ReadPin(int port, uint16_t pin);
 void HAL_GPIO_WritePin(int port, uint16_t pin, int value);
 int HAL_ADC_Start_DMA(ADC_HandleTypeDef *handle, uint32_t *buf, uint32_t size);

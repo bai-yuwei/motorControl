@@ -45,6 +45,16 @@
       "name": "sensors-release",
       "inherits": "sensors",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "watchdog",
+      "inherits": "sensors",
+      "cacheVariables": { "F411_WATCHDOG": "ON" }
+    },
+    {
+      "name": "watchdog-release",
+      "inherits": "watchdog",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     }
   ],
   "buildPresets": [
@@ -54,7 +64,9 @@
     { "name": "encoders", "configurePreset": "encoders" },
     { "name": "encoders-release", "configurePreset": "encoders-release" },
     { "name": "sensors", "configurePreset": "sensors" },
-    { "name": "sensors-release", "configurePreset": "sensors-release" }
+    { "name": "sensors-release", "configurePreset": "sensors-release" },
+    { "name": "watchdog", "configurePreset": "watchdog" },
+    { "name": "watchdog-release", "configurePreset": "watchdog-release" }
   ],
   "testPresets": [
     { "name": "host", "configurePreset": "host", "output": { "outputOnFailure": true } }
