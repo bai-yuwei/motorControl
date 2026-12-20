@@ -48,6 +48,9 @@ void app_tick_begin(void)
 #ifdef F411_ENCODERS
     encoder_tick(now);
 #endif
+#ifdef F411_SENSORS
+    sensors_tick(now);
+#endif
     if (stats.state == FAULT) {
         __HAL_RCC_TIM1_FORCE_RESET();
         GPIOA->BSRR = (uint32_t)PWM_PINS << 16;
@@ -64,7 +67,9 @@ void app_tick_end(void)
 /* 主循环以毫秒为单位安排诊断输出。逐字节轮询，不等待串口，不解释接收数据。 */
 static void poll_uart(void)
 {
-#ifdef F411_ENCODERS
+#ifdef F411_SENSORS
+    static char line[DIAG_CAPACITY + ENCODER_CAPACITY + SENSOR_CAPACITY];
+#elif defined(F411_ENCODERS)
     static char line[DIAG_CAPACITY + ENCODER_CAPACITY];
 #else
     static char line[DIAG_CAPACITY];
@@ -88,6 +93,9 @@ static void poll_uart(void)
 #ifdef F411_ENCODERS
         encoder_snapshot enc = encoder_latest();
 #endif
+#ifdef F411_SENSORS
+        sensor_snapshot sensors = sensors_latest();
+#endif
         __enable_irq();
         used = diag_report(line, &s, &io);
 #ifdef F411_ENCODERS
@@ -96,6 +104,12 @@ static void poll_uart(void)
             enc.joint.angle.valid = false;
         }
         used += encoder_report(line + used, &enc);
+#endif
+#ifdef F411_SENSORS
+        if (s.state != STANDBY) {
+            sensors.e5.value.valid = sensors.e6.value.valid = sensors.adc.valid = false;
+        }
+        used += sensor_report(line + used, &sensors);
 #endif
         sent = 0;
     }
@@ -118,6 +132,9 @@ void app_run(void)
 #ifdef F411_ENCODERS
     ready = ready && encoder_start();
 #endif
+#ifdef F411_SENSORS
+    ready = ready && sensors_start();
+#endif
     /* 初始化写 EGR 可能留下 UIF，不能把它当作第 0 拍。 */
     TIM2->CNT = 0;
     __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
@@ -137,6 +154,11 @@ void app_run(void)
         }
 #ifdef F411_ENCODERS
         encoder_poll();
+#endif
+#ifdef F411_SENSORS
+        if (stats.state == STANDBY) {
+            sensors_poll();
+        }
 #endif
         poll_uart();
     }

@@ -7,15 +7,18 @@ import tempfile
 from pathlib import Path
 
 
-def verify(elf: Path, encoders: bool = False) -> None:
+def verify(elf: Path, encoders: bool = False, sensors: bool = False) -> None:
     """核对实际链接结果，避免只检查工程配置。"""
     listing = subprocess.check_output(
         ["arm-none-eabi-nm", "--defined-only", elf], text=True
     )
     symbols = {}
+    functions = set()
     for row in listing.splitlines():
-        address, _, name = row.split(maxsplit=2)
+        address, kind, name = row.split(maxsplit=2)
         symbols[name] = int(address, 16)
+        if kind == "T":
+            functions.add(name)
     expected = {
         "g_pfnVectors": 0x08000000, "_sdata": 0x20000000, "_estack": 0x20020000,
         "_Min_Heap_Size": 0, "_Min_Stack_Size": 4096,
@@ -44,6 +47,16 @@ def verify(elf: Path, encoders: bool = False) -> None:
             raise ValueError(f"镜像与编码器配置不一致 {name}")
     if encoders:
         checks.extend([(16 + 31, "I2C1_EV_IRQHandler"), (16 + 32, "I2C1_ER_IRQHandler")])
+    for name in ("sensors_start", "sensors_tick", "sensors_poll", "HAL_ADC_Start_DMA"):
+        if (name in symbols) != sensors:
+            raise ValueError(f"镜像与采集配置不一致 {name}")
+    if sensors:
+        for name in ("HAL_GPIO_EXTI_Callback", "HAL_ADC_ConvHalfCpltCallback",
+                     "HAL_ADC_ConvCpltCallback", "HAL_ADC_ErrorCallback"):
+            if name not in functions:
+                raise ValueError(f"未绑定采集回调 {name}")
+        checks.extend([(16 + 7, "EXTI1_IRQHandler"), (16 + 40, "EXTI15_10_IRQHandler"),
+                       (16 + 18, "ADC_IRQHandler"), (16 + 56, "DMA2_Stream0_IRQHandler")])
     for index, name in checks:
         target = symbols[name] | int(index != 0)
         if struct.unpack_from("<I", vectors, 4 * index)[0] != target:
@@ -57,4 +70,5 @@ def verify(elf: Path, encoders: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]), "--encoders" in sys.argv[2:])
+    sensors = "--sensors" in sys.argv[2:]
+    verify(Path(sys.argv[1]), sensors or "--encoders" in sys.argv[2:], sensors)

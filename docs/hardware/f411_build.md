@@ -1,6 +1,6 @@
 # 04A 禁能诊断固件构建与复核
 
-2026-12-20，基于 `7b29e3a` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-1` 保持传感器高阻，独立镜像 `04A-enc-1` 启用双编码器采集。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
+2026-12-20，基于 `e7cccd7` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-1` 保持传感器输入高阻，`04A-enc-1` 启用双编码器采集，`04A-sensors-1` 再增加双 HX711 与双通道 ADC。三种镜像均保持 TIM1 复位和 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
 
 ## 从空目录复现
 
@@ -54,7 +54,7 @@ foreach ($mode in 'host','debug','release') {
 2. 按 25 MHz HSE、PLL 25/200/2、Scale 1、Flash 3 WS 配置，预期 HCLK 100 MHz、PCLK1 50 MHz。TIM5 计数单位 1 µs，TIM2 每 1 ms 中断。实物晶振和供电范围待核。若 HAL 时钟初始化失败，应用不会进入诊断循环，查 Error_Handler、RCC 和晶振。运行时 HSE 丢失由 CSS 触发 NMI，当前进入默认停机循环，串口不会继续上报。
 3. J15 电平核实后按 115200、8N1 接收。主循环启动及约每秒输出一行，含 fw、reset（RCC_CSR 位 31–25 原位十六进制）、state、fault、fault_us、ticks、outer、jitter_us、work_us、gaps、overruns、rx_drop、rx_err 和 motion=disabled。接收数据只读出并丢弃，计数以字节和错误状态观察次数为单位。没有 04C 帧解析、授权或运动入口。
 4. state 的 0、1、2 依次为自检、禁能待机、故障。fault 的 0–4 依次为无故障、初始化失败、引脚或复位状态异常、节拍中断、处理超期。首故障保持至复位。jitter_us 是相邻入口间隔相对 1,000 µs 的最大绝对偏差，work_us 只覆盖中断用户区两次取时之间的代码。gaps 统计间隔至少两拍的事件。两拍判据仅用于诊断停摆，尚未设定运动保护阈值。需用外部仪器复核实际周期、完整中断时长、丢拍和关断延时。
-5. [观测换算](../../software/stm32f411/src/observation.c)中的编码器逻辑用于独立诊断，HX711 和 ADC 仍只做模拟测试。总线异常恢复、实际采集、量程、方向、标定、看门狗、换向互锁、断链和带载时序尚未验收。未满足 [04A.8 前置条件](../common/acceptance.md)。
+5. [观测换算](../../software/stm32f411/src/observation.c)供下述独立诊断和主机测试使用。总线异常恢复、实际采集、量程、方向、标定、看门狗、换向互锁、断链和带载时序尚未验收。未满足 [04A.8 前置条件](../common/acceptance.md)。
 
 ## 04A.4 双编码器诊断
 
@@ -81,10 +81,10 @@ foreach ($mode in 'host','encoders','encoders-release') {
 
 | 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
-| encoders | 25,852 B | 5,528 B | `DCC31646FC506EF5AFC95AA4DCD18F9B4F7D08B6293B6ED24EAD0973AC38D365` |
-| encoders-release | 16,484 B | 5,528 B | `9F1431930030DFCEEF9E77FDC77F7BEECE97329638985CAE5385E9CFBE8FE869` |
+| encoders | 25,792 B | 5,528 B | `80C7986F11E65FC0A7EF006ADD6ACB9D2AA3F1F7EEDA08C7C394B68F82212763` |
+| encoders-release | 16,492 B | 5,528 B | `4DB75D311FC6AF1637FBC5F7574AFF9F07A120CE6B02369F1B774B2100724C85` |
 
-四个目标配置均通过清洁构建、增量构建和 ELF 检查。默认二进制与上表默认版本一致。独立镜像额外核对 I²C1 事件和错误向量，默认镜像禁止链接编码器采集入口。均未烧录。
+编码器镜像与 04A.5 共用串口字段格式化函数，上表已更新为本轮结果。默认二进制与上表默认版本一致。独立镜像额外核对 I²C1 事件和错误向量，默认镜像禁止链接编码器采集入口。均未烧录。
 
 ### 采集与读数
 
@@ -107,6 +107,58 @@ foreach ($mode in 'host','encoders','encoders-release') {
 [9 项逻辑测试](../../software/stm32f411/tests/test_encoder.c)与 [1 项模拟 HAL 测试](../../software/stm32f411/tests/test_encoder_port.c)覆盖时间和计数回绕、匀速、反向、停转、无效帧、磁铁异常、过期、迟到、总线占用、失败上限与双通道独立性。测试替身只用于主机，未验证真实中断时序和电气恢复。
 
 合成匀速每 4 ms 走一个计数时，单拍差分在 0 和约 2.550 rad/s 之间跳变，满八拍窗口约 0.638 rad/s。每拍正一计数直接改为负一计数，八拍均值第 4 拍过零，停转后最多 8 拍归零。未选择闭环测速方案。后续须手转核对每圈计数、磁铁方向、机械零位和过零，并用示波器复测总线异常时的节拍和双低波形。
+
+## 04A.5 双 HX711 与 ADC 诊断
+
+**本镜像会驱动 PB0、PB12 的读数时钟。** 上板前须通过 04A.3、编码器接口和电平核查。保持电机、功率级、JP17、JP18 断开。分别核实 J11、J12 的模拟电源 5 V、数字电源 3.3 V 及 DT 幅值。R_IS、L_IS 的 1 kΩ 和 100 nF 只起滤波作用，先隔离 MCU 测量反馈范围，必要时加分压或限幅。未确认安全范围前不得接入 PA5、PA1。
+
+### 构建与复核
+
+在 `software/stm32f411/` 执行。已有缓存时省略 `--fetch`。各生成命令共用临时工作区，须依次执行。`--sensors` 已包含编码器配置，不能和 `--encoders` 同时传入。修改准备脚本后分别重新生成两种独立镜像，修改基础 .ioc 后三种镜像均需重新生成。
+
+```powershell
+python -X utf8 -B tools/prepare_f411.py --fetch --sensors --cube "$env:CUBEMX_HOME"
+if ($LASTEXITCODE) { throw '生成失败' }
+foreach ($mode in 'host','sensors','sensors-release') {
+    cmake --preset $mode
+    if ($LASTEXITCODE) { throw '配置失败' }
+    cmake --build --preset $mode --clean-first
+    if ($LASTEXITCODE) { throw '构建失败' }
+    ctest --test-dir build/$mode --output-on-failure
+    if ($LASTEXITCODE) { throw '验证失败' }
+}
+```
+
+生成副本位于 `build/mx/generated_sensors/f411/`，产物为 `build/<预设>/f411_sensors.elf` 和同目录下的 `f411_diag.map`。CubeMX 6.19 在 `build/mx/generate_sensors.log` 中提示 DMA 参数 `Id (ADC1) currently not set`。已核对生成的 main、MSP 和中断源文件。[准备脚本](../../software/stm32f411/tools/prepare_f411.py)会在生成和 CMake 配置时检查 DMA 初始化顺序、ADC 扫描配置、DMA 映射和中断调用。编译与链接零警告仅指构建阶段。
+
+| 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
+|---|---:|---:|---|
+| sensors | 34,360 B | 6,272 B | `D025D8A498C1AFD7F5413F40DB77D67F6F1AE629C8A1C8DE0B29696C85C576E9` |
+| sensors-release | 22,376 B | 6,280 B | `6C5DB1C1CCC5457337714A5CC6682AFED0ECD39BC92818E1465FB236D4017588` |
+
+六个 ARM 配置均通过清洁构建、增量构建和 ELF 检查。采集镜像额外检查 EXTI1、EXTI15_10、ADC、DMA2 Stream0 向量及四个强回调符号。其他镜像禁止链接采集入口。
+
+### 采样与故障处理
+
+- [双 HX711](../../software/stm32f411/src/sensors.c)分别在 PB1、PB13 下降沿锁存 TIM5 时间，仅屏蔽本路 EXTI。启动时 DT 已低则取首次观察时刻。主循环逐路读 24 位补码，第 25 个时钟选择下次 A128，读完清除本路数据位的挂起标志。每个时钟仅在高电平附近屏蔽中断，低电平允许抢占。DT 状态异常、高电平计时达到 50 µs 或读帧超龄均判为无效，保留旧原码和序号。超过 250 ms 无就绪事件，每次断流仅计一次超时，下次成功读数恢复。DT 无内部上拉，悬空时可能出现伪边沿，软件超时无法证明接线完好。
+- TIM2 每 1 ms 通过 TRGO 更新事件触发 ADC1。PCLK2 ÷4 得 25 MHz，12 位、144 周期采样，顺序为 PA5 的 R_IS、PA1 的 L_IS，PA4 不参与。两个通道依次转换，时间戳取对应 TIM2 中断入口。固定 PWM 相位和实际采样偏移待后续验证。
+- DMA2 Stream0 Channel0 循环写四个半字。半传输和全传输回调交替提交一对完整原码，下一拍锁存。DMA 余量、半区、序号、节拍挂起、回调时延或码值异常以及 ADC/DMA 报错均使该通道对失效，错误保持至复位。快照年龄超过 2 ms 时无效。有效位仅表示时序和格式合格，满量程码仍可能代表饱和。
+
+### 串口读数与测试
+
+115200、8N1，每 100 ms 一组三行，前两行沿用编码器格式。第三行如下。三行缓冲总计 1,120 B，按容量上限为 11,200 B/s，线路理论容量为 11,520 B/s。串口只提供抽样监视，不保存全部测力帧或每拍 ADC 数据。比较序号判断是否更新，无效或重复数据不能作为新样本。
+
+| 字段 | 含义 |
+|---|---|
+| e5、t5、n5、dt5、ok5 | E5 有符号原码、就绪时刻（µs）、成功帧序号、连续有效帧间隔（µs）、有效位。首帧及恢复首帧间隔为 0 |
+| err5、to5、hi5 | E5 拒收次数、断流次数、测得的最大时钟高电平计时（µs，含 GPIO 调用开销） |
+| e6、t6、n6、dt6、ok6、err6、to6、hi6 | E6 对应的独立读数和计数 |
+| adc_us、adc_n、r、l | 触发拍入口时刻（µs）、序号、R_IS 与 L_IS 的 12 位原码 |
+| r_nom_mv、l_nom_mv、adc_ok、adc_err | 按标称 3300 mV × 原码 / 4095 四舍五入的电压、成对有效位和错误次数。未测参考电压，未换算安培 |
+
+[新增 9 项主机测试](../../software/stm32f411/tests/test_sensors.c)覆盖启动拒绝、双路同时就绪、回绕、12.5 ms 和 100 ms 间隔、卡低、过长时钟、断流恢复、串口容量、ADC 成对交接和过期。分别用独立进程注入 DMA 错误、余量异常、半区错位、节拍挂起、回调迟到和码值越界。合计 11 组 CTest、29 项 Unity 通过。
+
+仍须用仪器检查时钟高电平和真实采样率，分别对 E5、E6 去皮并标定，用两路不同的已知安全电压检查扫描顺序、偏置、噪声和饱和。按[实测清单](plan_step6.md#04a5-观测通道)记录结果，带电比例留至 04A.8。当前未烧录，未完成这些实测。
 
 ## 调试配置备忘
 

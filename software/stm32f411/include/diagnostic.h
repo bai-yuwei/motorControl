@@ -8,7 +8,14 @@
 #define TICK_US 1000u
 #ifdef F411_ENCODERS
 #include "encoder.h"
+#ifdef F411_SENSORS
+#include "sensors.h"
+#define DIAG_VERSION "04A-sensors-1"
+#define SENSOR_CAPACITY 416u
+size_t sensor_report(char line[SENSOR_CAPACITY], const sensor_snapshot *s);
+#else
 #define DIAG_VERSION "04A-enc-1"
+#endif
 #define DIAG_PERIOD_MS 100u
 #define ENCODER_CAPACITY 384u
 size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s);

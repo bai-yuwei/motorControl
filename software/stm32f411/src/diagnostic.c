@@ -108,24 +108,15 @@ size_t diag_report(char line[DIAG_CAPACITY], const diagnostic *d, const diag_io 
 }
 
 #ifdef F411_ENCODERS
-/* 输出上拍原码和差分。角度与速度的标定由后续实测确定。返回含换行的字节数。 */
-size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s)
+typedef struct { const char *label; int64_t value; } report_field;
+
+/* 将带符号的 32 位原码和无符号计数写入一行，返回含换行的长度，越界返回零。 */
+static size_t write_fields(char *line, size_t capacity, const report_field *fields, size_t count)
 {
-    const hall_snapshot *h = &s->hall;
-    const as_snapshot *a = &s->joint;
-    const struct { const char *label; int64_t value; } fields[] = {
-        {"enc_us=", h->timestamp_us}, {" hall=", h->raw}, {" sum=", h->total},
-        {" d1=", h->delta}, {" us1=", h->dt_us},
-        {" d8=", h->window_delta}, {" us8=", h->window_us},
-        {" hall_ok=", h->valid}, {" rejected=", h->rejected},
-        {" as_raw=", a->angle.raw}, {" status=", a->status}, {" as_us=", a->angle.timestamp_us},
-        {" seq=", a->angle.sequence}, {" as_ok=", a->angle.valid},
-        {" last_err=", a->last_error}, {" errors=", a->errors}, {" streak=", a->consecutive}
-    };
     size_t used = 0;
-    for (size_t i = 0; i < sizeof fields / sizeof fields[0]; ++i) {
+    for (size_t i = 0; i < count; ++i) {
         const size_t n = strlen(fields[i].label);
-        if (used + n + 11u + 3u > ENCODER_CAPACITY) {
+        if (used + n + 11u + 3u > capacity) {
             return 0;
         }
         memcpy(line + used, fields[i].label, n);
@@ -139,5 +130,45 @@ size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s)
     }
     memcpy(line + used, "\r\n", 3);
     return used + 2u;
+}
+
+/* 输出上拍原码和差分。角度与速度的标定由后续实测确定。返回含换行的字节数。 */
+size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s)
+{
+    const hall_snapshot *h = &s->hall;
+    const as_snapshot *a = &s->joint;
+    const report_field fields[] = {
+        {"enc_us=", h->timestamp_us}, {" hall=", h->raw}, {" sum=", h->total},
+        {" d1=", h->delta}, {" us1=", h->dt_us},
+        {" d8=", h->window_delta}, {" us8=", h->window_us},
+        {" hall_ok=", h->valid}, {" rejected=", h->rejected},
+        {" as_raw=", a->angle.raw}, {" status=", a->status}, {" as_us=", a->angle.timestamp_us},
+        {" seq=", a->angle.sequence}, {" as_ok=", a->angle.valid},
+        {" last_err=", a->last_error}, {" errors=", a->errors}, {" streak=", a->consecutive}
+    };
+    return write_fields(line, ENCODER_CAPACITY, fields, sizeof fields / sizeof fields[0]);
+}
+#endif
+
+#ifdef F411_SENSORS
+/* 两路测力原码和 ADC 对。电压按标称参考换算为 mV，返回含换行的字节数。 */
+size_t sensor_report(char line[SENSOR_CAPACITY], const sensor_snapshot *s)
+{
+    const force_channel *a = &s->e5, *b = &s->e6;
+    const current_pair *c = &s->adc;
+    const report_field fields[] = {
+        {"e5=", a->value.raw}, {" t5=", a->value.timestamp_us}, {" n5=", a->value.sequence},
+        {" dt5=", a->interval_us}, {" ok5=", a->value.valid}, {" err5=", a->errors},
+        {" to5=", a->timeouts}, {" hi5=", a->max_high_us},
+        {" e6=", b->value.raw}, {" t6=", b->value.timestamp_us}, {" n6=", b->value.sequence},
+        {" dt6=", b->interval_us}, {" ok6=", b->value.valid}, {" err6=", b->errors},
+        {" to6=", b->timeouts}, {" hi6=", b->max_high_us},
+        {" adc_us=", c->timestamp_us}, {" adc_n=", c->sequence},
+        {" r=", c->right}, {" l=", c->left},
+        {" r_nom_mv=", (c->right * ADC_NOMINAL_MV + 2047u) / 4095u},
+        {" l_nom_mv=", (c->left * ADC_NOMINAL_MV + 2047u) / 4095u},
+        {" adc_ok=", c->valid}, {" adc_err=", c->errors}
+    };
+    return write_fields(line, SENSOR_CAPACITY, fields, sizeof fields / sizeof fields[0]);
 }
 #endif

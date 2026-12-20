@@ -1,4 +1,4 @@
-/* 仅供主机测试编译 encoder_port.c，替代 CubeMX 生成的 main.h。 */
+/* 仅供主机外设测试使用，替代 CubeMX 生成的 main.h。 */
 #ifndef TEST_MAIN_H
 #define TEST_MAIN_H
 
@@ -8,7 +8,7 @@
 #error "目标机不得使用主机测试外设"
 #endif
 
-typedef struct { uint32_t CNT, ARR, PSC, SMCR; } TIM_HandleTypeDef;
+typedef struct { uint32_t CNT, ARR, PSC, SMCR, SR, CR2; } TIM_HandleTypeDef;
 typedef struct {
     struct { uint32_t ClockSpeed; } Init;
     uint32_t ErrorCode;
@@ -45,5 +45,48 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *bus);
 void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *bus);
 int HAL_I2C_DeInit(I2C_HandleTypeDef *bus);
 int HAL_I2C_Init(I2C_HandleTypeDef *bus);
+
+#ifdef F411_SENSORS
+typedef struct { uint32_t remaining; } DMA_HandleTypeDef;
+typedef struct {
+    struct { uint32_t NbrOfConversion, ExternalTrigConv; } Init;
+    DMA_HandleTypeDef *DMA_Handle;
+} ADC_HandleTypeDef;
+typedef struct { uint32_t IMR, PR; } EXTI_TypeDef;
+extern EXTI_TypeDef fake_exti;
+extern TIM_HandleTypeDef htim2;
+extern ADC_HandleTypeDef hadc1;
+extern uint32_t irq_mask;
+#define EXTI (&fake_exti)
+#define TIM2 (&htim2)
+#define TIM_SR_UIF 1u
+#define TIM_CR2_MMS 0x70u
+#define TIM_TRGO_UPDATE 0x20u
+#define ADC_EXTERNALTRIGCONV_T2_TRGO 6u
+#define HX1_DT_Pin (1u << 1)
+#define HX2_DT_Pin (1u << 13)
+#define HX1_SCK_Pin (1u << 0)
+#define HX2_SCK_Pin (1u << 12)
+#define GPIOB 1
+#define GPIO_PIN_SET 1
+#define GPIO_PIN_RESET 0
+#define __ALIGNED(n) __attribute__((aligned(n)))
+#define __HAL_DMA_GET_COUNTER(dma) ((dma)->remaining)
+#define __HAL_GPIO_EXTI_CLEAR_IT(pin) (EXTI->PR &= ~(uint32_t)(pin))
+#define __NOP() ((void)0)
+#undef __disable_irq
+#undef __enable_irq
+#define __disable_irq() (irq_mask = 1u)
+#define __enable_irq() (irq_mask = 0u)
+#define __get_PRIMASK() (irq_mask)
+#define __set_PRIMASK(mask) (irq_mask = (mask))
+int HAL_GPIO_ReadPin(int port, uint16_t pin);
+void HAL_GPIO_WritePin(int port, uint16_t pin, int value);
+int HAL_ADC_Start_DMA(ADC_HandleTypeDef *handle, uint32_t *buf, uint32_t size);
+void HAL_GPIO_EXTI_Callback(uint16_t pin);
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *handle);
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *handle);
+void HAL_ADC_ErrorCallback(ADC_HandleTypeDef *handle);
+#endif
 
 #endif

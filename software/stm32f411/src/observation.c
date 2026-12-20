@@ -62,7 +62,7 @@ bool joint_angle(uint16_t zero, int direction, uint8_t status, uint16_t raw, flo
     return true;
 }
 
-/* 单路 A128 模拟读出，输入为就绪时刻（µs）、24 位原码和整帧时钟数。 */
+/* 单路 A128 帧解码，输入为就绪时刻（µs）、24 位原码和整帧时钟数。 */
 void hx711_read(sample *channel, uint32_t ready_us, uint32_t bits, unsigned pulses)
 {
     channel->valid = pulses == 25u && bits <= 0xffffffu;

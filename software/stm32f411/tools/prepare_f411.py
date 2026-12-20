@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +18,7 @@ FW = CACHE / "STM32Cube/Repository/STM32Cube_FW_F4_V1.28.3"
 IOC = ROOT / "f411.ioc"
 ENCODER_PINS = {"PA6": "S_TIM3_CH1", "PA7": "S_TIM3_CH2",
                 "PB8": "I2C1_SCL", "PB9": "I2C1_SDA"}
+SENSOR_PINS = {"PA5": "ADCx_IN5", "PA1": "ADCx_IN1", "PB1": "GPXTI1", "PB13": "GPXTI13"}
 
 # STM32CubeF4 v1.28.3 的子模块与本工程所需的 CMSIS 核心头文件。
 ARCHIVES = {
@@ -85,7 +87,7 @@ def fetch(host_only: bool) -> None:
             download(FW / path, f"{base}/{path}", digest)
 
 
-def check_pins(config: Path, encoders: bool = False) -> None:
+def check_pins(config: Path, profile: str = "") -> None:
     """逐一对照 Rev B 网表和诊断阶段允许的引脚功能。"""
     with NETLIST.open(encoding="utf-8") as stream:
         pins = {r["function"]: r["net"] for r in csv.DictReader(stream)
@@ -95,8 +97,10 @@ def check_pins(config: Path, encoders: bool = False) -> None:
     modes = {"PA13": "SYS_JTMS-SWDIO", "PA14": "SYS_JTCK-SWCLK",
              "PA2": "USART2_TX", "PA3": "USART2_RX",
              **dict.fromkeys(("PA8", "PA9", "PB0", "PB12"), "GPIO_Output")}
-    if encoders:
+    if profile:
         modes.update(ENCODER_PINS)
+    if profile == "sensors":
+        modes.update(SENSOR_PINS)
     if len(pins) != 17 or settings["Mcu.CPN"] != "STM32F411CEU6":
         raise ValueError("器件或引脚数与 Rev B 不一致")
     for pin, net in pins.items():
@@ -121,13 +125,61 @@ def hook(source: Path, hooks: dict[str, str]) -> None:
     source.write_text(text, encoding="utf-8")
 
 
-def enable_encoders(config: Path) -> None:
+def enable_sensors(settings: dict[str, str]) -> None:
+    """在编码器配置上增加双 HX711 就绪中断及 TIM2 同步的双通道 ADC 扫描。"""
+    for pin, signal in SENSOR_PINS.items():
+        settings[f"{pin}.Signal"] = signal
+    for line in (1, 13):
+        settings[f"PB{line}.GPIOParameters"] += ",GPIO_ModeDefaultEXTI"
+        settings[f"PB{line}.GPIO_ModeDefaultEXTI"] = "GPIO_MODE_IT_FALLING"
+        settings[f"SH.GPXTI{line}.0"] = f"GPIO_EXTI{line}"
+        settings[f"SH.GPXTI{line}.ConfNb"] = "1"
+    for irq in ("EXTI1", "EXTI15_10", "ADC", "DMA2_Stream0"):
+        settings[f"NVIC.{irq}_IRQn"] = r"true\:2\:0\:false\:false\:true\:true\:true\:true"
+
+    settings["TIM2.IPParameters"] += ",TIM_MasterOutputTrigger"
+    settings["TIM2.TIM_MasterOutputTrigger"] = "TIM_TRGO_UPDATE"
+    adc = {
+        "ClockPrescaler": "ADC_CLOCK_SYNC_PCLK_DIV4", "ScanConvMode": "ENABLE",
+        "NbrOfConversionFlag": "1", "NbrOfConversion": "2", "master": "1",
+        "ContinuousConvMode": "DISABLE", "DMAContinuousRequests": "ENABLE",
+        "ExternalTrigConv": "ADC_EXTERNALTRIGCONV_T2_TRGO",
+        "ExternalTrigConvEdge": "ADC_EXTERNALTRIGCONVEDGE_RISING",
+    }
+    for index, channel in enumerate((5, 1)):
+        settings[f"SH.ADCx_IN{channel}.0"] = f"ADC1_IN{channel},IN{channel}"
+        settings[f"SH.ADCx_IN{channel}.ConfNb"] = "1"
+        suffix = rf"-{index}\#ChannelRegularConversion"
+        adc["Rank" + suffix] = str(index + 1)
+        adc["Channel" + suffix] = f"ADC_CHANNEL_{channel}"
+        adc["SamplingTime" + suffix] = "ADC_SAMPLETIME_144CYCLES"
+    settings["ADC1.IPParameters"] = ",".join(adc)
+    settings.update({f"ADC1.{k}": v for k, v in adc.items()})
+    dma = {
+        "Instance": "DMA2_Stream0", "Direction": "DMA_PERIPH_TO_MEMORY",
+        "PeriphInc": "DMA_PINC_DISABLE", "MemInc": "DMA_MINC_ENABLE",
+        "PeriphDataAlignment": "DMA_PDATAALIGN_HALFWORD",
+        "MemDataAlignment": "DMA_MDATAALIGN_HALFWORD",
+        "Mode": "DMA_CIRCULAR", "Priority": "DMA_PRIORITY_HIGH",
+        "FIFOMode": "DMA_FIFOMODE_DISABLE",
+    }
+    settings.update({"Dma.Request0": "ADC1", "Dma.RequestsNb": "1",
+                     "Dma.ADC1.0.RequestParameters": ",".join(dma)})
+    settings.update({f"Dma.ADC1.0.{k}": v for k, v in dma.items()})
+    settings["ProjectManager.functionlistsort"] += (
+        ",8-MX_DMA_Init-DMA-false-HAL-true,9-MX_ADC1_Init-ADC1-false-HAL-true")
+
+
+def configure_profile(config: Path, profile: str) -> None:
     """只修改独立诊断副本。沿用主配置的时钟、低输出、SWD 和串口。"""
     lines = config.read_text(encoding="utf-8").splitlines()
     settings = dict(line.split("=", 1) for line in lines if "=" in line)
     for pin, signal in ENCODER_PINS.items():
         settings[f"{pin}.Signal"] = signal
-    for ip in ("TIM3", "I2C1"):
+    ips = ["TIM3", "I2C1"]
+    if profile == "sensors":
+        ips.extend(["ADC1", "DMA"])
+    for ip in ips:
         index = int(settings["Mcu.IPNb"])
         settings[f"Mcu.IP{index}"] = ip
         settings["Mcu.IPNb"] = str(index + 1)
@@ -147,12 +199,44 @@ def enable_encoders(config: Path) -> None:
         settings[f"NVIC.I2C1_{irq}_IRQn"] = r"true\:2\:0\:false\:false\:true\:true\:true\:true"
     settings["ProjectManager.functionlistsort"] += (
         ",6-MX_TIM3_Init-TIM3-false-HAL-true,7-MX_I2C1_Init-I2C1-false-HAL-true")
+    if profile == "sensors":
+        enable_sensors(settings)
     config.write_text(lines[0] + "\n" + "".join(f"{k}={v}\n" for k, v in settings.items()),
                       encoding="utf-8")
-    check_pins(config, True)
+    check_pins(config, profile)
 
 
-def generate(cube: Path, encoders: bool) -> None:
+def check_sensor_init(project: Path) -> None:
+    """部分 CubeMX 版本只记录 DMA 导入警告，必须检查真正参与构建的初始化代码。"""
+    src = project / "Core/Src"
+    main = (src / "main.c").read_text(encoding="utf-8")
+    msp = (src / "stm32f4xx_hal_msp.c").read_text(encoding="utf-8")
+    irq = (src / "stm32f4xx_it.c").read_text(encoding="utf-8")
+    if main.index("MX_DMA_Init();") > main.index("MX_ADC1_Init();"):
+        raise ValueError("DMA 时钟必须在 ADC1 初始化前启用")
+    if (re.findall(r"sConfig\.Channel = ADC_CHANNEL_(\d+);", main) != ["5", "1"]
+            or re.findall(r"sConfig\.Rank = (\d+);", main) != ["1", "2"]):
+        raise ValueError("ADC 扫描顺序应为 R_IS、L_IS")
+    for token in ("ADC_CLOCK_SYNC_PCLK_DIV4", "ADC_EXTERNALTRIGCONV_T2_TRGO",
+                  "ADC_RESOLUTION_12B", "ADC_DATAALIGN_RIGHT", "ScanConvMode = ENABLE",
+                  "ContinuousConvMode = DISABLE", "NbrOfConversion = 2;",
+                  "ADC_EXTERNALTRIGCONVEDGE_RISING", "ADC_SAMPLETIME_144CYCLES",
+                  "DMAContinuousRequests = ENABLE", "TIM_TRGO_UPDATE", "GPIO_MODE_IT_FALLING",
+                  "HX1_DT_Pin|HX2_DT_Pin", "__HAL_RCC_DMA2_CLK_ENABLE();"):
+        if token not in main:
+            raise ValueError(f"缺少采集配置 {token}")
+    for token in ("DMA2_Stream0", "DMA_CHANNEL_0", "DMA_PERIPH_TO_MEMORY",
+                  "DMA_PINC_DISABLE", "DMA_MINC_ENABLE", "DMA_PDATAALIGN_HALFWORD", "DMA_MDATAALIGN_HALFWORD",
+                  "DMA_CIRCULAR", "DMA_FIFOMODE_DISABLE"):
+        if f"= {token};" not in msp:
+            raise ValueError(f"缺少 ADC DMA 配置 {token}")
+    for call in ("HAL_GPIO_EXTI_IRQHandler(HX1_DT_Pin);", "HAL_GPIO_EXTI_IRQHandler(HX2_DT_Pin);",
+                 "HAL_ADC_IRQHandler(&hadc1);", "HAL_DMA_IRQHandler(&hdma_adc1);"):
+        if call not in irq:
+            raise ValueError(f"未接入采集中断 {call}")
+
+
+def generate(cube: Path, profile: str) -> None:
     """在隔离工作目录中运行 CubeMX 的命令行生成器。"""
     cube = cube.resolve()
     java = cube / "jre/bin/java.exe"
@@ -162,13 +246,14 @@ def generate(cube: Path, encoders: bool) -> None:
     work.mkdir()
     config = work / IOC.name
     shutil.copyfile(IOC, config)
-    project = CACHE / ("generated_encoders" if encoders else "generated") / "f411"
-    if encoders:
-        enable_encoders(config)
-    script = CACHE / ("generate_encoders.txt" if encoders else "generate.txt")
+    suffix = f"_{profile}" if profile else ""
+    project = CACHE / f"generated{suffix}/f411"
+    if profile:
+        configure_profile(config, profile)
+    script = CACHE / f"generate{suffix}.txt"
     script.write_text(f"config load {config.as_posix()}\n"
                       "project generate noFirmwareDownload\nexit\n", encoding="utf-8")
-    log = CACHE / ("generate_encoders.log" if encoders else "generate.log")
+    log = CACHE / f"generate{suffix}.log"
     # 仅给当前 JVM 指定本地解析表，避免首次启动等待在线插件索引。
     hosts = CACHE / "local_hosts"
     hosts.write_text("127.0.0.1 localhost\n::1 localhost\n", encoding="ascii")
@@ -181,14 +266,16 @@ def generate(cube: Path, encoders: bool) -> None:
     src = work / "Core/Src"
     if not (src / "main.c").exists():
         raise RuntimeError(f"CubeMX 生成失败，见 {log}")
-    check_pins(config, encoders)
+    check_pins(config, profile)
+    if profile == "sensors":
+        check_sensor_init(work)
     hook(src / "main.c", {"Includes": '#include "app.h"', "1": "app_early();",
                           "2": "app_run();"})
     hook(src / "stm32f4xx_it.c", {"Includes": '#include "app.h"',
                                   "TIM2_IRQn 0": "app_tick_begin();",
                                   "TIM2_IRQn 1": "app_tick_end();"})
     (work / "config.sha256").write_text(hashlib.sha256(IOC.read_bytes()).hexdigest())
-    if encoders:
+    if profile:
         (work / "generator.sha256").write_text(hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     project.parent.mkdir(exist_ok=True)
     if project.exists():
@@ -202,15 +289,22 @@ if __name__ == "__main__":
     parser.add_argument("--fetch", action="store_true", help="准备第三方缓存")
     parser.add_argument("--host-only", action="store_true", help="只准备主机测试依赖")
     parser.add_argument("--cube", type=Path, help="指定 CubeMX 安装目录，重新生成工程")
-    parser.add_argument("--encoders", action="store_true", help="生成独立的双编码器诊断工程")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--encoders", dest="profile", action="store_const", const="encoders",
+                          help="生成独立的双编码器诊断工程")
+    variants.add_argument("--sensors", dest="profile", action="store_const", const="sensors",
+                          help="生成双编码器、双 HX711 与双通道 ADC 诊断工程")
+    parser.set_defaults(profile="")
     args = parser.parse_args()
     check_pins(IOC)
     if args.fetch:
         fetch(args.host_only)
     if args.cube:
-        generate(args.cube, args.encoders)
-    elif args.encoders and not args.fetch:
-        project = CACHE / "generated_encoders/f411"
+        generate(args.cube, args.profile)
+    elif args.profile and not args.fetch:
+        project = CACHE / f"generated_{args.profile}/f411"
         if (project / "generator.sha256").read_text() != hashlib.sha256(Path(__file__).read_bytes()).hexdigest():
-            raise ValueError("诊断配置生成逻辑已变化，请使用 --encoders --cube 重新生成")
-        check_pins(project / IOC.name, True)
+            raise ValueError(f"诊断配置生成逻辑已变化，请使用 --{args.profile} --cube 重新生成")
+        check_pins(project / IOC.name, args.profile)
+        if args.profile == "sensors":
+            check_sensor_init(project)

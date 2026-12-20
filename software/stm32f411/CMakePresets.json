@@ -35,6 +35,16 @@
       "name": "encoders-release",
       "inherits": "encoders",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "sensors",
+      "inherits": "encoders",
+      "cacheVariables": { "F411_SENSORS": "ON" }
+    },
+    {
+      "name": "sensors-release",
+      "inherits": "sensors",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     }
   ],
   "buildPresets": [
@@ -42,7 +52,9 @@
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
     { "name": "encoders", "configurePreset": "encoders" },
-    { "name": "encoders-release", "configurePreset": "encoders-release" }
+    { "name": "encoders-release", "configurePreset": "encoders-release" },
+    { "name": "sensors", "configurePreset": "sensors" },
+    { "name": "sensors-release", "configurePreset": "sensors-release" }
   ],
   "testPresets": [
     { "name": "host", "configurePreset": "host", "output": { "outputOnFailure": true } }
