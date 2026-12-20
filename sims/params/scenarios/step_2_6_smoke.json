@@ -1,6 +1,7 @@
 {
-  "_note": "首个场景实例（D17 最小集 schema）：空载阶跃，供 2.6 单测理想响应量级校验使用。参数文件取 sims/params/params.json，无 overrides 覆盖。",
-  "scenario_version": "1.0",
+  "_note": "仅限仿真。保留旧 2.6 阶跃输入作为装绳触挡反例。关闭纸面接触不会解除绳路和限位。",
+  "scenario_version": "1.1",
+  "simulation_only": true,
   "dt": 0.001,
   "duration_steps": 4000,
   "excitation": {
@@ -11,5 +12,5 @@
   },
   "disturbances": [],
   "overrides": {},
-  "notes": "空载阶跃：200 拍后 u=0.5，观察转子/关节响应量级与稳态；enable_env_contact 维持参数文件默认（false）。"
+  "notes": "禁止实机下发。按 0.18-rig 从第 200 拍施加 u=0.5，预计触挡。不能用于脱绳空载、正常稳态或正式性能验收。"
 }

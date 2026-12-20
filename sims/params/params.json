@@ -1,9 +1,9 @@
 {
-  "_note": "权威参数文件（D5/D17）。字段语义、单位、标称值与来源标注见 docs/sim/plant_model.md §4.2 schema 表；本文档不重复来源标注。controller 组为占位，控制律参数由任务④回填。",
+  "_note": "权威参数文件（D5/D17）。v0.18 为未标定的装绳仿真初值。见 docs/sim/plant_model.md 及 docs/sim/plan_control.md。05 核查电机参数，06 定义控制器。",
   "schema_version": "1.0",
   "param_version": "0.18-rig",
   "controller": {
-    "_note": "占位组：控制律参数待任务④控制律定型后回填（D17 加载口径：本组暂不参与加载校验）。"
+    "_note": "占位组：控制律参数待 06 定型后回填（D17 加载口径：本组暂不参与加载校验）。"
   },
   "plant": {
     "bus_voltage": 12.0,

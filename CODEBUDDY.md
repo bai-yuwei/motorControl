@@ -23,9 +23,9 @@
 | `decision-memory/RULE.mdc` | 智能体请求 | 决策记录流程、记忆分工、步骤收口检查单 |
 | `dir-sync/RULE.mdc` | 智能体请求 | 目录修改必须同步更新全部规范文档 |
 
-## 当前状态备忘
+## 当前执行入口
 
-- 步骤①已定稿（commit `4be9c88`）：顶层三目录 + 决策 D11。
-- **步骤②已全部收口（2.1–2.7 ✅，README 路线图已回写 ✅）**：D12 二级目录布局、D14 硬件选型（JGB37-520 + BTS7960 + STM32F411CEU6）、D15 对象模型方程（v0.8 修订）、D17 参数/场景文件组织；`sims/plant/` Python 模型包 + `sims/params/params.json` 权威参数 + 场景文件 + pytest 95 项全绿；子任务管理见 `docs/sim/plan_step2.md`。
-- **步骤③「硬件环境搭建」进行中（🔄，3.1 ✅）**：3.2 曾定为定制 PCB 打样并已完成 KiCad 全设计（DRC 0 错误，存档提交 547a9dd…114bf04），**2026-12-12 用户拍板撤销（D18 v0.3）——放弃画板，回归亚克力直插装配**：F411 USB 单独供电、排针正插排母+铜柱固定、SWD 走板载 USB Bootloader（确需时装机前预焊引出）、信号压着杜邦端子+小洞洞板转接、BTS7960 铜柱平躺；顶层 `hardware/` 目录已删除（D11 v0.5 回退）。子任务重排：3.2 撤销 → **3.3 采购与到货验收（恢复洞洞板/DC 转线口径，删 PCB 条目，新增硅胶线/热缩管/铜柱，合单下单）** → 3.4 装配（接线表按 D18 v0.3 第 5 条引脚映射）→ 3.5 冒烟 → 3.6 收口；档案 `purchase_records.md` + `purchase_list.xlsx`；**2026-12-13 D19 结构方案定稿（用户授权代拍板）**：开源手指 STL 弃用，M1/M9 改参数化定制打印 **5 STL/6 件**（`structure/stl/` + `gen_print_parts.py`，2026-12-13/14 v0.2–v0.8 校核修订：绳轮 D 孔切深、鞘管走线定稿（高台卡箍×2）、E5 定档 10 kg、M5 扭簧线径修正 0.5、**v0.7 按压模式重构（用户拍板 ①锄头脚一体 ②放弃戳穿实验）：M9 四件（背墙/三档台面/压板/出口柱）合并为单件 target_platform 矮台+柱头，电机明确横放轴沿 Y**、**v0.8 走线导轮化（用户指出绳悬空/急折）：柱头敞口槽嵌 623ZZ 导轮 + 摆杆系绳耳，绳全程过轮无急折**、3D 装配图 `export_assembly.py`），轴承改 KP08+φ8 光轴（修正 625ZZ/φ8 矛盾），回程改轴装扭簧；子任务管理见 `docs/hardware/plan_step3.md`。
-- 阶段一 Python 依赖入口：根级 `requirements.txt`（Python 3.11+，Windows 原生）。
+- [01–14 路线图](README.md)与[编号对照](docs/common/architecture.md)。设计决策优先查 D24–D27。历史步骤编号、D18 直插、旧传感器和孔图仅供追溯。
+- [03 装配](docs/hardware/plan_step3.md)只做无动力验收。[Rev B 接口](hardware/base_board/design_spec.md)、[v0.18 试验](structure/control_review.md)、[底板试配](structure/base_plate_review.md)共同约束装配。未核对实物不得直接下单或接线。
+- 04 分为 [F411](docs/hardware/plan_step6.md)、[6ULL](docs/hardware/plan_mx6ull.md) 和[接口](docs/hardware/plan_link.md)。首次脱绳点动只在 04A.8，闭环须经 08。
+- [05–07 基础辨识与算法](docs/sim/plan_control.md)、[验收矩阵](docs/common/acceptance.md)、[09–14 实物验证](docs/hardware/plan_trials.md)。已有 Python 模型不能证明硬件已标定。

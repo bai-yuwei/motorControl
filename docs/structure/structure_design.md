@@ -1,3 +1,10 @@
+# 关节结构与试配
+
+当前按 [v0.18](../../structure/control_review.md)、[测力试配](../../structure/force_sensors.md)、[M2 孔图](../../structure/base_plate_review.md)及[打印说明](../../structure/print_notes.md)执行。历史几何、购物车和装配示意仅用于追溯。
+
+<details>
+<summary>历史资料（原选型与修订过程，禁止用于当前执行）</summary>
+
 # 关节机构结构设计（自 hardware_design.md §0.1–§0.3 拆出，D21）
 
 > **单关节试制 v0.18**　[当前装配、仿真与验收基线](../../structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。
@@ -71,3 +78,5 @@
 - 装配坐标系、轴心位置、KP08/门架/摆杆/绳轮/M9 支架全部几何：见 `structure/gen_print_parts.py` 头部注释与 D19 决策条目。
 - 电气信号链、传感器接线的引脚映射：见 `docs/hardware/hardware_design.md` §三与 `docs/hardware/wiring_diagram.md`。
 - 采购执行跟踪（M1–M10 状态/到货/验收）：`docs/hardware/plan_step3.md` §2.1a 与 `purchase_list.xlsx`。
+
+</details>

@@ -1,97 +1,61 @@
-# dc-servo-lab
+# dc-servo-lab · 单关节伺服实验平台
 
-> **单关节试制 v0.18**　[当前装配、仿真与验收基线](structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。 运行 `python -m sims.host.rig_check --csv press.csv` 复现实验。
+用带编码器的减速电机、腱绳和可更换负载，研究低速跟踪、换向、抗扰动及柔顺接触。PC 和 STM32F411 共用一份 C99 控制内核。i.MX6ULL 运行 Linux，负责试验编排、参数、采集、对拍和网络服务。最终交付实测对比报告、可复现代码与演示视频。
 
-**把一枚带编码器减速电机改造成高性能伺服轴 —— 先仿真，再把同一套 C 控制内核部署到 STM32F411 + i.MX6ULL。**
-
-本项目聚焦一个深水区问题：*伺服控制算法从仿真到真实硬件的可信迁移* —— 系统辨识、前馈补偿、扰动观测器（DOB）、频域验证，并套用汽车行业 V 流程开发中严格的 MIL → SIL → PIL 工作流。
-
-## 为什么做这个
-
-灵巧手厂商都在自研手指关节执行器（电机 + 驱动器 + 编码器 + 总线）。这一层的核心痛点 —— 小力矩精确控制、柔性交互、摩擦补偿与低速爬行、sim-to-real 差距 —— 正是本项目要在最便宜的硬件上练手的内容。目标岗位：灵巧手 / 关节执行器 / 伺服软件工程师。
-
-## 技术路线
-
-- **阶段一 —— 仿真（MIL/SIL）**：搭建含显式非理想环节的被控对象模型（具体环节与参数化在对象模型决策中定稿），用纯 C 面向该模型开发控制律（具体控制律路线暂不约束，待对象模型与硬件定型后专门规划），调参并冻结性能基线。
-- **阶段二 —— 迁移（PIL/HIL）**：把*同一套*控制内核移植到 STM32F411（实时层），以 i.MX6ULL 作为仪器化/调参主机。任何硬件闭环之前，先通过逐步一致性测试（仿真 vs. 目标机，相同输入序列）作为验收门槛。硬件选型、采购、组装三步见架构文档 §7（选型设计已在任务② 2.2 定稿，见 `docs/hardware/hardware_design.md`）。
-- **迭代闭环**：实测辨识数据回流到对象模型；重新整定的参数回流到目标机。
-
-最终交付物：一份基于实测的控制方案对比报告（对比维度随方案定型确定）、可复现的代码库，以及演示视频。
-
-## 架构
-
-```mermaid
-graph LR
-    subgraph P1 ["阶段一：仿真"]
-        M["对象模型<br/>非理想环节可配置"] <--> C["控制内核<br/>单一来源纯 C"]
-        S["工况场景"] --> C
-        C --> E["评估与调参"]
-        E --> F["冻结基线"]
-    end
-    subgraph P2 ["阶段二：迁移"]
-        F --> CMP["一致性门槛"]
-        CMP --> H["F411 实时回路"]
-        H --> I["辨识与标定"]
-        I -.->|"模型反馈"| M
-        H --> D["深度控制验证"]
-        D --> R["控制方案对比报告"]
-    end
-```
-
-关键约定（见 [docs/common/design_decisions.md](docs/common/design_decisions.md)）：
-
-- 控制内核：C99，固定步长（速度环 1 kHz / 位置环 250 Hz），POD 接口，归一化占空比输出 `u ∈ [-1, +1]`，无 I/O，无动态内存。
-- 唯一权威参数文件（JSON，纳入版本管理），仿真与固件共用。
-- 同一份工况场景描述，既驱动仿真回放，也驱动目标机执行。
-- 闭环绝不依赖任何通信链路。
+**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型和 PCB 数字检查记录。待样板实测、机械试配及电机参数复核。固件、Linux 工具和控制内核尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
 
 ## 路线图
 
-状态图例：✅ 完成（交付物全部落地并同步文档）/ 🔄 进行中（子任务已启动，未全部完成）/ ⬜ 未开始。步骤详情见对应子 README（如步骤② → `docs/sim/plan_step2.md`）。
+本表跟踪总进度。🔄 表示已有部分交付或正在复核，⬜ 表示尚无实现或试验记录，✅ 要求通过验收并同步证据。已有计划不计实现完成。按前置条件推进，可并行启动的任务无需等待同编号其他分支收尾。
 
-| # | 步骤 | 状态 |
-|---|---|---|
-| 1 | 接口层约定 + 仓库骨架 | ✅ |
-| 2 | 对象仿真模型（非理想环节可配置） | ✅ |
-| 3 | 硬件环境搭建（选型、采购、组装，[D22 Rev B 底板](docs/hardware/pcb_base_board.md)已完成设计，待样板验证） | 🔄 |
-| 4 | 控制律路线规划与实现（纯 C + 测试，路线待对象模型与硬件定型后专门规划） | ⬜ |
-| 5 | 调参、工况测试、冻结仿真基线 | ⬜ |
-| 6 | 目标机运行时层（[STM32F411 固件开发计划](docs/hardware/plan_step6.md) + 6ULL 工具链，已启动规划） | 🔄 |
-| 7 | 迁移一致性门槛（仿真 vs. 目标机） | ⬜ |
-| 8 | 基础真机闭环 + 时序测量 | ⬜ |
-| 9 | 目标机辨识、模型标定闭环 | ⬜ |
-| 10 | 硬件上控制方案深度验证、频域验证 | ⬜ |
-| 11 | 控制方案对比、联网关节接口、报告 | ⬜ |
+| 阶段 | 任务与执行入口 | 放行依据 | 状态 |
+|---|---|---|---|
+| 01 | [架构](docs/common/architecture.md)、[需求与验收矩阵](docs/common/acceptance.md) | 职责、试验边界和验收方法明确，具体限值逐项登记 | 🔄 |
+| 02 | [对象模型与物理复核](docs/sim/plan_step2.md) | 旧 2.1–2.7 已交付，补齐转速、触挡和场景核查 | 🔄 |
+| 03A | [Rev B 样板](docs/hardware/plan_step3.md) | 针序、供电、温升、纹波和反灌检查 | 🔄 |
+| 03B | [机械试配](structure/base_plate_review.md) | 纸样、孔位、绳路、止挡及测力件试配 | 🔄 |
+| 03C | [采购、装配与无动力验收](docs/hardware/plan_step3.md) | 实物登记、独立断能、禁能联检 | 🔄 |
+| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | 启动、驱动、安全、限时点动与后续内核集成分开验收，现仅完成纸面核对与工具选型 | 🔄 |
+| 04B | [i.MX6ULL Linux 开发](docs/hardware/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | ⬜ |
+| 04C | [通信与双端联调](docs/hardware/plan_link.md) | 协议、参数、异常、吞吐量和断链验证 | ⬜ |
+| 05 | [第一轮基础辨识](docs/sim/plan_control.md) | 脱绳测量与断电几何校核，修正对象模型及不确定范围 | ⬜ |
+| 06 | [同源 C99 内核](docs/sim/plan_control.md) | 主机单测、测速与反馈定义、版本化接口 | ⬜ |
+| 07 | [SIL 与仿真冻结](docs/sim/plan_control.md) | 05、06 通过，全工况及摄动达标，冻结测试向量 | ⬜ |
+| 08 | [PIL、实时性与安全](docs/common/acceptance.md) | 物理禁能，同源逐拍对比、满负载时序和故障注入通过 | ⬜ |
+| 09 | [真机基础闭环](docs/hardware/plan_trials.md) | 脱绳速度、装绳速度、位置依次放行 | ⬜ |
+| 10 | [第二轮精细辨识](docs/hardware/plan_trials.md) | 留出数据验证、模型回流与回归 | ⬜ |
+| 11 | [高级控制与频域试验](docs/hardware/plan_trials.md) | 逐项对照，报告带宽、谐振与测量可信范围 | ⬜ |
+| 12 | [柔顺接触与可靠性](docs/hardware/plan_trials.md) | 力标定、接触重复性、故障恢复与长时验证 | ⬜ |
+| 13 | [联网关节与自动化](docs/hardware/plan_mx6ull.md) | PC 经 6ULL 完成权限受控的整轮试验和数据回收 | ⬜ |
+| 14 | [交付与复现](docs/hardware/plan_trials.md) | 独立复跑、报告、代码、数据索引与视频 | ⬜ |
 
-## 仓库结构
+### 下一批工作
+
+1. 对照 [D24–D27](docs/common/design_decisions.md) 复核采购与试配，确认 6ULL 具体子型号、可用 UART 及电平。原 ¥200–300 为预算目标，含 PCB、加工、线束、备用件及工具的实际费用待核。
+2. 并行开展 02 物理核查、04A 离线构建、04B 开发环境、04C 模拟串口和 06 主机测试设计。先冻结接口样例，再联调真板。
+3. 03 不驱动电机。**首次转动只在 04A.8**，满足 03C、传感器、安全与真机串口验收后才允许限流脱绳点动。闭环另需 08 放行。
+
+## 离线复核
+
+在仓库根目录使用 Python 3.11+ 及 [requirements.txt](requirements.txt)。以下命令不连接硬件。
+
+```powershell
+python -B hardware/base_board/validate_design.py
+python -B -m pytest sims/tests -q
+python -B -m sims.host.rig_check
+```
+
+按压演示可追加 `--csv press.csv` 导出模型结果。该脚本读取仿真真值切换占空比，不能作为实机控制器或正式对拍基线。
+
+## 仓库与工具
 
 | 路径 | 用途 |
 |---|---|
-| `docs/common/` | 跨阶段文档：设计决策、架构 |
-| `docs/sim/` | 阶段一文档：任务规划（plan_step*.md）、仿真实验报告 |
-| `docs/hardware/` | 阶段二电气文档：电气设计、接线表、标定与实测报告 |
-| `docs/structure/` | 阶段二结构文档：关节机构结构设计（D21） |
-| `sims/plant/` | 被控对象模型（Python） |
-| `sims/host/` | 仿真宿主 |
-| `sims/tests/` | 仿真侧单元测试（pytest） |
-| `sims/params/` | 参数与场景 JSON（D5/D6 落地位） |
-| `sims/results/` | 仿真运行产物（诊断图等；git 忽略不入库，D16） |
-| `hardware/` | F411 实时层代码：裸机固件、驱动、时序、安全（阶段二，D21 拆自 firmware/） |
-| `software/` | 6ULL 工具层代码：上位机、数据记录、调参、对拍工具（阶段二，D21 拆自 firmware/） |
-| `structure/` | 自研机械结构件（D20）：打印件生成器 + 底板出图器（v0.11）+ `stl/` 发单产物 + `drawings/` 结构图纸 |
+| [docs/common](docs/common/) | 架构、设计决策、跨阶段验收 |
+| [docs/sim](docs/sim/) 与 [sims](sims/) | 模型、宿主、单测、参数及场景。生成结果放 sims/results，忽略入库 |
+| [docs/hardware](docs/hardware/) | 电气、两端开发、通信、校准与试验 |
+| [hardware](hardware/) | Rev B 工程在 hardware/base_board，F411 固件另行落位 |
+| [software](software/) | i.MX6ULL 工具层，目前只有占位文件 |
+| [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 
-## 环境要求
-
-- Python 3.11+，含 NumPy / SciPy / Matplotlib（Windows 原生，无需 GPU）—— 阶段一
-- 任意宿主机 C99 编译器 + CMake，用于控制内核单元测试
-- STM32F411 固件采用 STM32CubeMX、VS Code、CMake + Ninja 和 Arm GNU GCC。使用 OpenOCD + ST-Link 烧录，GDB + Cortex-Debug 在线调试，STM32CubeProgrammer 备用烧录及维护。详见[开发计划 §3](docs/hardware/plan_step6.md)。
-- 硬件（预算 ¥200–300，即插即用，无需机械装配；选型已于任务② 2.2 定稿）：JGB37-520 带编码器减速电机、BTS7960 驱动器、STM32F411CEU6 板、ST-Link、可选 W5500 以太网模块 —— 阶段二
-
-## 文档
-
-- [docs/common/architecture.md](docs/common/architecture.md) —— 两阶段架构、约定、原则（含硬件选型/采购/组装步骤框架）
-- [docs/common/design_decisions.md](docs/common/design_decisions.md) —— 接口层决策清单（控制内核三个调用方的唯一事实来源）
-- [docs/sim/plan_step2.md](docs/sim/plan_step2.md) —— 步骤②子任务管理（子 README：状态表、决策登记、续接指引）
-- [docs/hardware/plan_step3.md](docs/hardware/plan_step3.md) —— 步骤③子任务管理（子 README：采购清单、冒烟验证项、参数回填清单）
-- [docs/hardware/plan_step6.md](docs/hardware/plan_step6.md) —— STM32F411 软件设计与开发步骤，含 Rev B 引脚、实时调度、安全停机及验收清单
-- [CODEBUDDY.md](CODEBUDDY.md) —— 项目规范入口：目录结构约束、编码标准与决策记录机制（详细规则在 `.codebuddy/rules/`）
+F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建另见 [结构依赖](structure/requirements.txt)。协作规则见 [CODEBUDDY.md](CODEBUDDY.md)。
