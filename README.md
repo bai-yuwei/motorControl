@@ -15,7 +15,7 @@
 | 03A | [Rev B 样板](docs/hardware/plan_step3.md) | 针序、供电、温升、纹波和反灌检查 | 🔄 |
 | 03B | [机械试配](structure/base_plate_review.md) | 纸样、孔位、绳路、止挡及测力件试配 | 🔄 |
 | 03C | [采购、装配与无动力验收](docs/hardware/plan_step3.md) | 实物登记、独立断能、禁能联检 | 🔄 |
-| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | [默认禁能、双编码器、双 HX711 与 ADC 三种诊断镜像](docs/hardware/f411_build.md)已通过离线测试，待核板、SWD、波形、节拍和传感器标定 | 🔄 |
+| 04A | [STM32F411 固件](docs/hardware/plan_step6.md) | [三种禁能诊断镜像](docs/hardware/f411_build.md)及[双 PWM 互锁逻辑](docs/hardware/f411_build.md#04a6-双-pwm-互锁离线验证)通过离线测试，待核板、SWD、波形、节拍、标定与停机验证 | 🔄 |
 | 04B | [i.MX6ULL Linux 开发](docs/hardware/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | ⬜ |
 | 04C | [通信与双端联调](docs/hardware/plan_link.md) | 协议、参数、异常、吞吐量和断链验证 | ⬜ |
 | 05 | [第一轮基础辨识](docs/sim/plan_control.md) | 脱绳测量与断电几何校核，修正对象模型及不确定范围 | ⬜ |

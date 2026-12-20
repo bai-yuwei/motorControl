@@ -30,7 +30,8 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False) -> None:
         if not 0x08000000 <= symbols[name] < 0x08080000:
             raise ValueError(f"应用入口不在 Flash 内 {name}")
     for name in ("_malloc_r", "malloc", "_sbrk", "HAL_TIM_PWM_Start",
-                 "HAL_TIM_PWM_Start_IT", "HAL_TIM_PWM_Start_DMA"):
+                 "HAL_TIM_PWM_Start_IT", "HAL_TIM_PWM_Start_DMA",
+                 "pwm_guard_arm", "pwm_guard_step", "pwm_guard_stop"):
         if name in symbols:
             raise ValueError(f"诊断镜像不应链接 {name}")
     with tempfile.TemporaryDirectory() as folder:
