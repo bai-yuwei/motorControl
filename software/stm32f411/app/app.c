@@ -1,6 +1,10 @@
 #include "app.h"
 #include "diagnostic.h"
 #include "main.h"
+#ifdef F411_TIM1_ZERO
+#include "tim1_preload.h"
+static tim1_preload zero_timer;
+#endif
 #ifdef F411_ENCODERS
 #include "encoder_port.h"
 #endif
@@ -34,9 +38,14 @@ void app_early(void)
     __HAL_RCC_CLEAR_RESET_FLAGS();
 }
 
-/* 静态禁能期间，检查定时器复位状态及四路引脚电平，全部安全返回真。 */
+/* 检查四路引脚和 TIM1 隔离状态。仅双零诊断允许内部计数，全部安全返回真。 */
 static bool outputs_low(void)
 {
+#ifdef F411_TIM1_ZERO
+    if (zero_timer.running) {
+        return tim1_preload_poll(&zero_timer) && (GPIOB->IDR & SCK_PINS) == 0u;
+    }
+#endif
     return (RCC->APB2RSTR & RCC_APB2RSTR_TIM1RST) != 0u &&
            (GPIOA->IDR & PWM_PINS) == 0u && (GPIOB->IDR & SCK_PINS) == 0u;
 }
@@ -44,8 +53,12 @@ static bool outputs_low(void)
 /* 每条故障路径当场保持 TIM1 复位并清空输出锁存器，不依赖下一次中断。 */
 static void force_low(void)
 {
+#ifdef F411_TIM1_ZERO
+    tim1_preload_stop(&zero_timer);
+#else
     __HAL_RCC_TIM1_FORCE_RESET();
     GPIOA->BSRR = (uint32_t)PWM_PINS << 16;
+#endif
     GPIOB->BSRR = (uint32_t)SCK_PINS << 16;
 #ifdef F411_SENSORS
     sensors_inhibit();
@@ -121,6 +134,17 @@ void app_tick_begin(void)
 {
     const uint32_t now = TIM5->CNT;
     diag_tick(&stats, now, outputs_low());
+#ifdef F411_TIM1_ZERO
+    /* 每毫秒至少一次自然更新。缺拍即锁存，禁止沿用上一次双零确认。 */
+    if (stats.state == STANDBY) {
+        const uint32_t seq = zero_timer.zero_seq;
+        if (!seq || zero_timer.zero_ack != seq) {
+            diag_fail(&stats, TICK_LOST, now);
+        } else if (!tim1_preload_zero(&zero_timer, seq == UINT32_MAX ? 1u : seq + 1u)) {
+            diag_fail(&stats, OUTPUT_HIGH, now);
+        }
+    }
+#endif
     if (stats.state == FAULT) {
         force_low();
         return;
@@ -137,6 +161,11 @@ void app_tick_begin(void)
 void app_tick_end(void)
 {
     const uint32_t now = TIM5->CNT;
+#ifdef F411_TIM1_ZERO
+    if (stats.state == STANDBY && !outputs_low()) {
+        diag_fail(&stats, OUTPUT_HIGH, now);
+    }
+#endif
     diag_finish(&stats, now, (TIM2->SR & TIM_SR_UIF) != 0u);
 #ifdef F411_WATCHDOG
     check_progress(now);
@@ -211,6 +240,9 @@ void app_start(void)
                  TIM5->PSC == 99u && TIM5->ARR == UINT32_MAX &&
                  USART2->BRR == 434u && outputs_low();
     ready = ready && HAL_TIM_Base_Start(&htim5) == HAL_OK;
+#ifdef F411_TIM1_ZERO
+    ready = ready && tim1_preload_start(&zero_timer, 1u);
+#endif
 #ifdef F411_WATCHDOG
     if (io.reset_flags & RCC_CSR_IWDGRSTF) {
         diag_fail(&stats, WATCHDOG_RESET, TIM5->CNT);

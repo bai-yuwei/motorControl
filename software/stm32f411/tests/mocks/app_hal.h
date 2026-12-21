@@ -1,7 +1,7 @@
 /* 只模拟 app.c 访问的寄存器和 HAL 边界，调度、诊断与喂狗均运行应用源码。 */
-typedef struct { uint32_t IDR, BSRR; } GPIO_TypeDef;
+typedef struct { uint32_t IDR, BSRR, MODER, OTYPER, ODR; } GPIO_TypeDef;
 typedef struct { uint32_t Pin, Mode, Pull, Speed; } GPIO_InitTypeDef;
-typedef struct { uint32_t CSR, APB2RSTR; } RCC_TypeDef;
+typedef struct { uint32_t CSR, APB2RSTR, APB2ENR, AHB1ENR; } RCC_TypeDef;
 typedef struct { uint32_t SR, DR, BRR; } USART_TypeDef;
 typedef struct { uint32_t OPTCR; } FLASH_TypeDef;
 typedef struct {
@@ -61,6 +61,39 @@ extern uint32_t millis, irq_mask;
 #define HAL_RCC_GetPCLK1Freq() 50000000u
 #define HAL_RCC_GetPCLK2Freq() 100000000u
 #define HAL_GetTick() (millis)
+
+#ifdef TEST_TIM1
+typedef struct {
+    uint32_t CR1, CR2, SMCR, DIER, SR, EGR, CCMR1, CCER, BDTR;
+    uint32_t PSC, ARR, RCR, CCR1, CCR2;
+} TIM_TypeDef;
+extern TIM_TypeDef timer1;
+#define TIM1 (&timer1)
+#define RCC_APB2ENR_TIM1EN 1u
+#define RCC_AHB1ENR_GPIOAEN 1u
+#define TIM_CR1_CEN 1u
+#define TIM_CR1_UDIS 2u
+#define TIM_CR1_URS 4u
+#define TIM_CR1_ARPE 128u
+#define TIM_EGR_UG 1u
+#define TIM_CCMR1_OC1PE (1u << 3)
+#define TIM_CCMR1_OC1M_1 (1u << 5)
+#define TIM_CCMR1_OC1M_2 (1u << 6)
+#define TIM_CCMR1_OC2PE (1u << 11)
+#define TIM_CCMR1_OC2M_1 (1u << 13)
+#define TIM_CCMR1_OC2M_2 (1u << 14)
+#define GPIO_MODER_MODER8 (3u << 16)
+#define GPIO_MODER_MODER9 (3u << 18)
+#define GPIO_MODER_MODER8_0 (1u << 16)
+#define GPIO_MODER_MODER9_0 (1u << 18)
+#define __HAL_RCC_TIM1_CLK_ENABLE() (rcc.APB2ENR |= RCC_APB2ENR_TIM1EN)
+#define __HAL_RCC_TIM1_RELEASE_RESET() (rcc.APB2RSTR &= ~RCC_APB2RSTR_TIM1RST)
+#undef __HAL_RCC_GPIOA_CLK_ENABLE
+#define __HAL_RCC_GPIOA_CLK_ENABLE() (rcc.AHB1ENR |= RCC_AHB1ENR_GPIOAEN)
+#undef __HAL_RCC_TIM1_FORCE_RESET
+void reset_tim1(void);
+#define __HAL_RCC_TIM1_FORCE_RESET() reset_tim1()
+#endif
 
 void HAL_GPIO_Init(GPIO_TypeDef *port, GPIO_InitTypeDef *pins);
 int HAL_TIM_Base_Start(TIM_HandleTypeDef *timer);

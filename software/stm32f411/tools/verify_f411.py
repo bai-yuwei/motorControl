@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def verify(elf: Path, encoders: bool = False, sensors: bool = False,
-           watchdog: bool = False) -> None:
+           watchdog: bool = False, tim1_zero: bool = False) -> None:
     """核对实际链接结果，避免只检查工程配置。"""
     listing = subprocess.check_output(
         ["arm-none-eabi-nm", "--defined-only", elf], text=True
@@ -32,9 +32,14 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False,
             raise ValueError(f"应用入口不在 Flash 内 {name}")
     for name in ("_malloc_r", "malloc", "_sbrk", "HAL_TIM_PWM_Start",
                  "HAL_TIM_PWM_Start_IT", "HAL_TIM_PWM_Start_DMA",
-                 "pwm_guard_arm", "pwm_guard_step", "pwm_guard_stop"):
+                 "pwm_guard_arm", "pwm_guard_step", "pwm_guard_stop",
+                 "tim1_preload_stage"):
         if name in symbols:
             raise ValueError(f"诊断镜像不应链接 {name}")
+    for name in ("tim1_preload_start", "tim1_preload_poll", "tim1_preload_zero",
+                 "tim1_preload_stop"):
+        if (name in symbols) != tim1_zero:
+            raise ValueError(f"镜像与 TIM1 双零配置不一致 {name}")
     with tempfile.TemporaryDirectory() as folder:
         raw = Path(folder) / "vectors.bin"
         subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".isr_vector",
@@ -77,4 +82,4 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False,
 if __name__ == "__main__":
     sensors = "--sensors" in sys.argv[2:]
     verify(Path(sys.argv[1]), sensors or "--encoders" in sys.argv[2:], sensors,
-           "--watchdog" in sys.argv[2:])
+           "--watchdog" in sys.argv[2:], "--tim1-zero" in sys.argv[2:])

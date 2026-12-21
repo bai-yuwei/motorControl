@@ -27,6 +27,16 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },
     {
+      "name": "tim1-zero",
+      "inherits": "debug",
+      "cacheVariables": { "F411_TIM1_ZERO": "ON" }
+    },
+    {
+      "name": "tim1-zero-release",
+      "inherits": "tim1-zero",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
       "name": "encoders",
       "inherits": "debug",
       "cacheVariables": { "F411_ENCODERS": "ON" }
@@ -61,6 +71,8 @@
     { "name": "host", "configurePreset": "host" },
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
+    { "name": "tim1-zero", "configurePreset": "tim1-zero" },
+    { "name": "tim1-zero-release", "configurePreset": "tim1-zero-release" },
     { "name": "encoders", "configurePreset": "encoders" },
     { "name": "encoders-release", "configurePreset": "encoders-release" },
     { "name": "sensors", "configurePreset": "sensors" },

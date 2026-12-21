@@ -25,7 +25,11 @@ size_t sensor_report(char line[SENSOR_CAPACITY], const sensor_snapshot *s);
 #define ENCODER_CAPACITY 384u
 size_t encoder_report(char line[ENCODER_CAPACITY], const encoder_snapshot *s);
 #else
+#ifdef F411_TIM1_ZERO
+#define DIAG_VERSION "04A-tim1-zero-1"
+#else
 #define DIAG_VERSION "04A-diag-2"
+#endif
 #define DIAG_PERIOD_MS 1000u
 #endif
 #define DIAG_CAPACITY 320u
