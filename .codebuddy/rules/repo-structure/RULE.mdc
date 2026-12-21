@@ -8,7 +8,7 @@ provider:
 
 # 仓库目录结构与文件归位规范
 
-依据：`docs/common/design_decisions.md` D11/D12（顶层与二级目录结构，D11 v0.5 撤销 KiCad hardware/、v0.6 新增 structure/、v0.7 firmware 拆 hardware/software、v0.8 按 D28 统一软件归属，D12 v0.5 撤销 docs/hardware/stl/）、D20、`docs/common/architecture.md` §6。
+依据：`docs/common/design_decisions.md` D11/D12（顶层与二级目录结构，D11 v0.5 撤销 KiCad hardware/、v0.6 新增 structure/、v0.7 firmware 拆 hardware/software、v0.8 按 D28 统一软件归属，D12 v0.5 撤销 docs/hardware/stl/、v0.7 新增 docs/software/）、D20、`docs/common/architecture.md` §6。
 
 ## 1. 顶层结构（唯一合法布局）
 
@@ -22,7 +22,7 @@ motorControl/
 ├── sims/                # 阶段一仿真全部工作（二级布局见 §2b）
 ├── hardware/            # 板级硬件工程（Rev B 原理图、PCB、网表、板级检查与制板包，D22、D28）
 ├── software/            # 按运行平台组织软件（D28）
-│   ├── stm32f411/       # README.md 目录说明、.ioc 与 CMake 入口，src/ 实现、include/ 头文件、tests/ 测试、tools/ 脚本、cmake/ 工具链
+│   ├── stm32f411/       # README.md 目录说明、.ioc 与 CMake 入口，driver/ 驱动、middleware/ 中间件、app/ 应用（各层源码与头文件同目录）、tests/ 测试、tools/ 脚本、cmake/ 工具链
 │   └── imx6ull/         # 04B Linux 主机工具
 └── structure/           # 自研机械结构件（D20；布局见 §2c）
 ```
@@ -34,7 +34,8 @@ docs/
 ├── README.md            # 开发进展与文档索引
 ├── common/              # 跨阶段文档：architecture.md、design_decisions.md、acceptance.md
 ├── sim/                 # 阶段一：任务规划（plan_step*.md）、仿真实验报告
-├── hardware/            # 电气、F411、6ULL、接口与实物验证计划及报告
+├── hardware/            # 电气、接线、装配与台架试验计划及报告
+├── software/            # F411、6ULL、通信联调计划与软件构建记录
 ├── structure/           # 阶段二结构文档：关节机构结构设计（D21）
 └── （最终控制方案对比报告，14 落位）
 ```
@@ -43,7 +44,8 @@ docs/
 |---|---|---|
 | 架构、设计决策等跨阶段文档 | `docs/common/` | 全程有效、不随阶段结束失效的文档 |
 | 阶段一任务规划（plan_step*.md）、仿真实验报告 | `docs/sim/` | 每个路线图步骤一份子 README 管理子任务 |
-| 阶段二电气设计、接线表、标定与实测报告 | `docs/hardware/` | 电气信号链、选型、接线、04A/B/C 和台架试验计划 |
+| 阶段二电气设计、接线表、标定与实测报告 | `docs/hardware/` | 电气信号链、选型、接线、装配和台架试验计划 |
+| 软件开发计划、构建及联调记录 | `docs/software/` | 04A 固件、04B Linux 工具、04C 通信联调 |
 | 阶段二结构设计（关节机构、传动结构、结构件方案） | `docs/structure/` | 机械结构类文档（D21 自 hardware_design 拆出） |
 | 开发进展与文档索引、最终控制方案对比报告 | `docs/` 根级 | README.md 和阶段 14 最终报告（D12） |
 
@@ -100,6 +102,6 @@ structure/
 
 - 禁止在 D11 v0.8 登记的五个功能目录（docs/、sims/、hardware/、software/、structure/）之外新建顶层目录（软硬件归属见 D28）。
 - 禁止在 docs/、sims/ 下新建 D12 未登记的二级目录。
-- 除上文 D22、D27 随件说明外，禁止将说明性文档放入代码目录（hardware/、software/、sims/、structure/）、将代码放入 docs/；电气设计类内容（接线表、装配方案）归 `docs/hardware/`、结构设计类内容（关节机构、传动结构）归 `docs/structure/`（D21 拆分；板级工程按 D22、D28 归 hardware/base_board/；D20 起自研结构件设计文件与产物归顶层 `structure/`，D12 v0.4 曾在 docs/hardware/ 放代码的例外已撤销）。
+- 除上文 D22、D27、D28 随件说明外，禁止将说明性文档放入代码目录（hardware/、software/、sims/、structure/）、将代码放入 docs/；电气设计类内容（接线表、装配方案）归 `docs/hardware/`、软件开发文档归 `docs/software/`、结构设计类内容（关节机构、传动结构）归 `docs/structure/`（D21 拆分；板级工程按 D22、D28 归 hardware/base_board/；D20 起自研结构件设计文件与产物归顶层 `structure/`，D12 v0.4 曾在 docs/hardware/ 放代码的例外已撤销）。
 - 禁止提交构建产物（build/、*.o、*.elf 等）与运行数据（data/、logs/）。
 - 禁止在仓库根级堆放脚本或临时文件；临时实验产物一律不入库。

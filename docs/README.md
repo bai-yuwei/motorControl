@@ -4,7 +4,7 @@
 
 **STM32F411 已推进到 04A.6，当前可以离线构建固件、模拟采集和注入故障。** 已有四种禁能诊断镜像，均保持 TIM1 复位。尚未烧录、驱动电机或完成实板验收。下一步是接入 TIM1 的无动力验证路径，并核实复位、换向和故障关断波形。
 
-[工程目录与代码入口](../software/stm32f411/README.md) · [04A 详细计划](hardware/plan_step6.md) · [构建与测试记录](hardware/f411_build.md) · [验收矩阵](common/acceptance.md)
+[软件文档索引](software/README.md) · [工程目录与代码入口](../software/stm32f411/README.md) · [04A 详细计划](software/plan_step6.md) · [构建与测试记录](software/f411_build.md) · [验收矩阵](common/acceptance.md)
 
 ## STM32 已经实现了什么
 
@@ -22,7 +22,7 @@
 ## 按什么顺序继续开发
 
 1. **补齐 04A.6 的输出与保护。** 接入 TIM1 双通道预装载和主输出关断，验证双零确认与故障复归，补齐固定 PWM 相位触发 ADC 的采样路径。当前 ADC 由 TIM2 每毫秒触发。实际保护阈值须根据台架和停止距离确定。
-2. **并行开发 04B、04C，再联调 04A.7。** [i.MX6ULL 工具目录](../software/imx6ull/)目前仅占位。先核对板卡和 UART，完成[Linux 工具](hardware/plan_mx6ull.md)与[通信协议](hardware/plan_link.md)，再联调状态查询、停止、授权、参数校验、日志和断链处理。当前 F411 串口只输出诊断，接收字节直接丢弃。
+2. **并行开发 04B、04C，再联调 04A.7。** [i.MX6ULL 工具目录](../software/imx6ull/)目前仅占位。先核对板卡和 UART，完成[Linux 工具](software/plan_mx6ull.md)与[通信协议](software/plan_link.md)，再联调状态查询、停止、授权、参数校验、日志和断链处理。当前 F411 串口只输出诊断，接收字节直接丢弃。
 3. **按条件进入 04A.8。** 先完成 [03C 无动力验收](hardware/plan_step3.md)、04A.4–7 无动力测试和[点动前限值登记](common/acceptance.md)。首次转动只允许在 04A.8 限流脱绳点动，核对转向、反馈极性、电流比例和停止距离。
 4. **推进 05–08 与 04A.9–10。** 完成[基础辨识、同源 C99 控制内核和软件在环验证](sim/plan_control.md)，冻结测试向量，再集成到 F411。断开功率级，逐拍比较 PC 与目标机输出，完成实时性和安全验收后才能进入 09 真机闭环。
 

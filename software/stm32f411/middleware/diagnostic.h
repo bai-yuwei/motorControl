@@ -5,7 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define TICK_US 1000u
+#include "timebase.h"
+
 #ifdef F411_ENCODERS
 #include "encoder.h"
 #ifdef F411_SENSORS

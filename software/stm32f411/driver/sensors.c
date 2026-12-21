@@ -1,6 +1,6 @@
 #include "sensors.h"
 #include "main.h"
-#include "diagnostic.h"
+#include "timebase.h"
 
 extern ADC_HandleTypeDef hadc1;
 

@@ -1,6 +1,6 @@
 # 04A 禁能诊断固件构建与复核
 
-2026-12-20，基于 `cbcf3bc` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-2` 保持传感器输入高阻，`04A-enc-2` 启用双编码器，`04A-sensors-2` 增加双 HX711 与双通道 ADC，`04A-watchdog-1` 在采集配置上增加独立看门狗。四种镜像均保持 TIM1 复位和 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
+2026-12-20，基于 `cbcf3bc` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-2` 保持传感器输入高阻，`04A-enc-2` 启用双编码器，`04A-sensors-2` 增加双 HX711 与双通道 ADC，`04A-watchdog-1` 在采集配置上增加独立看门狗。四种镜像均保持 TIM1 复位和 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](../hardware/plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
 
 ## 从空目录复现
 
@@ -25,7 +25,7 @@ foreach ($mode in 'host','debug','release') {
 - 首次 `--fetch` 从 ST 的 STM32CubeF4 v1.28.3 仓库、对应 CMSIS 和 HAL 子模块、ThrowTheSwitch Unity v2.6.1 下载所需源码，校验 SHA-256。使用 F411 需要的子集，不安装整个固件包。详见[准备脚本](../../software/stm32f411/tools/prepare_f411.py)。仅跑主机测试可用 `python -B tools/prepare_f411.py --fetch --host-only`，随后只执行 host 预设。
 - 已有缓存时，重新生成只需 `python -B tools/prepare_f411.py --cube "$env:CUBEMX_HOME"`。单独运行无参脚本只核对 [17 个网表信号](../../hardware/base_board/netlist.csv)。CubeMX 在隔离工作目录读取 [f411.ioc](../../software/stm32f411/f411.ioc) 副本，生成 CMake 工程后仅往空用户区接入应用和中断入口。生成器日志在 `build/mx/generate.log`。局部环境隔离仅作用于本次 Java 进程。
 - 本地生成树位于 `build/mx/generated/f411`。不要在生成副本中维护业务代码。改动 .ioc 后必须重新生成。常规应用修改直接构建预设。构建不触发下载、烧录或调试。
-- [应用](../../software/stm32f411/src/app.c)、[调度](../../software/stm32f411/src/diagnostic.c)和主机测试为 C99。CubeMX 6.19 的生成目标要求 C11，独立编译。统一使用 `-Wall -Wextra -Werror`。诊断不构建未用的 Flash 扩展擦写模块。按 ST 链接脚本注释为 GCC 10 生成去除 `(READONLY)` 的兼容副本。Flash 起址 0x08000000，容量 512 KiB，SRAM 128 KiB，未预留引导区。实际板如有引导程序，先重新确定地址与向量表。
+- [应用](../../software/stm32f411/app/app.c)、[调度](../../software/stm32f411/middleware/diagnostic.c)和主机测试为 C99。CubeMX 6.19 的生成目标要求 C11，独立编译。统一使用 `-Wall -Wextra -Werror`。诊断不构建未用的 Flash 扩展擦写模块。按 ST 链接脚本注释为 GCC 10 生成去除 `(READONLY)` 的兼容副本。Flash 起址 0x08000000，容量 512 KiB，SRAM 128 KiB，未预留引导区。实际板如有引导程序，先重新确定地址与向量表。
 
 ## 默认镜像的离线证据
 
@@ -54,7 +54,7 @@ foreach ($mode in 'host','debug','release') {
 2. 按 25 MHz HSE、PLL 25/200/2、Scale 1、Flash 3 WS 配置，预期 HCLK 100 MHz、PCLK1 50 MHz。TIM5 计数单位 1 µs，TIM2 每 1 ms 中断。实物晶振和供电范围待核。若 HAL 时钟初始化失败，应用不会进入诊断循环，查 Error_Handler、RCC 和晶振。运行时 HSE 丢失由 CSS 触发 NMI，当前进入默认停机循环，串口不会继续上报。
 3. J15 电平核实后按 115200、8N1 接收。主循环启动及约每秒输出一行，含 fw、reset（RCC_CSR 位 31–25 原位十六进制）、state、fault、fault_us、ticks、outer、jitter_us、work_us、gaps、overruns、rx_drop、rx_err 和 motion=disabled。接收数据只读出并丢弃，计数以字节和错误状态观察次数为单位。没有 04C 帧解析、授权或运动入口。
 4. state 的 0、1、2 依次为自检、禁能待机、故障。fault 的 0–4 依次为无故障、初始化失败、引脚或复位状态异常、节拍中断、处理超期。首故障保持至复位。jitter_us 是相邻入口间隔相对 1,000 µs 的最大绝对偏差，work_us 只覆盖中断用户区两次取时之间的代码。gaps 统计间隔至少两拍的事件。两拍判据仅用于诊断停摆，尚未设定运动保护阈值。需用外部仪器复核实际周期、完整中断时长、丢拍和关断延时。
-5. [观测换算](../../software/stm32f411/src/observation.c)供下述独立诊断和主机测试使用。总线异常恢复、实际采集、量程、方向、标定、看门狗、换向互锁、断链和带载时序尚未验收。未满足 [04A.8 前置条件](../common/acceptance.md)。
+5. [观测换算](../../software/stm32f411/driver/observation.c)供下述独立诊断和主机测试使用。总线异常恢复、实际采集、量程、方向、标定、看门狗、换向互锁、断链和带载时序尚未验收。未满足 [04A.8 前置条件](../common/acceptance.md)。
 
 ## 04A.4 双编码器诊断
 
@@ -88,9 +88,9 @@ foreach ($mode in 'host','encoders','encoders-release') {
 
 ### 采集与读数
 
-- [外设接入](../../software/stm32f411/src/encoder_port.c)用 TIM3 的 TI12 编码器模式采集 PA6/PA7，每 1 ms 在 TIM2 中断内取 16 位计数。第一拍建立基准。按 65536 取最短差，恰好半圈、时间异常或累计溢出时丢弃该次增量并重建窗口。当前实机配置只排除模差歧义，物理增量上限、方向和滤波仍待标定。计数不变无法区分断线与静止。
+- [外设接入](../../software/stm32f411/driver/encoder_port.c)用 TIM3 的 TI12 编码器模式采集 PA6/PA7，每 1 ms 在 TIM2 中断内取 16 位计数。第一拍建立基准。按 65536 取最短差，恰好半圈、时间异常或累计溢出时丢弃该次增量并重建窗口。当前实机配置只排除模差歧义，物理增量上限、方向和滤波仍待标定。计数不变无法区分断线与静止。
 - PB8/PB9 使用 I²C1、AF4 开漏、外部上拉，预期 100 kHz。中断优先级为 2，低于 TIM2 的 1。主循环用地址 0x36 从寄存器 0x0B 连读三个字节，完整帧才更新观测。仅调用 HAL 时左移地址。主循环发布和读回快照时短暂屏蔽中断。TIM2 不轮询 I²C。
-- [采集逻辑](../../software/stm32f411/src/encoder.c)试用 4 ms 读周期、2 ms 软件超时、8 ms 样本年龄上限。年龄从读请求开始计算。主循环处理完成事件时判定是否超时，实际耗时还受主循环延迟和 HAL 启动等待影响。失败先使旧值无效，再重置外设。连续三次失败后停止读取至复位，霍尔仍计数。磁场异常保留原码和状态并标无效，不累计为总线失败。以上均为诊断配置，不能用作运动保护阈值。
+- [采集逻辑](../../software/stm32f411/driver/encoder.c)试用 4 ms 读周期、2 ms 软件超时、8 ms 样本年龄上限。年龄从读请求开始计算。主循环处理完成事件时判定是否超时，实际耗时还受主循环延迟和 HAL 启动等待影响。失败先使旧值无效，再重置外设。连续三次失败后停止读取至复位，霍尔仍计数。磁场异常保留原码和状态并标无效，不累计为总线失败。以上均为诊断配置，不能用作运动保护阈值。
 
 串口同为 115200、8N1。每 100 ms 报告一组两行快照，第一行沿用默认格式，第二行见下表。两行缓冲总计 704 B，按上限估算占用 7,040 B/s。仅供手转监视，不覆盖每拍记录。
 
@@ -140,7 +140,7 @@ foreach ($mode in 'host','sensors','sensors-release') {
 
 ### 采样与故障处理
 
-- [双 HX711](../../software/stm32f411/src/sensors.c)分别在 PB1、PB13 下降沿锁存 TIM5 时间，仅屏蔽本路 EXTI。启动时 DT 已低则取首次观察时刻。主循环逐路读 24 位补码，第 25 个时钟选择下次 A128，读完清除本路数据位的挂起标志。每个时钟仅在高电平附近屏蔽中断，低电平允许抢占。DT 状态异常、高电平计时达到 50 µs 或读帧超龄均判为无效，保留旧原码和序号。超过 250 ms 无就绪事件，每次断流仅计一次超时，下次成功读数恢复。DT 无内部上拉，悬空时可能出现伪边沿，软件超时无法证明接线完好。
+- [双 HX711](../../software/stm32f411/driver/sensors.c)分别在 PB1、PB13 下降沿锁存 TIM5 时间，仅屏蔽本路 EXTI。启动时 DT 已低则取首次观察时刻。主循环逐路读 24 位补码，第 25 个时钟选择下次 A128，读完清除本路数据位的挂起标志。每个时钟仅在高电平附近屏蔽中断，低电平允许抢占。DT 状态异常、高电平计时达到 50 µs 或读帧超龄均判为无效，保留旧原码和序号。超过 250 ms 无就绪事件，每次断流仅计一次超时，下次成功读数恢复。DT 无内部上拉，悬空时可能出现伪边沿，软件超时无法证明接线完好。
 - TIM2 每 1 ms 通过 TRGO 更新事件触发 ADC1。PCLK2 ÷4 得 25 MHz，12 位、144 周期采样，顺序为 PA5 的 R_IS、PA1 的 L_IS，PA4 不参与。两个通道依次转换，时间戳取对应 TIM2 中断入口。固定 PWM 相位和实际采样偏移待后续验证。
 - DMA2 Stream0 Channel0 循环写四个半字。半传输和全传输回调交替提交一对完整原码，下一拍锁存。DMA 余量、半区、序号、节拍挂起、回调时延或码值异常以及 ADC/DMA 报错均使该通道对失效，错误保持至复位。快照年龄超过 2 ms 时无效。有效位仅表示时序和格式合格，满量程码仍可能代表饱和。
 
@@ -162,7 +162,7 @@ foreach ($mode in 'host','sensors','sensors-release') {
 
 ## 04A.6 双 PWM 互锁离线验证
 
-[互锁模块](../../software/stm32f411/src/pwm_guard.c)按 100 MHz、ARR=4999 计算预期的 RPWM、LPWM 比较计数和主输出许可。它没有外设访问，也没有接入串口。ARM 构建将它单独编译为对象文件。[ELF 检查](../../software/stm32f411/tools/verify_f411.py)拒绝四种禁能镜像链接互锁入口或 HAL 的 PWM 启动函数。
+[互锁模块](../../software/stm32f411/middleware/pwm_guard.c)按 100 MHz、ARR=4999 计算预期的 RPWM、LPWM 比较计数和主输出许可。它没有外设访问，也没有接入串口。ARM 构建将它单独编译为对象文件。[ELF 检查](../../software/stm32f411/tools/verify_f411.py)拒绝四种禁能镜像链接互锁入口或 HAL 的 PWM 启动函数。
 
 | 输入与条件 | 模型行为 |
 |---|---|
@@ -214,7 +214,7 @@ foreach ($mode in 'host','watchdog','watchdog-release') {
 | watchdog | 35,364 B | 6,304 B | `E57FD618BFB581C3A5B622832C3298907C99F52FFF42B74E82EBDB590D3E656F` |
 | watchdog-release | 23,292 B | 6,312 B | `65EC46B2D8B2A4F2ACD317CAB9F6FE68E46278E6737948D71BC26FC5070C5A6F` |
 
-[应用](../../software/stm32f411/src/app.c)在时钟、引脚、时基和采集启动检查通过后、TIM2 启动前初始化 IWDG。标称 LSI 为 32 kHz，分频 32，重装载值 99，对应约 100 ms。初始化之前的停摆不在看门狗覆盖范围内。硬件复位时间随 LSI 实际频率变化。
+[应用](../../software/stm32f411/app/app.c)在时钟、引脚、时基和采集启动检查通过后、TIM2 启动前初始化 IWDG。标称 LSI 为 32 kHz，分频 32，重装载值 99，对应约 100 ms。初始化之前的停摆不在看门狗覆盖范围内。硬件复位时间随 LSI 实际频率变化。
 
 - 只有主循环完成一轮服务后才能刷新。TIM2 拍号、TIM5 微秒计数和 SysTick 毫秒计数均须相对上次刷新推进。刷新前在同一临界区检查禁能状态、引脚回读和节拍年龄。TIM2 有更新挂起时暂缓刷新。中断不喂狗。
 - 达到 2 ms 未收到 TIM2 节拍时，主循环按原有停摆规则锁存故障。TIM2 和主循环还检查距上次刷新是否达到 10 ms。任一检查失败后即使调度恢复也不会补喂。若 CPU 完全停住，软件无法再执行关断，须靠 IWDG 复位与独立硬件断能。以上时间仅用于禁能诊断。

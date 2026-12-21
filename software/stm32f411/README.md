@@ -1,6 +1,6 @@
 # STM32F411 固件目录
 
-这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。第一次读代码建议从 [src/app.c](src/app.c) 开始。查看开发状态请读[进展与待办](../../docs/README.md)，复现构建请读[构建记录](../../docs/hardware/f411_build.md)。
+这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。第一次读代码建议从 [app/app.c](app/app.c) 开始。查看开发状态请读[进展与待办](../../docs/README.md)，复现构建请读[构建记录](../../docs/software/f411_build.md)。
 
 **当前四种镜像均为禁能诊断。** TIM1 保持复位，PA8、PA9 保持低电平。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
 
@@ -14,8 +14,17 @@ stm32f411/
 ├── CMakePresets.json    构建预设和各自的输出路径
 ├── cmake/
 │   └── arm_gcc.cmake    Cortex-M4 交叉编译工具链
-├── include/             应用头文件，与 src 中的模块同名
-├── src/                 调度、诊断、观测、驱动和互锁逻辑
+├── driver/              外设驱动、采样解码和时基
+│   ├── encoder_port.c/h TIM3 与 I²C 外设接入
+│   ├── encoder.c/h      霍尔计数与 AS5600 读数状态机
+│   ├── sensors.c/h      双 HX711 与 ADC DMA 采集
+│   ├── observation.c/h  原码解码、单位换算与样本时效
+│   └── timebase.h       TIM2 公共节拍周期
+├── middleware/          中间件
+│   ├── diagnostic.c/h   节拍统计、故障锁存与诊断格式
+│   └── pwm_guard.c/h    双 PWM 互锁与限幅
+├── app/                 应用层
+│   └── app.c/h          启动、中断调度、主循环和看门狗
 ├── tests/               Unity 主机测试及模拟外设
 ├── tools/
 │   ├── prepare_f411.py  准备依赖、核对网表、生成 CubeMX 工程
@@ -26,18 +35,20 @@ stm32f411/
     └── <固件预设>/      每个预设独立存放 ELF、链接映射和中间文件
 ```
 
+每个模块的 `.c` 和 `.h` 放在同一层。应用层组织驱动和中间件，诊断模块读取驱动提供的采样快照。驱动层只依赖本层、标准库和平台外设接口。采集和诊断共用 [TIM2 节拍定义](driver/timebase.h)。
+
 基础配置和生成脚本都在版本库中。修改引脚或外设时，从 [f411.ioc](f411.ioc) 和 [prepare_f411.py](tools/prepare_f411.py) 入手，对照[底板网表](../../hardware/base_board/netlist.csv)。重新生成会替换 `build/mx/` 下的工程副本。
 
 ## 按功能查代码
 
 | 功能 | 实现 | 对应测试 |
 |---|---|---|
-| 上电禁能、TIM2 中断、主循环、故障关断、看门狗 | [app.c](src/app.c) | [test_app.c](tests/test_app.c) |
-| 节拍统计、首故障锁存、串口格式 | [diagnostic.c](src/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
-| 编码器差分、角度、HX711 补码、ADC 电压换算 | [observation.c](src/observation.c) | [test_f411.c](tests/test_f411.c) |
-| 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](src/encoder.c)、[encoder_port.c](src/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
-| 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](src/sensors.c) | [test_sensors.c](tests/test_sensors.c) |
-| 双 PWM 换向、限幅、停止撤权与故障锁存 | [pwm_guard.c](src/pwm_guard.c) | [test_pwm_guard.c](tests/test_pwm_guard.c) |
+| 上电禁能、TIM2 中断、主循环、故障关断、看门狗 | [app.c](app/app.c) | [test_app.c](tests/test_app.c) |
+| 节拍统计、首故障锁存、串口格式 | [diagnostic.c](middleware/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
+| 编码器差分、角度、HX711 补码、ADC 电压换算 | [observation.c](driver/observation.c) | [test_f411.c](tests/test_f411.c) |
+| 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](driver/encoder.c)、[encoder_port.c](driver/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
+| 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](driver/sensors.c) | [test_sensors.c](tests/test_sensors.c) |
+| 双 PWM 换向、限幅、停止撤权与故障锁存 | [pwm_guard.c](middleware/pwm_guard.c) | [test_pwm_guard.c](tests/test_pwm_guard.c) |
 
 [tests/main.h](tests/main.h) 和 [tests/app_hal.h](tests/app_hal.h) 只在主机测试中模拟外设。目标机使用 CubeMX 生成的头文件。互锁模块单独交叉编译，当前四种固件均未链接它。
 
@@ -62,4 +73,4 @@ if ($LASTEXITCODE) { throw '构建失败' }
 ctest --preset host --output-on-failure
 ```
 
-主机测试无需连接开发板。固件生成、各预设的构建命令、串口字段与上板前置条件见[构建记录](../../docs/hardware/f411_build.md)。
+主机测试无需连接开发板。固件生成、各预设的构建命令、串口字段与上板前置条件见[构建记录](../../docs/software/f411_build.md)。

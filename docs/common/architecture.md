@@ -62,10 +62,10 @@ flowchart TD
 |---|---|---|
 | 算法 | D1–D4、[06](../sim/plan_control.md) | 单精度、单位、轴侧、外环相位、复位初态、运算顺序 |
 | 参数 | [JSON](../../sims/params/params.json)、D5、D25 | 生成默认表、候选包、回读快照版本一致 |
-| 场景 | D6、D17、[04C](../hardware/plan_link.md) | 工况、激励对象、时基、上限、结束条件和许可一致 |
+| 场景 | D6、D17、[04C](../software/plan_link.md) | 工况、激励对象、时基、上限、结束条件和许可一致 |
 | 记录 | D7、04C | 以 MCU 拍号为准，实测、估计、模型真值分列，缺样显式标识 |
 | 验证 | D8、[08](acceptance.md) | 相同输入、状态和版本，逐拍可追溯 |
-| 安全 | D9、D24、[04A](../hardware/plan_step6.md) | 独立断能、异常锁存、重连不续跑 |
+| 安全 | D9、D24、[04A](../software/plan_step6.md) | 独立断能、异常锁存、重连不续跑 |
 
 ## 5. 编号迁移
 
@@ -86,10 +86,11 @@ flowchart TD
 | 位置 | 落位规则 |
 |---|---|
 | 根级 | README、CODEBUDDY、依赖和工具配置 |
-| docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与两端开发及台架试验、结构沿革。docs 根级保留[开发进展与文档索引](../README.md)和 14 最终报告 |
+| docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与台架试验、结构沿革。docs 根级保留[开发进展与文档索引](../README.md)和 14 最终报告 |
+| [docs/software](../software/README.md) | 04A 固件、04B Linux 工具、04C 通信联调的开发计划与软件构建记录 |
 | sims/plant、host、tests、params、results | 对象与 elements、宿主与分析、pytest、权威参数与 scenarios、本地生成结果 |
 | hardware | Rev B 原理图、PCB、网表、板级检查脚本与制板包位于 base_board |
-| [software/stm32f411](../../software/stm32f411/) | [F411 工程](../hardware/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。src、include、tests、tools、cmake 分别存放源码、头文件、测试、脚本和工具链。build 仅存本地生成物与依赖 |
+| [software/stm32f411](../../software/stm32f411/) | [F411 工程](../software/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。手写代码分为 driver（驱动与解码）、middleware（诊断与互锁）、app（启动与调度），每层就近存放头文件。tests、tools、cmake 分别存放测试、脚本和工具链。build 仅存本地生成物与依赖 |
 | [software/imx6ull](../../software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
 | structure | 生成器、stl、drawings、v0.18 试配说明与打印包 |
 
@@ -97,4 +98,4 @@ flowchart TD
 
 ## 7. 硬件执行入口
 
-[03 采购及装配](../hardware/plan_step3.md) → [Rev B 接线](../hardware/wiring_diagram.md) → [04A](../hardware/plan_step6.md)。旧 D18 直插、旧 M2 孔图和单 HX711 不再用于执行。电气与结构版本分别管理，任一接口变更均需重查电平、机械净空和线束方向。
+[03 采购及装配](../hardware/plan_step3.md) → [Rev B 接线](../hardware/wiring_diagram.md) → [04A](../software/plan_step6.md)。旧 D18 直插、旧 M2 孔图和单 HX711 不再用于执行。电气与结构版本分别管理，任一接口变更均需重查电平、机械净空和线束方向。
