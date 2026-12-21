@@ -85,7 +85,7 @@ flowchart TD
 
 | 位置 | 落位规则 |
 |---|---|
-| 根级 | README、[AGENTS.md](../../AGENTS.md)、依赖和工具配置 |
+| 根级 | README、[AGENTS.md](../../AGENTS.md)、[Python 依赖](../../requirements.txt)和工具配置 |
 | [.codex/rules](../../.codex/rules/) | 共享协作规则由根级 `AGENTS.md` 索引。`.codex/plans/` 中的本地计划不入库 |
 | docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与台架试验、结构沿革。docs 根级保留[开发进展与文档索引](../README.md)和 14 最终报告 |
 | [docs/software](../software/README.md) | 04A 固件、04B Linux 工具、04C 通信联调的开发计划与软件构建记录 |
@@ -93,7 +93,7 @@ flowchart TD
 | hardware | Rev B 原理图、PCB、网表、板级检查脚本与制板包位于 base_board |
 | [software/stm32f411](../../software/stm32f411/) | [F411 工程](../software/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。手写代码分为 driver（驱动与解码）、middleware（诊断与互锁）、app（启动与调度），每层就近存放头文件。tests、tools、cmake 分别存放测试、脚本和工具链。build 仅存本地生成物与依赖 |
 | [software/imx6ull](../../software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
-| structure | 生成器、stl、drawings、v0.18 试配说明与打印包 |
+| structure | 生成器、stl、drawings、v0.18 试配说明与打印包。旧孔图与初版传动图归 [drawings/legacy](../../structure/drawings/legacy/) |
 
 软件子目录按 D28 管理。共享内核物理位置由 06 明确，只维护一个源码副本。目录调整按[文件归位规则](../../.codex/rules/repo-structure/RULE.md)执行。
 

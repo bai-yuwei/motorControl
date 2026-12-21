@@ -1,6 +1,6 @@
 # 关节结构与试配
 
-当前按 [v0.18](../../structure/control_review.md)、[测力试配](../../structure/force_sensors.md)、[M2 孔图](../../structure/base_plate_review.md)及[打印说明](../../structure/print_notes.md)执行。历史几何、购物车和装配示意仅用于追溯。
+当前按 [v0.18](../../structure/control_review.md)、[测力试配](../../structure/force_sensors.md)、[M2 孔图](../../structure/base_plate_review.md)及[打印说明](../../structure/print_notes.md)执行。[v0.9 修订记录](structure_revision_v0_9.md)、[旧图](../../structure/drawings/legacy/)及历史购物车仅用于追溯。
 
 <details>
 <summary>历史资料（原选型与修订过程，禁止用于当前执行）</summary>
@@ -28,7 +28,7 @@
 
 结构示意见下图（`structure/drawings/`，矢量原图同名 .svg）。**注：2D 侧视示意图为 D19 前初版**（拉伸弹簧、625ZZ、AS5600 独立托板等元素已被 D19 各版取代），**当前权威装配关系以 3D 装配图与 `gen_print_parts.py` 注释为准**：
 
-![单腱鞘腱传动关节结构示意图（初版，已过时）](../../structure/drawings/tendon_schematic.png)
+![单腱鞘腱传动关节结构示意图（初版，已过时）](../../structure/drawings/legacy/tendon_schematic.png)
 
 ![整机 3D 装配示意（D19 v0.11，θ=45°，打印件按 STL 实几何）](../../structure/drawings/assembly_3d_iso.png)
 

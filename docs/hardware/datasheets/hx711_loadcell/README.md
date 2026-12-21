@@ -1,4 +1,10 @@
-# HX711 + 10 kg 悬臂梁称重传感器资料（E5）
+# HX711 与称重梁资料
+
+v0.18 的 E5 使用 5 kg 梁，E6 使用 TAL221 1 kg。见[试配与标定](../../../../structure/force_sensors.md)及 [Rev B 接线表](../../wiring_diagram.md)。下方的 10 kg 方案仅供追溯。
+
+[尺寸与参数](spec_dimensions.png) · [安装侧视图](mount_side.png) · [电桥原理](bridge_schematic.png) · [模块连线](wiring_bridge.jpg)
+
+## 历史选型（E5，10 kg）
 
 > 来源：明武量子商品页接线说明图（用户提供，2026-12-12 入库）；外形尺寸与完整技术参数补充自用户 2026-12-13 下载的「压力传感器资料包20200530（信泰微）.zip」（已归档关键图：`spec_dimensions.png` 外形+参数表、`mount_side.png` 侧视安装、`bridge_schematic.png` 电桥原理与色标、`wiring_bridge.jpg` 模块连线）。
 > **量程定档（2026-12-13 用户拍板）**：由 5 kg 档**直接改 10 kg 档**，不再"到货实测峰值再定"——核算见文末；10 kg 档孔位/灵敏度与 5 kg 档相同（梁宽 10 kg 档约 12.7–13.5 mm，到货核对），支架/底板零改动，仅 SKU 换档。

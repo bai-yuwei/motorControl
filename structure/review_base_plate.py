@@ -135,7 +135,7 @@ def check_boards(groups, holes):
 
 def check(holes, posts):
     # 旧图的比例仅用于还原旧孔心。不能把带标注的 SVG 直接当作刀路。
-    root = ET.parse(OUT / 'base_plate_layout.svg')
+    root = ET.parse(OUT / 'legacy' / 'base_plate_layout.svg')
     old = {(round((float(e.get('cx'))-40)/2.8, 2), round((630-float(e.get('cy')))/2.8, 2))
            for e in root.findall('.//{*}circle') if e.get('r') == '4.5'}
     assert len(old) == 30 and {(x, y) for _, x, y in holes} <= old
@@ -408,7 +408,7 @@ def templates(holes, posts):
 <text x="0" y="0" transform="translate(17 188) rotate(-90)" text-anchor="middle">100 mm</text>
 <text x="25" y="277">确认 E1 螺钉入槽、绳轮对线，E2 四孔同心且隔离柱不碰散热片。</text>
 </g></svg>'''
-    (OUT / 'base_plate_fit_A4.svg').write_text(a4, encoding='utf8')
+    (OUT / 'base_plate_a4_template.svg').write_text(a4, encoding='utf8')
 
 
 if __name__ == '__main__':

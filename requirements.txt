@@ -1,5 +1,10 @@
-# 阶段一（仿真）Python 依赖，Python 3.11+，Windows 原生
+# Python 3.11+，Windows 原生
+# 仿真、绘图与测试
 numpy>=1.26
 scipy>=1.11
 matplotlib>=3.8
 pytest>=8.0
+
+# 机械结构重建与几何复核
+manifold3d>=4.0.0
+trimesh>=5.2.5

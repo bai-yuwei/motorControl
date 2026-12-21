@@ -42,12 +42,13 @@
 在仓库根目录使用 Python 3.11+ 及 [requirements.txt](requirements.txt)。以下命令不连接硬件。
 
 ```powershell
+python -m pip install -r requirements.txt
 python -B hardware/base_board/validate_design.py
 python -B -m pytest sims/tests -q
 python -B -m sims.host.rig_check
 ```
 
-按压演示可追加 `--csv press.csv` 导出模型结果。该脚本读取仿真真值切换占空比，不能作为实机控制器或正式对拍基线。
+按压演示可追加 `--csv sims/results/press.csv` 导出模型结果。该脚本读取仿真真值切换占空比，不能作为实机控制器或正式对拍基线。
 
 ## 仓库与工具
 
@@ -56,11 +57,11 @@ python -B -m sims.host.rig_check
 | [AGENTS.md](AGENTS.md) 与 [.codex/rules](.codex/rules/) | Codex 项目入口，按任务查阅编码、目录和决策规则 |
 | [docs/common](docs/common/) | 架构、设计决策、跨阶段验收 |
 | [docs/sim](docs/sim/) 与 [sims](sims/) | 模型、宿主、单测、参数及场景。生成结果放 sims/results，忽略入库 |
-| [docs/hardware](docs/hardware/) | 电气、接线、装配、校准与台架试验 |
+| [docs/hardware](docs/hardware/) | [器件资料](docs/hardware/datasheets/README.md)、[接线](docs/hardware/wiring_diagram.md)、[装配](docs/hardware/plan_step3.md)、校准与台架试验 |
 | [docs/software](docs/software/README.md) | STM32 固件、i.MX6ULL Linux 工具、通信联调与软件构建记录 |
 | [hardware](hardware/) | [Rev B 主板](hardware/base_board/)的原理图、PCB、网表、检查脚本与制板包 |
 | [software/stm32f411](software/stm32f411/) | [CubeMX 配置](software/stm32f411/f411.ioc)与 CMake 入口。[驱动](software/stm32f411/driver/)、[中间件](software/stm32f411/middleware/)和[应用](software/stm32f411/app/)各自存放源码与头文件，测试在 tests，工具在 tools，工具链在 cmake。详见[构建说明](docs/software/f411_build.md) |
 | [software/imx6ull](software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 
-F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建另见 [结构依赖](structure/requirements.txt)。
+F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建使用根目录的同一份依赖，步骤见 [v0.18 复现说明](structure/control_review.md)。

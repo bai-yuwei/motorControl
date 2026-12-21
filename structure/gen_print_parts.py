@@ -2,7 +2,7 @@
 """
 dc-servo-lab 关节机构定制打印件生成器（D19 v0.12）
 依据：docs/structure/structure_design.md §0.2 腱鞘传动结构 + KP08 标准件实测尺寸
-      + docs/structure/structure_revision_v0.9.md（v0.9 修订）。
+      + docs/structure/structure_revision_v0_9.md（v0.9 修订）。
 原则：精密配合（轴承孔）全部交给 KP08 标准件；打印件只开螺栓孔/热熔螺母孔并留装配间隙。
 输出：structure/stl/*.stl（二进制 STL，单位 mm，Z 轴朝上，底面 Z=0 贴打印床）。
 
@@ -14,7 +14,7 @@ v0.8（2026-12-14 走线导轮化）：柱头敞口槽嵌 623ZZ 导轮 + 摆杆�
 
 v0.9（2026-12-15 复核修订）：鞘管改 F46/PFA 2×1.2、系绳孔改沿局部 X、
   平台真鞘管孔、扭簧耳板加强、顶丝孔钻通、锄脚抬高、张力传感器方案 A、
-  走线 S 弧 R≈30、装配定位修正（清单见 structure_revision_v0.9.md）。
+  走线 S 弧 R≈30、装配定位修正（清单见 structure_revision_v0_9.md）。
 
 v0.10（2026-12-15，用户拍板「方案 B」：锄头状盖框 + 中空载物台 + 压板）：
   复核撞出三条硬约束，据此定形——

@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """
+旧图仅供比对。Rev B 试配图由 review_base_plate.py 生成。
 dc-servo-lab M2 底板布局出图器（D19 v0.11，计划第 5 条「出图脚本化」）
 孔位唯一事实源 = gen_print_parts.py 常量（本脚本不手抄任何坐标）。
 底板 300×200×5 亚克力；**板坐标 = 臂系全局 + (190, 100)**（v0.11 整机西移后关节轴心落板中心附近，
   载物台 x[236,294] 完整落板；原 v0.10 板坐标变换 +220 作废）。
-输出：structure/drawings/base_plate_layout.svg / .png（比例 2.8 px/mm）
+输出：structure/drawings/legacy/base_plate_layout.svg / .png（比例 2.8 px/mm）
 自检：①孔全在板内且边距 ≥8 ②孔位/干涉区与打印件 footprint 一致（模型坐标反算）
       ③孔表计数 = 生成计数（杜绝手抄漂移）。
 """
@@ -17,7 +18,7 @@ PX, PY = 300.0, 200.0         # 板幅面
 R_M3 = 1.6 * S                # v0.12：M3 通孔真实物理半径 Ø3.2 → 4.48 px（原 r=5px=Ø3.57 图文不符）
 R_DC = 4.0 * S                # DC 过孔真实物理半径 Ø8 → 11.2 px
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "drawings")
+OUT = os.path.join(HERE, "drawings", "legacy")
 
 def px(x, y):                 # 板坐标 (0..300, 0..200, y 向上) → SVG
     return OX + S * x, OY + S * (PY - y)

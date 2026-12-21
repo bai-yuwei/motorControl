@@ -32,6 +32,6 @@
 |---|---|---|
 | [总体设计](common/architecture.md) | 系统分工、[设计决策](common/design_decisions.md)和验收方法 | 补齐实测限值、板号、固件版本和结果索引 |
 | [仿真](sim/plan_step2.md) | Python 对象模型、按压演示和回归测试 | 用实测数据复核转速、摩擦、接触和传感器模型 |
-| [电气](hardware/plan_step3.md) | [Rev B 原理图、PCB、网表和检查脚本](../hardware/base_board/) | 样板供电、温升、纹波、反灌和独立断能验证 |
+| [电气](hardware/plan_step3.md) | [Rev B 原理图、PCB、网表和检查脚本](../hardware/base_board/README.md)、[器件资料](hardware/datasheets/README.md) | 样板供电、温升、纹波、反灌和独立断能验证 |
 | [机械](structure/structure_design.md) | [v0.18 单关节机构](../structure/control_review.md)与[底板试配方案](../structure/base_plate_review.md) | 实物核对孔位、绳路、止挡、行程和测力件安装 |
 | [后续试验与交付](hardware/plan_trials.md) | 已规划真机分阶段验收方法 | 09–14 的闭环试验、精细辨识、控制对比、可靠性、联网和最终复现报告 |
