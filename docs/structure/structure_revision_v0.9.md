@@ -251,8 +251,7 @@ for yy in (2.0, 14.0):
 2. 改 `structure/export_assembly.py`（§3）→ 运行，重出 `assembly_preview.stl` + 3 张渲染图；
 3. 改 `structure/drawings/base_plate_layout.svg`（§4）→ 重渲染 PNG；
 4. 回写文档（§5）：`structure_design.md`、`plan_step3.md`、`design_decisions.md`（D19 v0.9）；
-5. 更新采购档案（§7）：`purchase_records.md` + `purchase_list.xlsx`；
-6. 按 `git-commit` 技能模板提交（`[type](scope): subject`，简体中文）。
+5. 更新采购档案（§7）：`purchase_records.md` + `purchase_list.xlsx`。
 
 ### 9.2 验证命令
 

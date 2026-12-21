@@ -85,7 +85,8 @@ flowchart TD
 
 | 位置 | 落位规则 |
 |---|---|
-| 根级 | README、CODEBUDDY、依赖和工具配置 |
+| 根级 | README、[AGENTS.md](../../AGENTS.md)、依赖和工具配置 |
+| [.codex/rules](../../.codex/rules/) | 共享协作规则由根级 `AGENTS.md` 索引。`.codex/plans/` 中的本地计划不入库 |
 | docs/common、sim、hardware、structure | 跨阶段决策与验收、仿真与控制计划、电气与台架试验、结构沿革。docs 根级保留[开发进展与文档索引](../README.md)和 14 最终报告 |
 | [docs/software](../software/README.md) | 04A 固件、04B Linux 工具、04C 通信联调的开发计划与软件构建记录 |
 | sims/plant、host、tests、params、results | 对象与 elements、宿主与分析、pytest、权威参数与 scenarios、本地生成结果 |
@@ -94,7 +95,7 @@ flowchart TD
 | [software/imx6ull](../../software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
 | structure | 生成器、stl、drawings、v0.18 试配说明与打印包 |
 
-软件子目录按 D28 管理。共享内核物理位置由 06 明确，只维护一个源码副本。新目录按 [协作规则](../../CODEBUDDY.md) 登记。
+软件子目录按 D28 管理。共享内核物理位置由 06 明确，只维护一个源码副本。目录调整按[文件归位规则](../../.codex/rules/repo-structure/RULE.md)执行。
 
 ## 7. 硬件执行入口
 

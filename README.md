@@ -53,6 +53,7 @@ python -B -m sims.host.rig_check
 
 | 路径 | 用途 |
 |---|---|
+| [AGENTS.md](AGENTS.md) 与 [.codex/rules](.codex/rules/) | Codex 项目入口，按任务查阅编码、目录和决策规则 |
 | [docs/common](docs/common/) | 架构、设计决策、跨阶段验收 |
 | [docs/sim](docs/sim/) 与 [sims](sims/) | 模型、宿主、单测、参数及场景。生成结果放 sims/results，忽略入库 |
 | [docs/hardware](docs/hardware/) | 电气、接线、装配、校准与台架试验 |
@@ -62,4 +63,4 @@ python -B -m sims.host.rig_check
 | [software/imx6ull](software/imx6ull/) | 04B Linux 主机工具，当前仅占位 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 
-F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建另见 [结构依赖](structure/requirements.txt)。协作规则见 [CODEBUDDY.md](CODEBUDDY.md)。
+F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建另见 [结构依赖](structure/requirements.txt)。

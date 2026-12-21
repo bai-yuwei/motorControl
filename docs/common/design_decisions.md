@@ -2,9 +2,9 @@
 
 > **单关节试制 v0.18**　[当前装配、仿真与验收基线](../../structure/control_review.md)。E5 采用 5 kg 梁和导轮，E6 采用夹纸台下 TAL221 1 kg，双 HX711 独立采样。旧版 FSR、10 kg、夹具与固定力臂参数仅供追溯。
 
-- 状态为 **v2.7**。D28 已修订 F411 工程分层。D12、D27、D28 已同步软件文档目录。D28 明确板级工程归属和软件子目录。D24–D27 于 2026-12-20 修订项目规划。以下为执行依据，旧版记录保留原编号，冲突处按最新修订执行。
+- 状态为 **v2.8**。D11 v0.9 登记 Codex 协作规则及目录变更流程。D28 已修订 F411 工程分层。D12、D27、D28 已同步软件文档目录。D28 明确板级工程归属和软件子目录。D24–D27 于 2026-12-20 修订项目规划。以下为执行依据，旧版记录保留原编号，冲突处按最新修订执行。
 - 入口为[路线图](../../README.md)、[架构与旧编号对照](architecture.md)、[验收矩阵](acceptance.md)。D18 的直插方案已由 D22 取代，D14/D15/D19 的器件、几何和建模假设按 D24、D26 修订。D23 仅覆盖 F411 工具链。
-- 规划已采纳。涉及实际接口字节布局、运行参数、硬件变更和新目录的细节仍按文末清单确认。本文不授予上电、运动或发单许可。
+- 规划已采纳。涉及实际接口字节布局、运行参数、硬件变更和关键模块归属的细节仍按文末清单确认。本文不授予上电、运动或发单许可。
 
 ## 1. 已决决策
 
@@ -61,11 +61,12 @@
 
 ### D11 顶层目录结构（用户定稿）
 - 顶层功能目录：docs/（文档）、sims/（仿真）、hardware/（板级硬件工程）、software/（F411 固件和 6ULL 工具）、structure/（自研结构件）；根级工程文件：README.md、.gitignore、requirements.txt（阶段一 Python 依赖入口）。
+- v0.9 将项目协作入口改为根级 `AGENTS.md`，由它指引 Codex 读取 `.codex/rules/` 中的 Markdown 规则。`.codex/plans/` 仅保留本地计划，五个功能目录不变。仅改目录名无法让 Codex 发现规则。顶层目录变更和重大架构调整先记录决策并经用户确认。既有职责内的子目录可直接调整，只同步受影响的文档和引用，避免为局部改动重复审批或维护多份目录树。
 - v0.8（D28）将两端软件归入 `software/`，板级工程归入 `hardware/`。阶段一仿真侧工作位于 sims/。
 - 二级目录设计整体后置：算法核心、测试、第三方库、参数与场景数据的物理位置在任务②/③/⑤规划时确定；本决策只锁定顶层，不预设任何二级结构。
 - data/、logs/ 等运行输出不入库（.gitignore 已排除）。
 - 修订（v0.3）：顶层结构不变；docs/ 与 sims/ 的二级布局由 D12 定稿，原「任务②/③/⑤分摊」口径中 docs/ 与 sims/ 部分在任务②一次定稿。
-- 修订（v0.4，步骤③ 3.2，2026-12-12 定稿；**同日 v0.5 撤销**）：曾新增顶层 `hardware/` 功能目录承载 KiCad 工程；因放弃定制 PCB 方案（见 D18 v0.3 撤销），本修订**作废**，顶层维持三功能目录（docs/sims/firmware）。相关规范（CODEBUDDY.md 约束 1、architecture §6、README 结构表、repo-structure/RULE.mdc）已同步回退。
+- 修订（v0.4，步骤③ 3.2，2026-12-12 定稿；**同日 v0.5 撤销**）：曾新增顶层 `hardware/` 功能目录承载 KiCad 工程；因放弃定制 PCB 方案（见 D18 v0.3 撤销），本修订**作废**，顶层维持三功能目录（docs/sims/firmware）。相关规范（当时协作规范中的目录约束、architecture §6、README 结构表、文件归位规则）已同步回退。
 - 修订（v0.6，步骤③ 3.3，2026-12-13，用户指令）：新增顶层功能目录 **`structure/`**（自研机械结构件设计文件与 STL 产物，见 D20）；顶层为四功能目录 **docs/、sims/、firmware/、structure/**。
 - 历史修订（v0.7，步骤③ 3.3，2026-12-13，代码归属已由 D28 修订，见 D21）：顶层 `firmware/` 拆分为 **`hardware/`（F411 实时层代码）+ `software/`（6ULL 工具层代码）** 两目录；顶层为五功能目录 **docs/、sims/、hardware/、software/、structure/**（注：此 `hardware/` 为阶段二目标机代码目录，与 v0.5 撤销的 KiCad 工程 `hardware/`、文档目录 `docs/hardware/` 语义不同，不复用旧路径内容）。
 
@@ -306,7 +307,7 @@
   - 后续自研机械结构件（改件、新件、夹具等）的设计脚本与产物一律归本目录；开源参考包 zip 仍不入库（.gitignore 排除），说明性文档仍归 `docs/hardware/`（本目录只放设计文件与产物，不放 .md）。
 - 理由：结构件设计文件是可再生成产物的**工程代码**（等同 sims/ 的脚本+产物关系），不属于文档；单列顶层目录使「自研机械」职能边界清晰，且为后续结构迭代（3.4 装配校核后改孔重打）留出落位；D12 v0.4 的 docs/ 例外随之撤销，docs/ 恢复纯文档定位。
 - 被拒备选：① 放 `firmware/`（语义为「目标机代码」，机械结构件混入破坏其定义）；② 维持 `docs/hardware/stl/`（用户明确否决，且代码入 docs 违反归位纪律）；③ 并入 `sims/`（sims 专指阶段一仿真，职责混淆）。
-- 同步修订：D11 顶层结构四目录（docs/sims/firmware/structure）、D12 回退 v0.4（撤销 docs/hardware/stl/ 登记）、architecture.md §6 目录树、README 仓库结构表、repo-structure 归位表、CODEBUDDY.md 硬性约束 1、D19 路径引用、`plan_step3.md`/`hardware_design.md`/`purchase_records.md`/`purchase_list.xlsx` 中 STL 路径。
+- 同步修订：D11 顶层结构四目录（docs/sims/firmware/structure）、D12 回退 v0.4（撤销 docs/hardware/stl/ 登记）、architecture.md §6 目录树、README 仓库结构表、repo-structure 归位表、当时协作规范中的目录约束、D19 路径引用、`plan_step3.md`/`hardware_design.md`/`purchase_records.md`/`purchase_list.xlsx` 中 STL 路径。
 - 状态：**已定稿（用户指令即确认）**；目录落地与全部引用改写在本次变更内完成。
 
 ### D21 目录重构：docs/structure 文档拆分 + firmware 拆 hardware/software（步骤③ 3.3，用户 2026-12-13 指令定稿）
@@ -315,11 +316,11 @@
 - 决策：
   1. **新增 `docs/structure/`**（阶段二结构文档目录，与 docs/hardware 电气文档并列）：`hardware_design.md` §0.1 传动结构决策记录、§0.2 结构组成与可视化、§0.3 腱鞘传动件采购清单整体迁出为 **`docs/structure/structure_design.md`**（关节机构结构设计文档，含结构件与电气侧接口约定附录）；`hardware_design.md` 保留电气选型/候选对比/需求约束/电气信号链/标称参数表/评判体系/MCU 算力等电气与总体内容（§0.2 传动结构行改指向结构文档）。
   2. **顶层 firmware/ 拆分（历史记录，代码归属按 D28 执行）**：`firmware/`（原仅 .gitkeep 占位，无代码迁移负担）删除，新建顶层 **`hardware/`**（F411 实时层：裸机固件、驱动、时序、安全）与 **`software/`**（6ULL 工具层：上位机、数据记录、调参、对拍工具）两目录，各含 .gitkeep 占位；二级布局仍后置任务⑥定稿。
-  3. 交叉引用全量改写：`hardware_design.md §0.2/§0.3` → `structure_design.md §0.2/§0.3`；`firmware/` → `hardware/ + software/`（涉及 D10/D11、architecture §6、README 结构表、CODEBUDDY.md 约束 1、repo-structure 归位表、plan_step3 纪律段、datasheets 引用）。
+  3. 交叉引用全量改写：`hardware_design.md §0.2/§0.3` → `structure_design.md §0.2/§0.3`；`firmware/` → `hardware/ + software/`（涉及 D10/D11、architecture §6、README 结构表、当时协作规范中的目录约束、repo-structure 归位表、plan_step3 纪律段、datasheets 引用）。
 - 理由：结构文档与电气文档职责分离，与顶层 `structure/`（设计文件/产物）形成「文档在 docs/structure、工程在 structure/」对称；firmware 单目录混放实时层与工具层两类目标机代码，按运行平台（MCU vs ARM Linux）拆分边界更清晰，符合 D10「实时层/工具层」既有分层。
 - 被拒备选：① 结构文档留在 docs/hardware（用户明确要求单列，且与电气文档职责混淆）；② 顶层保留 firmware 仅在其下分 hardware/software 二级（用户明确要顶层两目录，且 firmware 名与「硬件」语义易与顶层 hardware/ 冲突）；③ hardware_design 不拆只加索引（拆分更彻底，避免单文档跨职责）。
 - 命名说明：顶层 `hardware/` 为阶段二**目标机代码目录**，与 D11 v0.5 撤销的 KiCad 工程 `hardware/`（已删）、文档目录 `docs/hardware/`（电气文档）三者路径/语义各不同，不冲突。
-- 同步修订：D11 v0.7（顶层六目录）、D12（docs/ 二级新增 structure/）、architecture §6 目录树、README 仓库结构表、repo-structure 归位表、CODEBUDDY.md 硬性约束 1、hardware_design.md 与 structure_design.md 互引、plan_step3.md 引用。
+- 同步修订：D11 v0.7（顶层六目录）、D12（docs/ 二级新增 structure/）、architecture §6 目录树、README 仓库结构表、repo-structure 归位表、当时协作规范中的目录约束、hardware_design.md 与 structure_design.md 互引、plan_step3.md 引用。
 - 状态：**已定稿（用户指令即确认）**；目录落地、文档拆分与全部引用改写在本次变更内完成。
 
 ### D22 STM32 核心板底板恢复设计（2026-12-17，用户确认）

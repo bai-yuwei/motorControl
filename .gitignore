@@ -46,9 +46,9 @@ logs/
 *.log
 sims/results/
 
-# CodeBuddy：内部产物（规划管理文件）不入库；rules 规范纳入版本控制，随库共享
-.codebuddy/*
-!.codebuddy/rules
+# Codex 仅共享项目规则，本地计划和个人配置不入库
+/.codex/*
+!/.codex/rules/
 
 # OS
 Thumbs.db
