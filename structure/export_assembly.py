@@ -54,6 +54,12 @@ ROPE_Y, WHEEL_X, WHEEL_Z, WHEEL_R = P.ROPE_Y, P.WHEEL_X, P.WHEEL_Z, P.WHEEL_R
 TAB_LX, TAB_LY = P.TAB_LX, P.TAB_LY
 SHEATH_R = P.SHEATH_OD / 2.0      # 鞘管外半径（2×1.2 → 1.0）
 MOTOR_X, MOTOR_Z = -135.0, 26.5   # 电机轴心（臂系；v0.11 整机渲染均在臂系，底板相对西移 AXIS_X）
+PLATE_ORIGIN = (190, 100)
+PLATE_T = 5.0
+FEET_XY = [(x, y) for x in (10, 290) for y in (10, 190)]  # 板坐标
+FOOT_D, FOOT_H, FOOT_THREAD = 16., 10., 5.
+FOOT_SCREW, WASHER_T, CLEAR_D = 10., .5, 3.4
+TABLE_Z = -PLATE_T - FOOT_H
 ARM_PRINT_SHIFT = np.array([P.HUB_D/2, 0.0, P.ARM_PRINT_Z])     # 摆杆建模系平移，送印包另行定向
 def load_stl(name):
     with open(os.path.join(STL, name), 'rb') as f:
@@ -159,11 +165,36 @@ PARTS = [
     ("pulley.stl",             rot_mat(rx=90), PULLEY_POS, "#d35400"),
 ]
 
+def mesh(obj):
+    m = obj.to_mesh()
+    return m.vert_properties[m.tri_verts].astype(float)
+
+
+def base_support():
+    """M11 采购件。预览只在机脚处开孔，螺纹用公称直径表示。"""
+    ox, oy = PLATE_ORIGIN
+    plate = P.box(300, 200, PLATE_T).translate([-ox, -oy, -PLATE_T])
+    engagement = FOOT_SCREW - PLATE_T - WASHER_T
+    assert 0 < engagement < FOOT_THREAD < FOOT_H
+    assert len(set(FEET_XY)) == 4
+    hardware = []
+    for u, v in FEET_XY:
+        assert min(u, 300-u, v, 200-v) > FOOT_D/2
+        x, y = u-ox, v-oy
+        def cylinder(z0, z1, r):
+            return P.hole_v(x, y, z0, z1, r)
+        plate -= cylinder(-PLATE_T-1, 1, CLEAR_D/2)
+        foot = cylinder(TABLE_Z, -PLATE_T, FOOT_D/2) - cylinder(-PLATE_T-FOOT_THREAD, 0, 1.5)
+        washer = cylinder(0, WASHER_T, 3.5) - cylinder(-1, 1, 1.6)
+        bolt = cylinder(WASHER_T-FOOT_SCREW, WASHER_T, 1.5) + cylinder(WASHER_T, WASHER_T+3, 2.75)
+        hardware.extend([("M11 橡胶机脚", mesh(foot), "#384854"),
+                         ("M11 平垫", mesh(washer), "#92a5b3"),
+                         ("M11 M3×10", mesh(bolt), "#596f81")])
+    return [("底板 M2 亚克力 300×200×5", mesh(plate), "#aeb6bf"), *hardware]
+
+
 def build_groups():
-    g = []
-    # 底板（亚克力 300×200×5；v0.11 整机相对底板西移 30 → 臂系里板占 x[−190,110]；
-    #   板坐标 = 臂系 + 190）
-    g.append(("底板 M2 亚克力 300×200×5", box_tris(-190,110,-100,100,-5,0), "#aeb6bf"))
+    g = base_support()
     # 电机（横放：轴线沿 Y，平行关节轴、垂直摆动面；轴心 (x=-135, z=26.5)）
     mot = tube_tris((MOTOR_X,-63,MOTOR_Z), (MOTOR_X,-33,MOTOR_Z), 18.5, 28)
     mot = np.vstack([mot, tube_tris((MOTOR_X,-33,MOTOR_Z), (MOTOR_X,-27,MOTOR_Z), 16.0, 28)])
@@ -194,9 +225,6 @@ def build_groups():
         z=P.PAPER_Z+P.CF_T
         g.append(("固定框 M3×14",np.vstack([tube_tris((x,y,z-14),(x,y,z),1.5),
                   tube_tris((x,y,z),(x,y,z+3),2.8)]),"#95a5a6"))
-    def mesh(obj):
-        m=obj.to_mesh()
-        return m.vert_properties[m.tri_verts].astype(float)
     hx,hy,hz=P.HOOK_XYZ
     g.append(("E5 悬臂梁",mesh(P.e5_beam()),"#f39c12"))
     g.append(("E5 槽套",mesh(P.e5_wheel()),"#148f77"))
@@ -265,28 +293,24 @@ def render(groups, fname, elev, azim, title, alpha_map=None):
         fc = np.clip(rgb[None, :] * inten[:, None], 0, 1)
         fc = np.hstack([fc, np.full((len(fc), 1), alpha)])
         ax.add_collection3d(Poly3DCollection(tris, facecolors=fc, edgecolors='none'))
-    a = math.radians(THETA)
-    tip = (80*math.sin(a), 0, 75+80*math.cos(a))
-    ax.text(MOTOR_X, -45, 52, "E1 电机（横放）", color="#2e86c1", fontsize=10, ha='center')
-    ax.text(MOTOR_X, -13, 12, "绳轮 y[-14,-6]", color="#d35400", fontsize=10, ha='center')
-    ax.text(0, 0, 100, "关节轴 z=75\nKP08×2+φ8轴", color="#1c2833", fontsize=9, ha='center')
-    ax.text(tip[0]-10, 0, tip[2]+16, "一体圆头摆杆 θ=%d°" % THETA, color="#ca6f1e", fontsize=10, ha='center')
-    ax.text(96, 20, 96, "固定夹纸框\n窗口 36×34", color="#e67e22", fontsize=9)
-    ax.text(110, 0, 60, "浮动夹纸台\n下方 E6 测反力", color="#8e44ad", fontsize=10)
-    ax.text(96, -30, 112, "固定下承框", color="#9b59b6", fontsize=9, ha='center')
-    ax.text(-78, -10, 46, "鞘管卡箍×2\n(孔 z=33)", color="#16a085", fontsize=9, ha='center')
-    ax.text(72, -46, 142, "导轮立柱\n623ZZ", color="#5d6d7e", fontsize=9, ha='center')
-    ax.text(30, -10, 140, "腱绳绕轮→系绳耳", color="#e74c3c", fontsize=9, ha='center')
-    ax.text(-70, -26, 80, "鞘管 2×1.2：z33→S弧R30→z121.2", color="#8e44ad", fontsize=9)
-    ax.text(18, 20, 60, "扭簧(轴装)", color="#c0392b", fontsize=9)
-    ax.text(66, 55, 78, "AS5600\n沉腔", color="#27ae60", fontsize=9)
-    ax.text(-100, 30, 52, "E5 安装待实测\n(仅示意)", color="#f39c12", fontsize=9, ha='center')
-    ax.set_xlim(-225, 130); ax.set_ylim(-105, 105); ax.set_zlim(-8, 165)
-    ax.set_box_aspect((355, 210, 173))
+    ax.set_xlim(-225, 130); ax.set_ylim(-105, 105); ax.set_zlim(TABLE_Z-5, 165)
+    ax.set_box_aspect((355, 210, 170-TABLE_Z))
     ax.view_init(elev=elev, azim=azim)
     ax.set_axis_off()
-    ax.set_title(title, fontsize=13)
-    fig.savefig(os.path.join(OUT, fname), dpi=160, bbox_inches='tight')
+    # 图例避开模型，保留板下四个支撑的可见轮廓。
+    side = azim == -90
+    top, bottom = (.78, .18) if side else (.74, .07)
+    fig.text(.51, top, title, ha="center", va="top", fontsize=14, color="#18384c")
+    legend = [("E1 电机", "#236899"), ("E5 测力", "#a85512"),
+              ("鞘管卡箍", "#087860"), ("门架与导轮", "#324c63"),
+              ("E6 浮台", "#774098"), ("M11 机脚", "#303940")]
+    for x, (text, color) in zip(np.linspace(.25, .77, len(legend)), legend):
+        fig.text(x, bottom+.035, text, ha="center", color=color, fontsize=10, weight="bold")
+    fig.text(.51, bottom, "机脚固定顺序（从上到下）    M3×10 圆柱头螺丝    /    0.5 mm 平垫    /    5 mm 亚克力板    /    10 mm 橡胶机脚",
+             ha="center", fontsize=10, color="#364e60")
+    from matplotlib.transforms import Bbox
+    crop = Bbox.from_extents(1.25, 10*bottom-.18, 13.1, 10*top+.15)
+    fig.savefig(os.path.join(OUT, fname), dpi=140, bbox_inches=crop)
     plt.close(fig)
     print("渲染:", fname)
 
@@ -382,11 +406,9 @@ if __name__ == "__main__":
             "试样": 0.75, "底板 M2 亚克力 300×200×5": 0.18,
             "门架 joint_frame": 0.42}
     render(groups, "assembly_3d_iso.png", 30, -64,
-           "单腱鞘腱关节 · 整机装配 3D（D19 v0.18，θ=45° 按压位）\n"
-           "固定夹纸框 + 中空载物台 + 固定下承框 ｜ 导轮立柱 ｜ 传感器支座打印件\n"
-           "★ 交互查看：Windows「3D 查看器」/3dviewer.net 打开 structure/drawings/assembly_preview.stl",
+           "v0.18 机械装配    /    摆杆 45°    /    M2 底板下装 4 个 M11 防滑机脚 Ø16×10 mm",
            alpha_map=semi)
     render(groups, "assembly_3d_side.png", 10, -90,
-           "整机装配 3D · 侧视（v0.12：绳轮切线 z33→传感器挂绳孔→卡箍→S弧R30→z121.2 出口座→绕导轮槽套→系绳耳；窗口 36×34）",
+           "整机侧视  /  M11 防滑机脚 ×4    底板下表面 z = −5 mm    桌面 z = −15 mm",
            alpha_map={"底板 M2 亚克力 300×200×5": 0.25})
     render_detail(groups, "assembly_detail_wheel.png")

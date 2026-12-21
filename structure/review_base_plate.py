@@ -17,10 +17,10 @@ from matplotlib.patches import Circle, Rectangle, FancyBboxPatch
 ROOT = Path(__file__).resolve().parent
 FAB = ROOT.parent / 'hardware/base_board/fabrication'
 OUT = ROOT / 'drawings'
-OFFSET = np.array([190., 100.])
+OFFSET = np.array(A.PLATE_ORIGIN)
 PCB = (33, 112, 100, 80)  # 俯视，元件面朝上，原图旋转 180°
 HEIGHT = 40
-DIAM = 3.4  # 亚克力建议成品孔径，PCB 保持 Ø3.2
+DIAM = A.CLEAR_D  # 亚克力建议成品孔径，PCB 保持 Ø3.2
 # E1 输出轴朝 +Y。支架外立面 Y=81，底脚从 Y=41 起，第一排距自由端 8。
 BRACKET = (A.MOTOR_X+OFFSET[0]-20, 41, 40, 40)
 SLOTS = [('E1 支架', BRACKET[0]+x, BRACKET[1]+y) for x in (5, 35) for y in (8, 32)]
@@ -121,6 +121,22 @@ def check(holes, posts):
     gap = float('inf')
     groups = A.build_groups()
     assert '底板' in groups[0][0]
+    # 只有四个橡胶底面可以落桌。检查预览未建模的底部紧固件尺寸链。
+    supports = []
+    for name, tri, _ in groups:
+        bottom = tri[..., 2].min()
+        if name == 'M11 橡胶机脚':
+            assert np.isclose(bottom, A.TABLE_Z)
+            xy = tri[..., :2]
+            supports.append(tuple((xy.min((0, 1))+xy.max((0, 1)))/2+OFFSET))
+        else:
+            assert bottom > A.TABLE_Z, name
+    assert sorted(supports) == sorted(A.FEET_XY)
+    # 门架和支架上穿下锁，板下平垫+螺母厚 0.5+2.4；其余按头高 3+垫片。
+    protrusion = max(16-A.P.FOOT_T-A.PLATE_T, 12-1.5-A.PLATE_T,
+                     A.WASHER_T+2.4, A.WASHER_T+3)
+    print(f'M11 四脚共面 z={A.TABLE_Z:g}，紧固件名义最小离桌距离 {A.FOOT_H-protrusion:g} mm')
+    assert A.FOOT_H > protrusion
     # E2 模块方向可旋转 180°，按距孔中心向外各 7 mm 的包络检查。
     drive_gap = float('inf')
     for name, triangles, _ in groups[1:]:
@@ -197,6 +213,8 @@ def draw(holes, zones, posts):
         ax.add_patch(FancyBboxPatch((x-SLOT_W/2, y-SLOT_L/2), SLOT_W, SLOT_L,
                      boxstyle=f'round,pad=0,rounding_size={SLOT_W/2}', ec=amber, fc='white'))
         ax.plot(x, y, '+', color=amber, markersize=5, mew=.7)
+    for x, y in A.FEET_XY:
+        ax.add_patch(Circle((x, y), A.FOOT_D/2, ec=grey, fc='#e6edf1', ls='--', lw=.8))
     for name, x, y in holes + posts + DRIVER:
         col = blue if name.startswith('PCB') else ink if name == '角部' else teal
         if name == 'E2 驱动板':
@@ -218,11 +236,13 @@ def draw(holes, zones, posts):
         axes = [sorted(set(axis)) for axis in zip(*pts)]
         assert pts and list(product(*axes)) == sorted(pts)
         coords = '  ×  '.join(', '.join(f'{v:g}' for v in axis) for axis in axes)
-        label(315, 174-i*19, f'{name}    ×{len(pts)}', color, 11, 'left', True)
+        title = 'M11 机脚' if name == '角部' else name
+        label(315, 174-i*19, f'{title}    ×{len(pts)}', color, 11, 'left', True)
         label(315, 167-i*19, coords, ink, 11, 'left')
     label(315, 6, 'X 列表 × Y 列表，取全部组合', grey, 9, 'left')
     label(-7, -19, f'亚克力通孔   /   机械、角部和主板 Ø{DIAM} × 24     ·     E2 Ø{E2_D} × 4     ·     E1 纵槽 {SLOT_W} × {SLOT_L} × 4', ink, 12, 'left', True)
     label(-7, -31, 'E1 输出轴朝 +Y，按槽调绳轮。E2 孔距由矢量图推算。先装 E5，再装主板。标注图不作刀路。', grey, 11, 'left')
+    label(-7, -40, f'四角虚线圆为板下 M11 机脚 Ø{A.FOOT_D:g} × {A.FOOT_H:g} 投影，仅切中心 Ø{DIAM:g} 孔。', ink, 11, 'left')
     ax.plot([278, 278, 378, 378], [-29, -32, -32, -29], color=ink, lw=1)
     label(328, -25, '100 mm   /   原尺寸打印校验', ink, 10)
     fig.savefig(OUT / 'base_plate_review.png', dpi=105)
@@ -254,6 +274,7 @@ def templates(holes, posts):
 <rect width="300" height="200"/>
 </g></svg>'''
     (OUT / 'base_plate_trial_mm.svg').write_text(trial, encoding='utf8')
+    feet = ''.join(f'<circle cx="{x}" cy="{200-y}" r="{A.FOOT_D/2:g}"/>' for x,y in A.FEET_XY if x < 160)
     a4 = f'''{svg} width="210mm" height="297mm" viewBox="0 0 210 297">
 <g font-family="Microsoft YaHei,sans-serif" fill="#132e43" font-size="4">
 <text x="20" y="18" font-size="6" font-weight="bold">M2  /  左侧装配试样     1∶1</text>
@@ -261,6 +282,7 @@ def templates(holes, posts):
 <g transform="translate(25 38)">
 <g fill="none" stroke="#8499a7" stroke-width="0.22" stroke-dasharray="2 1">
 <path d="M160 0H0V200H160"/>
+{feet}
 <rect x="33" y="8" width="100" height="80"/>
 <rect x="{BRACKET[0]:g}" y="{200-BRACKET[1]-40:g}" width="40" height="40"/>
 <rect x="85" y="138" width="54" height="54"/>
@@ -279,7 +301,7 @@ def templates(holes, posts):
 <text x="112" y="164">E2 约 40 × 40</text>
 <text x="112" y="171">功率端 ↓</text>
 </g></g>
-<text x="25" y="247">左下角 (0, 0)    /    虚线为参考边界，E2 虚框含余量。</text>
+<text x="25" y="247">左下角 (0, 0)    /    虚线圆是 M11 机脚投影，只加工中心孔。E2 虚框含余量。</text>
 <path d="M25 259V264H125V259 M16 138H11V238H16" stroke="#132e43" stroke-width="0.3" fill="none"/>
 <text x="75" y="260" text-anchor="middle">100 mm</text>
 <text x="0" y="0" transform="translate(17 188) rotate(-90)" text-anchor="middle">100 mm</text>
@@ -290,7 +312,7 @@ def templates(holes, posts):
 
 if __name__ == '__main__':
     holes, zones = mechanical()
-    holes += [('角部', x, y) for x in (10, 290) for y in (10, 190)]
+    holes += [('角部', x, y) for x, y in A.FEET_XY]
     posts = pcb_holes()
     check(holes, posts)
     draw(holes, zones, posts)
@@ -299,7 +321,7 @@ if __name__ == '__main__':
         rows = csv.writer(f)
         rows.writerow(['试配版孔组', 'X_mm', 'Y_mm', '孔径或槽宽_mm', 'Y向总长_mm', '依据'])
         for name, x, y in sorted(holes) + posts:
-            status = '沿用角孔' if name == '角部' else 'v0.18 STL 孔心'
+            status = 'M11 机脚沿用角孔' if name == '角部' else 'v0.18 STL 孔心'
             rows.writerow([name, x, y, DIAM, DIAM, 'Rev B 安装提案' if name.startswith('PCB') else status])
         for name, x, y in DRIVER:
             rows.writerow([name, x, y, E2_D, E2_D, '矢量图推算，试配确认'])

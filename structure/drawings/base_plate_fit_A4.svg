@@ -5,6 +5,7 @@
 <g transform="translate(25 38)">
 <g fill="none" stroke="#8499a7" stroke-width="0.22" stroke-dasharray="2 1">
 <path d="M160 0H0V200H160"/>
+<circle cx="10" cy="190" r="8"/><circle cx="10" cy="10" r="8"/>
 <rect x="33" y="8" width="100" height="80"/>
 <rect x="35" y="119" width="40" height="40"/>
 <rect x="85" y="138" width="54" height="54"/>
@@ -44,7 +45,7 @@
 <text x="112" y="164">E2 约 40 × 40</text>
 <text x="112" y="171">功率端 ↓</text>
 </g></g>
-<text x="25" y="247">左下角 (0, 0)    /    虚线为参考边界，E2 虚框含余量。</text>
+<text x="25" y="247">左下角 (0, 0)    /    虚线圆是 M11 机脚投影，只加工中心孔。E2 虚框含余量。</text>
 <path d="M25 259V264H125V259 M16 138H11V238H16" stroke="#132e43" stroke-width="0.3" fill="none"/>
 <text x="75" y="260" text-anchor="middle">100 mm</text>
 <text x="0" y="0" transform="translate(17 188) rotate(-90)" text-anchor="middle">100 mm</text>
