@@ -1,6 +1,8 @@
 # STM32F411 固件目录
 
-这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。返回[软件工程总览](../README.md)。第一次读代码建议从 [app/app.c](app/app.c) 开始。查看开发状态请读[进展与待办](../../docs/README.md)，复现构建请读[构建记录](../../docs/software/f411_build.md)。
+这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。返回[软件工程总览](../README.md)。第一次读代码建议从 [app/app.c](app/app.c) 开始。
+
+**[按模块查看程序开发进度表](../../docs/software/f411_progress.md)** · [项目进展与待办](../../docs/README.md) · [构建记录](../../docs/software/f411_build.md)
 
 **五种镜像均为禁能诊断。** 原有四种保持 TIM1 复位。独立的 `tim1-zero` 只运行 TIM1 内部计数，两个比较值均为零。所有镜像都保持 PA8、PA9 为推挽 GPIO 低输出。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
 
