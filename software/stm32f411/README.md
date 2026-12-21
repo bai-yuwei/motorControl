@@ -1,8 +1,8 @@
 # STM32F411 固件目录
 
-这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。第一次读代码建议从 [app/app.c](app/app.c) 开始。查看开发状态请读[进展与待办](../../docs/README.md)，复现构建请读[构建记录](../../docs/software/f411_build.md)。
+这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。返回[软件工程总览](../README.md)。第一次读代码建议从 [app/app.c](app/app.c) 开始。查看开发状态请读[进展与待办](../../docs/README.md)，复现构建请读[构建记录](../../docs/software/f411_build.md)。
 
-**当前四种镜像均为禁能诊断。** TIM1 保持复位，PA8、PA9 保持低电平。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
+**五种镜像均为禁能诊断。** 原有四种保持 TIM1 复位。独立的 `tim1-zero` 只运行 TIM1 内部计数，两个比较值均为零。所有镜像都保持 PA8、PA9 为推挽 GPIO 低输出。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
 
 ## 目录结构
 
@@ -19,13 +19,16 @@ stm32f411/
 │   ├── encoder.c/h      霍尔计数与 AS5600 读数状态机
 │   ├── sensors.c/h      双 HX711 与 ADC DMA 采集
 │   ├── observation.c/h  原码解码、单位换算与样本时效
+│   ├── tim1_preload.c/h TIM1 双通道预装载、更新确认与隔离检查
 │   └── timebase.h       TIM2 公共节拍周期
 ├── middleware/          中间件
 │   ├── diagnostic.c/h   节拍统计、故障锁存与诊断格式
 │   └── pwm_guard.c/h    双 PWM 互锁与限幅
 ├── app/                 应用层
 │   └── app.c/h          启动、中断调度、主循环和看门狗
-├── tests/               Unity 主机测试及模拟外设
+├── tests/               Unity 主机测试
+│   ├── test_*.c         测试用例，按功能查下表
+│   └── mocks/           仅供主机测试的 HAL 和寄存器头文件
 ├── tools/
 │   ├── prepare_f411.py  准备依赖、核对网表、生成 CubeMX 工程
 │   └── verify_f411.py   检查 ELF 的向量表、内存布局和功能隔离
@@ -49,17 +52,19 @@ stm32f411/
 | 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](driver/encoder.c)、[encoder_port.c](driver/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
 | 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](driver/sensors.c) | [test_sensors.c](tests/test_sensors.c) |
 | 双 PWM 换向、限幅、停止撤权与故障锁存 | [pwm_guard.c](middleware/pwm_guard.c) | [test_pwm_guard.c](tests/test_pwm_guard.c) |
+| TIM1 双零诊断、模拟寄存器换向与故障复位 | [tim1_preload.c](driver/tim1_preload.c)、[app.c](app/app.c) | [test_tim1.c](tests/test_tim1.c) |
 
-[tests/main.h](tests/main.h) 和 [tests/app_hal.h](tests/app_hal.h) 只在主机测试中模拟外设。目标机使用 CubeMX 生成的头文件。互锁模块单独交叉编译，当前四种固件均未链接它。
+[main.h](tests/mocks/main.h) 和 [app_hal.h](tests/mocks/app_hal.h) 只在主机测试中模拟外设。目标机使用 CubeMX 生成的头文件。互锁模块单独交叉编译。所有镜像均不链接互锁入口或非零比较值提交函数。
 
 ## 选择构建预设
 
-| Debug / Release | 相对上一行增加的功能 | ELF 文件 |
+| Debug / Release | 功能范围 | ELF 文件 |
 |---|---|---|
 | `debug` / `release` | 基础禁能、时基、只读串口 | `f411_diag.elf` |
 | `encoders` / `encoders-release` | 霍尔编码器和 AS5600 | `f411_encoders.elf` |
 | `sensors` / `sensors-release` | 双 HX711 和双通道 ADC | `f411_sensors.elf` |
 | `watchdog` / `watchdog-release` | 软件启动独立看门狗 IWDG | `f411_watchdog.elf` |
+| `tim1-zero` / `tim1-zero-release` | 基础配置加 TIM1 双零诊断，独立于采集和看门狗 | `f411_tim1_zero.elf` |
 
 只跑主机测试时，在本目录使用 PowerShell 执行以下命令。需要 Python 3.11+、GCC、CMake 和 Ninja。首次准备会下载并校验 Unity，已有缓存时可跳过第一步。
 
