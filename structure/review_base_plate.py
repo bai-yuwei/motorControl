@@ -10,6 +10,8 @@ from zipfile import ZipFile
 
 import numpy as np
 import trimesh
+import board_mounts as B
+from board_mounts import PCB, BRACKET, SLOTS, SLOT_W, SLOT_L
 import export_assembly as A
 from matplotlib import pyplot as plt
 from matplotlib.patches import Circle, Rectangle, FancyBboxPatch
@@ -18,54 +20,14 @@ ROOT = Path(__file__).resolve().parent
 FAB = ROOT.parent / 'hardware/base_board/fabrication'
 OUT = ROOT / 'drawings'
 OFFSET = np.array(A.PLATE_ORIGIN)
-PCB = (33, 112, 100, 80)  # 俯视，元件面朝上，原图旋转 180°
-HEIGHT = 40
-DIAM = A.CLEAR_D  # 亚克力建议成品孔径，PCB 保持 Ø3.2
-# E1 输出轴朝 +Y。支架外立面 Y=81，底脚从 Y=41 起，第一排距自由端 8。
-BRACKET = (A.MOTOR_X+OFFSET[0]-20, 41, 40, 40)
-SLOTS = [('E1 支架', BRACKET[0]+x, BRACKET[1]+y) for x in (5, 35) for y in (8, 32)]
-SLOT_W, SLOT_L = 3.6, 10
-# 91766.pdf 第 3 页的四角孔矢量中心约 39.95 × 39.98，并无孔距标注。
-DRIVER = [('E2 驱动板', x, y) for x in (92, 132) for y in (15, 55)]
-E2_D = 4
-NAMES = {'joint_frame': '门架', 'e6_base': 'E6 固定座', 'guide_post': '导轮立柱',
-         'sheath_clamp': '卡箍', 'sensor_mount': 'E5 支座'}
+HEIGHT = B.MAIN.height
+DIAM = A.CLEAR_D
+DRIVER = [('E2 驱动板', x, y) for x,y in B.DRIVE.holes]
+E2_D = B.DRIVE.plate_d
 
 
 def mechanical():
-    """比对送印方向变换前后的三角面，用离底 0.25 mm 处的闭合轮廓找孔。"""
-    holes, zones = [], []
-    parts = A.PARTS + [('e6_base.stl', None, (0, 0, 0), '')]
-    with ZipFile(ROOT / 'FDM_v018.zip') as z:
-        for filename, rotation, pos, _ in parts:
-            name = Path(filename).stem
-            if name not in NAMES:
-                continue
-            assert rotation is None and pos[2] == 0
-            mesh = trimesh.load_mesh(ROOT / 'stl' / filename)
-            qty = 2 if name == 'sheath_clamp' else 1
-            entry, = [f for f in z.namelist() if f.endswith(f'/{name}_x{qty}.stl')]
-            packed = trimesh.load_mesh(BytesIO(z.read(entry)), file_type='stl')
-            tri = mesh.triangles
-            if name == 'guide_post':
-                tri = tri[..., [2, 1, 0]] * [1, 1, -1]
-            np.testing.assert_allclose(tri - tri.min(axis=(0, 1)), packed.triangles,
-                                       rtol=0, atol=1e-5)
-            section = mesh.section((0, 0, 1), (0, 0, .25))
-            contours = []
-            for e in section.entities:
-                assert e.closed
-                xy = e.discrete(section.vertices)[:, :2] + OFFSET + pos[:2]
-                contours.append((xy.min(0), np.ptp(xy, axis=0)))
-            lo, size = max(contours, key=lambda pair: np.prod(pair[1]))
-            zones.append((NAMES[name], *lo, *size))
-            # 排除 E5 的 M5 沉孔与 E6 的矩形槽。Ø4.2 为嵌件预孔。
-            d = 3.4 if name == 'joint_frame' else 4.2
-            for lo, size in contours:
-                if np.allclose(size, d, atol=.001):
-                    holes.append((NAMES[name], *np.round(lo + size / 2, 3)))
-    assert len(holes) == 16
-    return holes, zones
+    return B.mechanical(A.PARTS, verify_pack=True)
 
 
 def pcb_holes():
@@ -98,6 +60,79 @@ def pcb_holes():
     return [('PCB ' + ref, x0+w-x, y0+y) for ref, (x, y) in sorted(holes.items())]
 
 
+def check_boards(groups, holes):
+    """板件内部用实体交集。外部按逐三角面包围盒保守筛查，允许贴合。"""
+    parts = {tag: solid for tag, solid, _ in B.electronics()}
+    plate = B.cut_plate(holes, A.FEET_XY)
+    for spec in (B.MAIN, B.DRIVE):
+        upper, lower = spec.engagement()
+        assert min(upper, lower) >= 3 and spec.thread-max(upper, lower) >= 1
+        assert spec.washer_d/2 > spec.plate_d-1.5  # 螺杆偏至孔边仍盖住孔口
+        print(f'{spec.name} 上下旋入 {upper:g}/{lower:g}，距牙底 {spec.thread-upper:g}/{spec.thread-lower:g} mm')
+    sink = np.array(parts['M13 散热片假设'].bounding_box()).reshape(2,3)
+    side = np.maximum(np.maximum(sink[0,:2]-B.DRIVE.holes, B.DRIVE.holes-sink[1,:2]), 0)
+    side_gap = np.linalg.norm(side, axis=1).min()-B.POST_D/2
+    assert sink[0,2] >= 5 and side_gap > 0
+    print(f'E2 假设散热片底距 {sink[0,2]:g}，柱边距 {side_gap:g} mm')
+
+    # 插头的直线插拔空间与上方起子通道，仅用于检查，不计入装配体。
+    def access(tag, axis, distance, margin):
+        lo, hi = np.array(parts[tag].bounding_box()).reshape(2,3)
+        length = hi-lo + 2*np.array(margin)
+        start = lo-margin
+        start[axis] = hi[axis] if distance > 0 else lo[axis]+distance
+        length[axis] = abs(distance)
+        parts[tag+' 插拔'] = B.block(*start, *length)
+
+    access('M12 USB', 1, -35, (2,0,2))
+    access('M12 DC', 0, -35, (0,2,1))
+    for i in range(2,6):
+        access(f'M12 J{i}', 1, 25, (0,0,0))
+    access('M13 功率端', 1, -25, (0,0,0))
+    for spec in (B.MAIN, B.DRIVE):
+        for i, (x,y) in enumerate(spec.holes, 1):
+            tag = f'{spec.name} H{i} 上螺丝'
+            parts[tag+' 工具'] = B.P.hole_v(x,y,parts[tag].bounding_box()[-1],85,3)
+    limits = np.array([s.bounding_box() for s in parts.values()]).reshape(-1,2,3)
+    print(f'板件紧固件最低离桌 {limits[:,0,2].min()-A.TABLE_Z:g} mm')
+    assert limits[:,0,2].min() > A.TABLE_Z
+    def no_overlap(solids):
+        bounds = [(name,s,*np.array(s.bounding_box()).reshape(2,3)) for name,s in solids]
+        for (a,sa,lo,hi), (b,sb,start,end) in combinations(bounds,2):
+            if (np.minimum(hi,end)-np.maximum(lo,start) > 1e-6).all():
+                collision = B.P.intersect(sa,sb)
+                assert collision.status() == B.P.M.Error.NoError and abs(collision.volume()) < 1e-5, (a,b,collision.volume())
+
+    no_overlap([('M2',plate), *parts.items()])
+    # M8、M11 与底板和上层落脚件。用导出的打印网格复核盲孔深度和螺钉头。
+    mounts = [('M2',plate), *((tag,s) for tag,s,_ in B.base_fasteners(holes))]
+    for name,tri,_ in groups[1:]:
+        if name.startswith('M8 ') or (tri[...,2].min()>0 and not name.startswith(('E1 ','绳轮 ','M11 '))):
+            continue
+        vertices = tri.reshape(-1,3)+[*OFFSET,0]
+        m = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1,3))
+        assert m.is_volume, name
+        s = B.P.M.Manifold(B.P.M.Mesh(m.vertices.astype('float32'),m.faces.astype('uint32')))
+        assert s.status() == B.P.M.Error.NoError, name
+        mounts.append((name,s))
+    no_overlap(mounts)
+    print('底板、机脚、机械紧固件、支撑面及电机绳轮装配通过')
+
+    def outside(name, triangles):
+        lo = triangles.min(axis=1) + [*OFFSET,0]
+        hi = triangles.max(axis=1) + [*OFFSET,0]
+        possible = ((limits[:,1] > lo.min(0)) & (limits[:,0] < hi.max(0))).all(axis=1)
+        for i in np.flatnonzero(possible):
+            low, high = limits[i]
+            assert not ((lo < high-1e-5) & (hi > low+1e-5)).all(axis=1).any(), (name,list(parts)[i])
+
+    for name, tri, _ in groups[1:]:
+        outside(name, tri)
+    for angle in np.arange(-45,45.1,.5):
+        outside(f'摆杆 {angle:g}°', A.arm_tris(angle))
+    print('M12–M14、插拔和工具空间检查通过，摆杆 −45° 至 +45° 每 0.5° 取样')
+
+
 def check(holes, posts):
     # 旧图的比例仅用于还原旧孔心。不能把带标注的 SVG 直接当作刀路。
     root = ET.parse(OUT / 'base_plate_layout.svg')
@@ -119,9 +154,10 @@ def check(holes, posts):
     x0, y0, w, h = PCB
     top = 0
     gap = float('inf')
-    groups = A.build_groups()
+    assert tuple((x,y) for _,x,y in posts) == B.MAIN.holes
+    groups = A.build_groups(include_boards=False)
     assert '底板' in groups[0][0]
-    # 只有四个橡胶底面可以落桌。检查预览未建模的底部紧固件尺寸链。
+    # 只有四个橡胶底面可以落桌。将模型最低点与紧固件尺寸链对照。
     supports = []
     for name, tri, _ in groups:
         bottom = tri[..., 2].min()
@@ -135,6 +171,8 @@ def check(holes, posts):
     # 门架和支架上穿下锁，板下平垫+螺母厚 0.5+2.4；其余按头高 3+垫片。
     protrusion = max(16-A.P.FOOT_T-A.PLATE_T, 12-1.5-A.PLATE_T,
                      A.WASHER_T+2.4, A.WASHER_T+3)
+    assert np.isclose(min(t[...,2].min() for name,t,_ in groups if name.startswith('M8 ')),
+                      -A.PLATE_T-protrusion)
     print(f'M11 四脚共面 z={A.TABLE_Z:g}，紧固件名义最小离桌距离 {A.FOOT_H-protrusion:g} mm')
     assert A.FOOT_H > protrusion
     # E2 模块方向可旋转 180°，按距孔中心向外各 7 mm 的包络检查。
@@ -158,6 +196,69 @@ def check(holes, posts):
     print(f'E2 54×54 包络距原装配投影下界 {drive_gap:g} mm')
     assert drive_gap >= 5
     assert HEIGHT-3-top > 5 and gap >= 4.99
+    check_boards(groups, [(name,x,y) for name,x,y in holes if name != '角部'])
+    return top
+
+
+def sections(top):
+    """按 Z 尺寸绘制两组固定件，右侧为同高度的邻件投影。"""
+    ink, steel, blue, teal, amber = '#17334c', '#58758c', '#c7deeb', '#087964', '#ae5614'
+    fig, axes = plt.subplots(1,2,figsize=(12,7))
+    fig.subplots_adjust(left=.03,right=.97,top=.88,bottom=.10,wspace=.06)
+    fig.suptitle('M2    /    电路板固定剖面      ·      每板 4 套      ·      单位 mm',color=ink,fontsize=17)
+    for ax,spec in zip(axes,(B.MAIN,B.DRIVE)):
+        main = spec == B.MAIN
+        title = 'M12   D22 Rev B   /   先装 E5' if main else 'M13   IBT-2   /   待实测'
+        ax.set(xlim=(-13,57),ylim=(-18,54))
+        ax.axis('off')
+        ax.set_title(title,fontsize=14,color=teal if main else amber,weight='bold')
+        def rect(x,y,w,h,color):
+            ax.add_patch(Rectangle((x,y),w,h,fc=color,ec=ink,lw=.65))
+        def label(x,y,s,c=ink):
+            ax.text(x,y,s,fontsize=10.5,color=c,va='center',linespacing=1.5)
+        def dim(x,a,b,s,c):
+            ax.annotate('',(x,a),(x,b),arrowprops=dict(arrowstyle='<->',color=c,shrinkA=0,shrinkB=0))
+            label(x+1,(a+b)/2,s,c)
+        h,t,w = spec.height,B.PCB_T,B.WASHER_T
+        z = -A.PLATE_T
+        u,l = spec.engagement()
+        rect(-5,z,61,-z,blue)
+        rect(-3,0,6,h,'#edf3f6')
+        rect(-3,h,45,t,teal)
+        rect(-3,h+t,6,w,'#f4c455')
+        rect(-spec.washer_d/2,z-w,spec.washer_d,w,steel)
+        for y in (0,h-spec.thread):
+            rect(-1.5,y,3,spec.thread,'white')
+        rect(-1.5,h-u,3,spec.top,steel)
+        rect(-2.75,h+t+w,5.5,3,steel)
+        rect(-1.5,z-w,3,spec.bottom,steel)
+        rect(-2.75,z-w-3,5.5,3,steel)
+        dim(-12,0,h,f'{h:g}',teal)
+        label(5,h+7.8,f'上  M3×{spec.top}  +  Ø6 尼龙垫    /    旋入 {u:g}')
+        label(5,h+4.1,f'板厚 {t:g}    ·    孔 Ø3.2'+('' if main else '（假设）'))
+        label(5,-2.5,f'亚克力 5    ·    孔 Ø{spec.plate_d:g}')
+        label(5,-8,f'下  M3×{spec.bottom}  +  Ø{spec.washer_d} 平垫    /    旋入 {l:g}')
+        label(5,-12,'螺钉头离桌 6.5',teal)
+        ax.plot([-11,56],[A.TABLE_Z]*2,color=ink,lw=1.2)
+        label(44,-12,'桌面')
+        if main:
+            label(5,15,'PA66 圆柱\nM3 双内牙\n单端牙深 ≥8')
+            rect(25,h-3,1,3,steel)
+            rect(22,top-4,7,4,amber)
+            ax.plot([22,34],[top,top],ls=':',color=amber)
+            ax.plot([25,34],[h-3,h-3],ls=':',color=amber)
+            dim(33,top,h-3,f'净空 {h-3-top:.1f}',amber)
+            label(23,20,f'E5 最高 {top:g}\n焊脚下伸按 3 计',amber)
+        else:
+            label(-5,42,'短柱高度 ≥ 散热片下伸量 + 5\n侧面避开柱身，另核通风和温升。',amber)
+            label(-5,31,'示意采用 15 高 PA66 双内牙柱，单端牙深 ≥6。')
+            rect(22,h-B.SINK_DROP,20,B.SINK_DROP,steel)
+            label(24,10,'散热片 10','white')
+            dim(32,0,h-B.SINK_DROP,'底距 5',amber)
+    fig.text(.5,.045,'两侧平垫均厚 0.5    /    柱外径 ≤6    /    对角轻锁，确认螺丝没有顶底    /    邻件为高度示意，横向位置不按比例',
+             ha='center',color=ink,fontsize=11)
+    fig.savefig(OUT/'assembly_board_mount.png',dpi=145)
+    plt.close(fig)
 
 
 def draw(holes, zones, posts):
@@ -187,7 +288,7 @@ def draw(holes, zones, posts):
         ax.plot([-2, 0], [y, y], color=grey, lw=.7)
         label(-7, y, str(y), grey, 9)
     box(*PCB, blue, '#e9f2ff', '--', 1.4)
-    label(52, 159, f'D22  Rev B\n100 × 80\n柱高 {HEIGHT}', blue, 11, bold=True)
+    label(52, 159, f'D22  Rev B\n100 × 80\nPA66 柱高 {HEIGHT}', blue, 11, bold=True)
     label(43, 172, '← DC', blue, 10, bold=True)
     label(95.4, 119, 'USB ↓', blue, 9, bold=True)
     label(83, 186, '↑  J2 – J5', blue, 10)
@@ -206,7 +307,7 @@ def draw(holes, zones, posts):
                               (85, 8, 54, 54, 'E2  驱动板\n约 40 × 40\n功率端 ↓')]:
         box(x, y, w, h, amber, '#fff2df', '--')
         label(x+w/2, y+h/2, title, amber, 11, bold=True)
-    for x, y, title in [(145, 163, 'E5'), (231, 12, 'E6')]:
+    for x, y, title in B.HX:
         box(x, y, 40, 30, grey, '#eff4f7', ':')
         label(x+20, y+15, f'{title}  HX711\n绝缘胶座', grey, 10)
     for _, x, y in SLOTS:
@@ -225,12 +326,12 @@ def draw(holes, zones, posts):
             label(x+(-6 if x > 80 else 6), y, name[-2:], col, 9)
     box(309, 0, 75, 200, 'none', '#f1f6fa')
     label(315, 189, '孔组   /   中心坐标 mm', ink, 13, 'left', True)
-    for i, name in enumerate(['门架', '卡箍', 'E6 固定座', '导轮立柱', 'E5 支座', '角部', '主板提案', 'E1 支架', 'E2 驱动板']):
+    for i, name in enumerate(['门架', '卡箍', 'E6 固定座', '导轮立柱', 'E5 支座', '角部', 'M12 主板', 'E1 支架', 'E2 驱动板']):
         pts = [(x, y) for tag, x, y in holes+SLOTS+DRIVER if tag == name]
         color = ink if name == '角部' else teal
         if name in ('E1 支架', 'E2 驱动板'):
             color = amber
-        if name == '主板提案':
+        if name == 'M12 主板':
             pts = [(x, y) for _, x, y in posts]
             color = blue
         axes = [sorted(set(axis)) for axis in zip(*pts)]
@@ -314,15 +415,16 @@ if __name__ == '__main__':
     holes, zones = mechanical()
     holes += [('角部', x, y) for x, y in A.FEET_XY]
     posts = pcb_holes()
-    check(holes, posts)
+    top = check(holes, posts)
     draw(holes, zones, posts)
+    sections(top)
     templates(holes, posts)
     with (OUT / 'base_plate_review.csv').open('w', encoding='utf-8-sig', newline='') as f:
         rows = csv.writer(f)
         rows.writerow(['试配版孔组', 'X_mm', 'Y_mm', '孔径或槽宽_mm', 'Y向总长_mm', '依据'])
         for name, x, y in sorted(holes) + posts:
             status = 'M11 机脚沿用角孔' if name == '角部' else 'v0.18 STL 孔心'
-            rows.writerow([name, x, y, DIAM, DIAM, 'Rev B 安装提案' if name.startswith('PCB') else status])
+            rows.writerow([name, x, y, DIAM, DIAM, 'M12 双内螺纹 PA66' if name.startswith('PCB') else status])
         for name, x, y in DRIVER:
             rows.writerow([name, x, y, E2_D, E2_D, '矢量图推算，试配确认'])
         for name, x, y in SLOTS:

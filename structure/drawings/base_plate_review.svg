@@ -1002,7 +1002,7 @@ L 1139.527559 788.031496
    <g id="text_27">
     <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #175bb2" transform="translate(185.556899 242.223188)">D22  Rev B</text>
     <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #175bb2" transform="translate(191.010493 258.147407)">100 × 80</text>
-    <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #175bb2" transform="translate(196.011196 274.071626)">柱高 40</text>
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #175bb2" transform="translate(180.202993 274.071626)">PA66 柱高 40</text>
    </g>
    <g id="text_28">
     <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: middle; fill: #175bb2" x="189.92126" y="221.021623" transform="rotate(-0 189.92126 221.021623)">← DC</text>
@@ -1103,7 +1103,7 @@ L 1139.527559 788.031496
     <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #132e43" x="960.944882" y="504.76158" transform="rotate(-0 960.944882 504.76158)">10, 290  ×  10, 190</text>
    </g>
    <g id="text_59">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #175bb2" x="960.944882" y="538.777328" transform="rotate(-0 960.944882 538.777328)">主板提案    ×4</text>
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #175bb2" x="960.944882" y="538.777328" transform="rotate(-0 960.944882 538.777328)">M12 主板    ×4</text>
    </g>
    <g id="text_60">
     <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #132e43" x="960.944882" y="558.619848" transform="rotate(-0 960.944882 558.619848)">36, 130  ×  115, 189</text>

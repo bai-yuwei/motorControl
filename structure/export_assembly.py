@@ -3,7 +3,7 @@
 dc-servo-lab 整机装配 3D 导出器（D19 v0.18）
 输出：
   1) structure/drawings/assembly_preview.stl —— 全机构装配态合并 STL（θ=45° 按压位）
-  2) structure/drawings/assembly_3d_iso.png / assembly_3d_side.png —— 实体着色渲染图
+  2) structure/drawings/assembly_3d_{iso,side,bottom}.png —— 实体着色渲染图
   3) structure/drawings/assembly_detail_wheel.png —— 刀板/压板/载物台安装特写
 打印件用 structure/stl/ 真实几何按装配位摆放；电机/KP08/光轴/鞘管/扭簧/张力传感器/
 轴承等标准件用简化体（示意装配关系，非采购尺寸精确模型）。
@@ -36,9 +36,9 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_mounts as B
 import gen_print_parts as P      # 几何常量单一事实源（避免两脚本漂移）
 
 plt.rcParams['font.family'] = ['Microsoft YaHei', 'SimHei']
@@ -54,11 +54,11 @@ ROPE_Y, WHEEL_X, WHEEL_Z, WHEEL_R = P.ROPE_Y, P.WHEEL_X, P.WHEEL_Z, P.WHEEL_R
 TAB_LX, TAB_LY = P.TAB_LX, P.TAB_LY
 SHEATH_R = P.SHEATH_OD / 2.0      # 鞘管外半径（2×1.2 → 1.0）
 MOTOR_X, MOTOR_Z = -135.0, 26.5   # 电机轴心（臂系；v0.11 整机渲染均在臂系，底板相对西移 AXIS_X）
-PLATE_ORIGIN = (190, 100)
-PLATE_T = 5.0
+PLATE_ORIGIN = B.ORIGIN
+PLATE_T = B.PLATE_T
 FEET_XY = [(x, y) for x in (10, 290) for y in (10, 190)]  # 板坐标
 FOOT_D, FOOT_H, FOOT_THREAD = 16., 10., 5.
-FOOT_SCREW, WASHER_T, CLEAR_D = 10., .5, 3.4
+FOOT_SCREW, WASHER_T, CLEAR_D = 10., B.WASHER_T, B.CLEAR_D
 TABLE_Z = -PLATE_T - FOOT_H
 ARM_PRINT_SHIFT = np.array([P.HUB_D/2, 0.0, P.ARM_PRINT_Z])     # 摆杆建模系平移，送印包另行定向
 def load_stl(name):
@@ -105,7 +105,7 @@ def tube_tris(p, q, r, seg=20):
     tris = []
     for i in range(seg):
         j = (i+1) % seg
-        tris += [[ring_p[i], ring_q[i], ring_q[j]], [ring_p[i], ring_q[j], ring_p[j]]]
+        tris += [[ring_p[i], ring_q[j], ring_q[i]], [ring_p[i], ring_p[j], ring_q[j]]]
         tris += [[p, ring_p[j], ring_p[i]]]
         tris += [[q, ring_q[i], ring_q[j]]]
     return np.array(tris, dtype=float)
@@ -171,19 +171,21 @@ def mesh(obj):
 
 
 def base_support():
-    """M11 采购件。预览只在机脚处开孔，螺纹用公称直径表示。"""
+    """M11 采购件。M2 按试制版开 28 圆孔及 4 槽，螺纹用公称直径表示。"""
     ox, oy = PLATE_ORIGIN
-    plate = P.box(300, 200, PLATE_T).translate([-ox, -oy, -PLATE_T])
+    holes, _ = B.mechanical(PARTS)
+    plate = B.cut_plate(holes, FEET_XY).translate([-ox, -oy, 0])
     engagement = FOOT_SCREW - PLATE_T - WASHER_T
     assert 0 < engagement < FOOT_THREAD < FOOT_H
     assert len(set(FEET_XY)) == 4
     hardware = []
+    for tag,solid,col in B.base_fasteners(holes):
+        hardware.append((tag,mesh(solid.translate([-ox,-oy,0])),col))
     for u, v in FEET_XY:
         assert min(u, 300-u, v, 200-v) > FOOT_D/2
         x, y = u-ox, v-oy
         def cylinder(z0, z1, r):
             return P.hole_v(x, y, z0, z1, r)
-        plate -= cylinder(-PLATE_T-1, 1, CLEAR_D/2)
         foot = cylinder(TABLE_Z, -PLATE_T, FOOT_D/2) - cylinder(-PLATE_T-FOOT_THREAD, 0, 1.5)
         washer = cylinder(0, WASHER_T, 3.5) - cylinder(-1, 1, 1.6)
         bolt = cylinder(WASHER_T-FOOT_SCREW, WASHER_T, 1.5) + cylinder(WASHER_T, WASHER_T+3, 2.75)
@@ -193,14 +195,28 @@ def base_support():
     return [("底板 M2 亚克力 300×200×5", mesh(plate), "#aeb6bf"), *hardware]
 
 
-def build_groups():
+def build_groups(include_boards=True):
     g = base_support()
     # 电机（横放：轴线沿 Y，平行关节轴、垂直摆动面；轴心 (x=-135, z=26.5)）
-    mot = tube_tris((MOTOR_X,-63,MOTOR_Z), (MOTOR_X,-33,MOTOR_Z), 18.5, 28)
-    mot = np.vstack([mot, tube_tris((MOTOR_X,-33,MOTOR_Z), (MOTOR_X,-27,MOTOR_Z), 16.0, 28)])
-    mot = np.vstack([mot, tube_tris((MOTOR_X,-27,MOTOR_Z), (MOTOR_X,-5,MOTOR_Z), 3.0, 16)])
-    g.append(("E1 电机 JGB37-520（横放，轴沿Y）", mot, "#2e86c1"))
-    g.append(("电机 L 支架（示意）", box_tris(-160,-110,-37,-29,0,50), "#5d6d7e"))
+    x,y,w,d = B.BRACKET
+    face = y+d-1.5-PLATE_ORIGIN[1]
+    assert MOTOR_X + PLATE_ORIGIN[0] == x+w/2
+    # E1 减速箱、机身、编码器仓、输出轴的简化占位，偏轴量待测。
+    mot = P.hole_y(MOTOR_X,MOTOR_Z,face-50,face,18.5)
+    mot += P.hole_y(MOTOR_X,MOTOR_Z,face-59.3,face-50,16.15)
+    shaft = P.hole_y(MOTOR_X,MOTOR_Z,face,face+15,3)
+    shaft -= B.block(MOTOR_X-4,face-1,MOTOR_Z-4,8,17,2)
+    g.append(("E1 电机 JGB37-520（横放，轴沿Y）", mesh(mot+shaft), "#2e86c1"))
+    bracket = B.block(x,y,0,w,d,1.5) + B.block(x,y+d-1.5,0,w,1.5,27)
+    for _,u,v in B.SLOTS:
+        bracket -= P.hole_v(u,v,-1,2,1.75)
+    bracket = bracket.translate([-PLATE_ORIGIN[0],-PLATE_ORIGIN[1],0])
+    bracket += P.hole_y(MOTOR_X,27,face,face+1.5,20)
+    bracket -= P.M.Manifold.batch_hull([P.hole_y(MOTOR_X,z,face-1,face+2,6.5) for z in (20,34)])
+    for angle in np.arange(0,360,60):
+        a = math.radians(angle)
+        bracket -= P.hole_y(MOTOR_X+15.5*math.cos(a),27+15.5*math.sin(a),face-1,face+2,1.6)
+    g.append(("电机 L 支架（示意）", mesh(bracket), "#5d6d7e"))
     # KP08 ×2 + 光轴 + 磁铁 + AS5600
     kp = []
     for yy in (-31, 31):
@@ -278,39 +294,64 @@ def build_groups():
         arc.append((WHEEL_X + WHEEL_R*math.cos(t), ROPE_Y, WHEEL_Z + WHEEL_R*math.sin(t)))
     rope_pts = inlet + tube + arc + [(T[0], ROPE_Y, T[1]), (px, ROPE_Y, pz)]
     g.append(("腱绳（绕传感器→穿鞘管→绕导轮→系绳耳）", path_tube(rope_pts, P.ROPE_R, 8), "#e74c3c"))
+    if include_boards:
+        ox, oy = PLATE_ORIGIN
+        for label, solid, col in B.electronics():
+            g.append((label, mesh(solid.translate([-ox, -oy, 0])), col))
     return g
 
 # ---------- 实体着色渲染 ----------
-def render(groups, fname, elev, azim, title, alpha_map=None):
-    fig = plt.figure(figsize=(14, 10))
-    ax = fig.add_subplot(111, projection='3d')
-    for label, tris, col in groups:
-        rgb = np.array(hex2rgb(col))
-        alpha = (alpha_map or {}).get(label, 0.96)
-        n = np.cross(tris[:,1]-tris[:,0], tris[:,2]-tris[:,0])
-        ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln == 0] = 1
-        inten = 0.42 + 0.58*np.abs((n/ln) @ LIGHT)
-        fc = np.clip(rgb[None, :] * inten[:, None], 0, 1)
-        fc = np.hstack([fc, np.full((len(fc), 1), alpha)])
-        ax.add_collection3d(Poly3DCollection(tris, facecolors=fc, edgecolors='none'))
-    ax.set_xlim(-225, 130); ax.set_ylim(-105, 105); ax.set_zlim(TABLE_Z-5, 165)
-    ax.set_box_aspect((355, 210, 170-TABLE_Z))
-    ax.view_init(elev=elev, azim=azim)
+def projection(groups, elev, azim):
+    """正交投影。按像素深度遮挡，避免整块底板遮住同一视线上的元件。"""
+    transform = rot_mat(rx=elev) @ rot_mat(rz=-90-azim)
+    # 画面向右为 X，向上为 Z，观察者朝 +Y。
+    tris = np.vstack([tri for _,tri,_ in groups])
+    rgb = np.vstack([np.tile(hex2rgb(col), (len(t),1)) for _,t,col in groups])
+    normals = np.cross(tris[:,1]-tris[:,0], tris[:,2]-tris[:,0])
+    norms = np.maximum(np.linalg.norm(normals,axis=1),1e-12)
+    intensity = .47 + .53*np.abs(normals @ LIGHT)/norms
+    colors = (255*rgb*intensity[:,None]).astype(np.uint8)
+    pts = (tris @ transform.T)[...,[0,2,1]] * [1,-1,1]
+    pts -= pts.min(axis=(0,1))
+    pts *= 3100/pts[...,0].max()
+    w,h = np.ceil(pts.max(axis=(0,1))[:2]).astype(int)+1
+    depth = np.full((h,w),np.inf)
+    canvas = np.full((h,w,3),255,dtype=np.uint8)
+    start = np.ceil(pts.min(axis=1)[:,:2]).astype(int)
+    end = np.floor(pts.max(axis=1)[:,:2]).astype(int)
+    for (x,y,z), (a,b,c), (d,e,f), (x0,y0), (x1,y1), color in zip(
+            pts[:,0], pts[:,1]-pts[:,0], pts[:,2]-pts[:,0], start, end, colors):
+        det = a*e-b*d
+        if abs(det) < 1e-9 or x1 < x0 or y1 < y0:
+            continue
+        dx = np.arange(x0,x1+1)-x
+        dy = np.arange(y0,y1+1)[:,None]-y
+        u,v = (dx*e-dy*d)/det, (dy*a-dx*b)/det
+        distance = z+u*c+v*f
+        area = np.s_[y0:y1+1,x0:x1+1]
+        mask = (u>=-1e-9) & (v>=-1e-9) & (u+v<=1+1e-9) & (distance<depth[area])
+        depth[area][mask] = distance[mask]
+        canvas[area][mask] = color
+    return canvas
+
+
+def render(groups, fname, elev, azim, title):
+    scene = projection(groups, elev, azim)
+    height = 11*scene.shape[0]/scene.shape[1]
+    fig = plt.figure(figsize=(12, height+1.62))
+    ax = fig.add_axes([.5/12, .9/(height+1.62), 11/12, height/(height+1.62)])
+    ax.imshow(scene, interpolation='lanczos')
     ax.set_axis_off()
-    # 图例避开模型，保留板下四个支撑的可见轮廓。
-    side = azim == -90
-    top, bottom = (.78, .18) if side else (.74, .07)
-    fig.text(.51, top, title, ha="center", va="top", fontsize=14, color="#18384c")
+    fig.text(.5, 1-.34/(height+1.62), title, ha="center", va="center", fontsize=15, color="#18384c")
     legend = [("E1 电机", "#236899"), ("E5 测力", "#a85512"),
               ("鞘管卡箍", "#087860"), ("门架与导轮", "#324c63"),
-              ("E6 浮台", "#774098"), ("M11 机脚", "#303940")]
-    for x, (text, color) in zip(np.linspace(.25, .77, len(legend)), legend):
-        fig.text(x, bottom+.035, text, ha="center", color=color, fontsize=10, weight="bold")
-    fig.text(.51, bottom, "机脚固定顺序（从上到下）    M3×10 圆柱头螺丝    /    0.5 mm 平垫    /    5 mm 亚克力板    /    10 mm 橡胶机脚",
+              ("E6 浮台", "#774098"), ("M11 机脚", "#303940"),
+              ("M12 主板", "#137352"), ("M13 驱动", "#1463a3"), ("M14 HX711", "#285d83")]
+    for x, (text, color) in zip(np.linspace(.08, .92, len(legend)), legend):
+        fig.text(x, .51/(height+1.62), text, ha="center", color=color, fontsize=10, weight="bold")
+    fig.text(.5, .19/(height+1.62), "D22 主板    PA66 双内螺纹柱 40 mm    /    E2 短柱及散热片为试配尺寸    /    M11 机脚高 10 mm",
              ha="center", fontsize=10, color="#364e60")
-    from matplotlib.transforms import Bbox
-    crop = Bbox.from_extents(1.25, 10*bottom-.18, 13.1, 10*top+.15)
-    fig.savefig(os.path.join(OUT, fname), dpi=140, bbox_inches=crop)
+    fig.savefig(os.path.join(OUT, fname), dpi=140)
     plt.close(fig)
     print("渲染:", fname)
 
@@ -402,13 +443,10 @@ def export_stl(groups, path):
 if __name__ == "__main__":
     groups = build_groups()
     export_stl(groups, os.path.join(OUT, "assembly_preview.stl"))
-    semi = {"载物台（中空盒）v0.12": 0.72, "压板 clamp_frame": 0.80,
-            "试样": 0.75, "底板 M2 亚克力 300×200×5": 0.18,
-            "门架 joint_frame": 0.42}
-    render(groups, "assembly_3d_iso.png", 30, -64,
-           "v0.18 机械装配    /    摆杆 45°    /    M2 底板下装 4 个 M11 防滑机脚 Ø16×10 mm",
-           alpha_map=semi)
-    render(groups, "assembly_3d_side.png", 10, -90,
-           "整机侧视  /  M11 防滑机脚 ×4    底板下表面 z = −5 mm    桌面 z = −15 mm",
-           alpha_map={"底板 M2 亚克力 300×200×5": 0.25})
+    render(groups, "assembly_3d_iso.png", 36, -119,
+           "D22 Rev B 与 v0.18 装配    /    主板跨 E5 安装    /    摆杆 45°")
+    render(groups, "assembly_3d_side.png", 0, -90,
+           "整机侧视  /  M11 防滑机脚 ×4    底板下表面 z = −5 mm    桌面 z = −15 mm")
+    render(groups, "assembly_3d_bottom.png", -44, -119,
+           "板底视图    /    四角机脚    /    门架和电机支架用螺母锁紧    /    电路板用螺丝向上锁入隔离柱")
     render_detail(groups, "assembly_detail_wheel.png")
