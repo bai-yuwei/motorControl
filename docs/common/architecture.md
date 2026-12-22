@@ -104,7 +104,7 @@ flowchart TD
 | [docs/software](../software/README.md) | 04A 固件、04B Linux 工具、04C 通信联调的开发计划与软件构建记录 |
 | sims/plant、host、tests、params、results | 对象与 elements、宿主与分析、pytest、权威参数与 scenarios、本地生成结果 |
 | hardware | Rev B 原理图、PCB、网表、板级检查脚本与制板包位于 base_board |
-| [software/stm32f411](../../software/stm32f411/) | [F411 工程](../software/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。手写代码分为 driver（驱动与解码）、middleware（诊断与互锁）、app（启动与调度），每层就近存放头文件。tests、tools、cmake 分别存放测试、脚本和工具链。build 仅存本地生成物与依赖 |
+| [software/stm32f411](../../software/stm32f411/) | [F411 工程](../software/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。手写代码分为 driver（驱动与解码）、middleware（诊断与互锁）、app（启动与调度），每层就近存放头文件。tests、tools、cmake 分别存放测试、脚本和工具链。cubemx 保存启动汇编、链接脚本、系统文件与各配置的外设源码，third_party 保存 HAL、CMSIS 和 Unity。build 仅存构建输出和测试结果 |
 | [software/imx6ull](../../software/imx6ull/README.md) | 04B Linux 主机工具，当前仅有目录说明 |
 | [software/control](../../software/control/README.md) | 06 共享 C99 控制内核，供宿主和 F411 同源编译，当前仅有目录说明 |
 | structure | 生成器、stl、drawings、v0.18 试配说明与打印包。旧孔图与初版传动图归 [drawings/legacy](../../structure/drawings/legacy/) |

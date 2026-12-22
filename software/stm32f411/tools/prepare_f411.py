@@ -1,4 +1,4 @@
-"""为 04A 准备可复现的离线依赖和 CubeMX 生成代码，不连接目标板。"""
+"""核对 04A 工程源码，按需在隔离目录运行 CubeMX，不连接目标板。"""
 
 import argparse
 import csv
@@ -13,7 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NETLIST = ROOT.parents[1] / "hardware/base_board/netlist.csv"
-CACHE = ROOT / "build" / "mx"
+CACHE = ROOT / ".cubemx"
+MX = ROOT / "cubemx"
+COMMON = MX / "common"
 FW = CACHE / "STM32Cube/Repository/STM32Cube_FW_F4_V1.28.3"
 IOC = ROOT / "f411.ioc"
 ENCODER_PINS = {"PA6": "S_TIM3_CH1", "PA7": "S_TIM3_CH2",
@@ -67,7 +69,7 @@ def download(path: Path, url: str, digest: str) -> None:
 def fetch(host_only: bool) -> None:
     """展开锁定版本的第三方源码，主机测试只需要 Unity。"""
     for repo, (ref, digest, folder) in ARCHIVES.items():
-        if host_only and folder != CACHE / "unity":
+        if host_only != (folder == CACHE / "unity"):
             continue
         archive = CACHE / (repo.split("/")[1] + ".zip")
         download(archive, f"https://codeload.github.com/{repo}/zip/{ref}", digest)
@@ -80,11 +82,16 @@ def fetch(host_only: bool) -> None:
                     raise ValueError(entry.filename)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(files.read(entry))
-    if not host_only:
-        base = "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/v1.28.3"
-        for name, digest in FILES.items():
-            path = f"Drivers/CMSIS/Include/{name}" if name.endswith(".h") else name
-            download(FW / path, f"{base}/{path}", digest)
+    if host_only:
+        for name in ("src/unity.c", "src/unity.h", "src/unity_internals.h", "LICENSE.txt"):
+            target = ROOT / "third_party/unity" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(CACHE / "unity" / name, target)
+        return
+    base = "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/v1.28.3"
+    for name, digest in FILES.items():
+        path = f"Drivers/CMSIS/Include/{name}" if name.endswith(".h") else name
+        download(FW / path, f"{base}/{path}", digest)
 
 
 def check_pins(config: Path, profile: str = "") -> None:
@@ -208,7 +215,7 @@ def configure_profile(config: Path, profile: str) -> None:
 
 def check_sensor_init(project: Path) -> None:
     """部分 CubeMX 版本只记录 DMA 导入警告，必须检查真正参与构建的初始化代码。"""
-    src = project / "Core/Src"
+    src = project / "Src"
     main = (src / "main.c").read_text(encoding="utf-8")
     msp = (src / "stm32f4xx_hal_msp.c").read_text(encoding="utf-8")
     irq = (src / "stm32f4xx_it.c").read_text(encoding="utf-8")
@@ -236,18 +243,67 @@ def check_sensor_init(project: Path) -> None:
             raise ValueError(f"未接入采集中断 {call}")
 
 
+def input_digest() -> str:
+    """统一换行后记录配置和生成脚本版本，兼容 Git 的 LF 与 CRLF 检出。"""
+    inputs = (IOC, Path(__file__))
+    data = "\0".join(path.read_text(encoding="utf-8") for path in inputs)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def export_sources(work: Path, profile: str) -> None:
+    """只导出构建输入，公共文件由基础配置维护，派生配置必须与之相同。"""
+    common = [work / "startup_stm32f411xe.s", work / "STM32F411xx_FLASH.ld"]
+    common.extend(work / "Core/Src" / name for name in
+                  ("syscalls.c", "sysmem.c", "system_stm32f4xx.c"))
+    project = MX / (profile or "base")
+    files = {COMMON / path.name: path for path in common}
+    for folder, pattern in (("Inc", "*.h"), ("Src", "*.c")):
+        for path in (work / "Core" / folder).glob(pattern):
+            if path not in common:
+                files[project / folder / path.name] = path
+    if profile:
+        files[project / IOC.name] = work / IOC.name
+    for target, path in files.items():
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".ld":
+            # 按 ST 模板说明兼容 GCC 10，直接维护各版本工具链共用的脚本。
+            text = text.replace("(READONLY)", "")
+        if profile and target.parent == COMMON:
+            if target.read_text(encoding="utf-8") != text:
+                raise ValueError(f"共用文件不一致，请先检查基础配置 {target}")
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="\n")
+    (project / "config.sha256").write_text(input_digest() + "\n", encoding="ascii")
+
+
+def check_sources(profile: str) -> None:
+    """构建前只读检查工程内的配置及采集初始化，不访问生成缓存。"""
+    project = MX / (profile or "base")
+    if (project / "config.sha256").read_text(encoding="ascii").strip() != input_digest():
+        raise ValueError("基础配置或生成脚本已变更，请按构建说明重新生成 CubeMX 源码")
+    if profile:
+        check_pins(project / IOC.name, profile)
+    if profile == "sensors":
+        check_sensor_init(project)
+
+
 def generate(cube: Path, profile: str) -> None:
     """在隔离工作目录中运行 CubeMX 的命令行生成器。"""
     cube = cube.resolve()
     java = cube / "jre/bin/java.exe"
     if not (FW / "package.xml").is_file():
         raise FileNotFoundError("请先运行 --fetch 准备固件依赖")
-    work = Path(tempfile.mkdtemp(dir=CACHE)) / "f411"
+    with tempfile.TemporaryDirectory(dir=CACHE) as temp:
+        generate_project(java, cube, profile, Path(temp) / "f411")
+
+
+def generate_project(java: Path, cube: Path, profile: str, work: Path) -> None:
+    """校验临时工程，在空用户区接入应用后同步到源码目录。"""
     work.mkdir()
     config = work / IOC.name
     shutil.copyfile(IOC, config)
     suffix = f"_{profile}" if profile else ""
-    project = CACHE / f"generated{suffix}/f411"
     if profile:
         configure_profile(config, profile)
     script = CACHE / f"generate{suffix}.txt"
@@ -268,26 +324,20 @@ def generate(cube: Path, profile: str) -> None:
         raise RuntimeError(f"CubeMX 生成失败，见 {log}")
     check_pins(config, profile)
     if profile == "sensors":
-        check_sensor_init(work)
+        check_sensor_init(work / "Core")
     hook(src / "main.c", {"Includes": '#include "app.h"', "1": "app_early();",
                           "2": "app_run();"})
     hook(src / "stm32f4xx_it.c", {"Includes": '#include "app.h"',
                                   "TIM2_IRQn 0": "app_tick_begin();",
                                   "TIM2_IRQn 1": "app_tick_end();"})
-    (work / "config.sha256").write_text(hashlib.sha256(IOC.read_bytes()).hexdigest())
-    if profile:
-        (work / "generator.sha256").write_text(hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
-    project.parent.mkdir(exist_ok=True)
-    if project.exists():
-        project.rename(work.parent / "previous")
-    work.rename(project)
-    print(f"已生成 {project}，日志见 {log}")
+    export_sources(work, profile)
+    print(f"已更新 {MX / (profile or 'base')}，日志见 {log}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="准备第三方缓存")
-    parser.add_argument("--host-only", action="store_true", help="只准备主机测试依赖")
+    parser.add_argument("--host-only", action="store_true", help="配合 --fetch 从锁定版本恢复工程中的 Unity")
     parser.add_argument("--cube", type=Path, help="指定 CubeMX 安装目录，重新生成工程")
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument("--encoders", dest="profile", action="store_const", const="encoders",
@@ -297,14 +347,11 @@ if __name__ == "__main__":
     parser.set_defaults(profile="")
     args = parser.parse_args()
     check_pins(IOC)
+    if args.host_only and (not args.fetch or args.cube):
+        parser.error("--host-only 仅与 --fetch 配合使用")
     if args.fetch:
         fetch(args.host_only)
     if args.cube:
         generate(args.cube, args.profile)
-    elif args.profile and not args.fetch:
-        project = CACHE / f"generated_{args.profile}/f411"
-        if (project / "generator.sha256").read_text() != hashlib.sha256(Path(__file__).read_bytes()).hexdigest():
-            raise ValueError(f"诊断配置生成逻辑已变化，请使用 --{args.profile} --cube 重新生成")
-        check_pins(project / IOC.name, args.profile)
-        if args.profile == "sensors":
-            check_sensor_init(project)
+    if args.cube or not args.fetch:
+        check_sources(args.profile)

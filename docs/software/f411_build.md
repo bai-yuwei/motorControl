@@ -1,15 +1,13 @@
 # 04A 禁能诊断固件构建与复核
 
-2026-12-21，基于 `9724294` 和本次工作区改动，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-2` 保持传感器输入高阻，`04A-enc-2` 启用双编码器，`04A-sensors-2` 增加双 HX711 与双通道 ADC，`04A-watchdog-1` 在采集配置上增加独立看门狗。上述四种保持 TIM1 复位。独立镜像 `04A-tim1-zero-1` 仅启动 TIM1 内部计数，保持双零。五种镜像均保持 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](../hardware/plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
+原始验证于 2026-12-21 基于 `9724294` 和当时工作区改动完成，目标为 D22 Rev B、STM32F411CEU6。默认镜像 `04A-diag-2` 保持传感器输入高阻，`04A-enc-2` 启用双编码器，`04A-sensors-2` 增加双 HX711 与双通道 ADC，`04A-watchdog-1` 在采集配置上增加独立看门狗。上述四种保持 TIM1 复位。独立镜像 `04A-tim1-zero-1` 仅启动 TIM1 内部计数，保持双零。五种镜像均保持 PA8/PA9 低输出。当前只放行离线工作。[04A 计划](plan_step6.md)和 [03C 装配](../hardware/plan_step3.md)的板级签入均未完成。**不连接 ST-Link 或电机即可执行下列全部命令。**
 
 ## 从空目录复现
 
-从仓库根目录进入 [software/stm32f411/](../../software/stm32f411/)。以下使用 Windows PowerShell，`$env:CUBEMX_HOME` 指向本机 CubeMX 安装目录，内含 `STM32CubeMX.exe` 和 `jre/bin/java.exe`。把 GCC、Arm GNU、CMake、Ninja 和 Python 加入当前终端的 PATH。
+在仓库根目录打开 PowerShell。将 CMake 3.22+、Ninja、宿主 GCC、Arm GNU GCC 和 Python 3.11+ 加入 PATH。工程自带启动、链接、初始化、HAL、CMSIS 和 Unity 文件。常规构建无需网络、CubeMX 或已有缓存，可从空的 `build/` 开始。仅运行主机测试时只需 CMake、Ninja 和宿主 GCC。
 
 ```powershell
 Set-Location software/stm32f411
-python -X utf8 -B tools/prepare_f411.py --fetch --cube "$env:CUBEMX_HOME"
-if ($LASTEXITCODE) { throw '准备失败' }
 foreach ($mode in 'host','debug','release') {
     cmake --preset $mode
     if ($LASTEXITCODE) { throw '配置失败' }
@@ -22,10 +20,32 @@ foreach ($mode in 'host','debug','release') {
 }
 ```
 
-- 首次 `--fetch` 从 ST 的 STM32CubeF4 v1.28.3 仓库、对应 CMSIS 和 HAL 子模块、ThrowTheSwitch Unity v2.6.1 下载所需源码，校验 SHA-256。使用 F411 需要的子集，不安装整个固件包。详见[准备脚本](../../software/stm32f411/tools/prepare_f411.py)。仅跑主机测试可用 `python -B tools/prepare_f411.py --fetch --host-only`，随后只执行 host 预设。
-- 已有缓存时，重新生成只需 `python -B tools/prepare_f411.py --cube "$env:CUBEMX_HOME"`。单独运行无参脚本只核对 [17 个网表信号](../../hardware/base_board/netlist.csv)。CubeMX 在隔离工作目录读取 [f411.ioc](../../software/stm32f411/f411.ioc) 副本，生成 CMake 工程后仅往空用户区接入应用和中断入口。生成器日志在 `build/mx/generate.log`。局部环境隔离仅作用于本次 Java 进程。
-- 本地生成树位于 `build/mx/generated/f411`。不要在生成副本中维护业务代码。改动 .ioc 后必须重新生成。常规应用修改直接构建预设。构建不触发下载、烧录或调试。
-- [应用](../../software/stm32f411/app/app.c)、[调度](../../software/stm32f411/middleware/diagnostic.c)和主机测试为 C99。CubeMX 6.19 的生成目标要求 C11，独立编译。统一使用 `-Wall -Wextra -Werror`。诊断不构建未用的 Flash 扩展擦写模块。按 ST 链接脚本注释为 GCC 10 生成去除 `(READONLY)` 的兼容副本。Flash 起址 0x08000000，容量 512 KiB，SRAM 128 KiB，未预留引导区。实际板如有引导程序，先重新确定地址与向量表。
+[CMake 源码清单](../../software/stm32f411/cmake/stm32cubemx.cmake)按配置选择 [cubemx](../../software/stm32f411/cubemx/) 中的初始化和中断文件。所有配置共用 [GCC 启动汇编](../../software/stm32f411/cubemx/common/startup_stm32f411xe.s) 和[链接脚本](../../software/stm32f411/cubemx/common/STM32F411xx_FLASH.ld)。按 ST 模板说明，导出链接脚本时移除 GCC 10 不支持的 `(READONLY)`。CMake 直接以 `-T` 引用该文件。Flash 起址 0x08000000，容量 512 KiB，SRAM 128 KiB，未预留引导区。实际板如有引导程序，先重新确定地址与向量表。
+
+[应用](../../software/stm32f411/app/app.c)、[调度](../../software/stm32f411/middleware/diagnostic.c)和主机测试采用 C99。CubeMX 6.19 生成目标单独采用 C11。统一使用 `-Wall -Wextra -Werror`。诊断不构建未用的 Flash 扩展擦写模块。配置时由 Python 检查生成输入摘要、[17 个网表信号](../../hardware/base_board/netlist.csv)和对应的采集初始化。构建不触发下载、烧录或调试。
+
+### 2026-12-22 源码归位复核
+
+重新生成三套外设配置后，从空的 `build/` 构建主机测试和五种固件的 Debug、Release 版本。33 组主机测试和 10 次 ELF 检查全部通过，编译及链接零警告。二次构建均无待执行任务。用 `arm-none-eabi-objcopy -O binary` 提取的 10 份镜像，其 SHA-256 与迁移前的 ELF 提取结果及下方记录逐一一致。
+
+核对 `compile_commands.json`、`ninja -t deps` 和链接参数，源码、头文件及链接脚本均未引用 `build/` 或 `.cubemx/` 中的文件。另将 Git 可见的工程文件和板级网表复制到无缓存临时目录，统一为 LF 换行。复测 `host`、`debug`、`encoders` 和 `watchdog-release` 通过，三个固件的可加载内容与原目录一致。修改临时副本的基础 .ioc 后，CMake 如期拒绝使用过期配置。仅验证离线构建，未烧录或上板。
+
+## 更新 CubeMX 源码
+
+修改 [f411.ioc](../../software/stm32f411/f411.ioc) 或[生成脚本](../../software/stm32f411/tools/prepare_f411.py)后，在 `software/stm32f411/` 按顺序更新三套配置。`$env:CUBEMX_HOME` 指向含 `STM32CubeMX.exe` 和 `jre/bin/java.exe` 的安装目录。
+
+```powershell
+python -X utf8 -B tools/prepare_f411.py --fetch --cube "$env:CUBEMX_HOME"
+if ($LASTEXITCODE) { throw '基础配置生成失败' }
+python -X utf8 -B tools/prepare_f411.py --encoders --cube "$env:CUBEMX_HOME"
+if ($LASTEXITCODE) { throw '编码器配置生成失败' }
+python -X utf8 -B tools/prepare_f411.py --sensors --cube "$env:CUBEMX_HOME"
+if ($LASTEXITCODE) { throw '采集配置生成失败' }
+```
+
+- 首次 `--fetch` 下载并校验 STM32CubeF4 v1.28.3 的生成依赖，已有缓存可省略。临时工程、下载缓存和 `generate*.log` 隔离在本地 `.cubemx/`。仅对生成进程设置 Java 用户目录和本地解析表。
+- 基础配置导出 `cubemx/common/` 和 `cubemx/base/`。派生配置核对共用文件后分别更新 `encoders/` 和 `sensors/`。脚本只在空用户区接入应用和中断入口。各目录的 `config.sha256` 记录基础配置和脚本的联合摘要，统一换行后计算。检查生成差异并重新构建对应镜像。
+- [third_party](../../software/stm32f411/third_party/) 保存本工程所用的库文件。重新生成外设代码不会替换这些库。增减外设时同步核对所需 HAL 文件和 CMake 源码清单。
 
 ## 默认镜像的离线证据
 
@@ -39,7 +59,7 @@ foreach ($mode in 'host','debug','release') {
 | [主机测试](../../software/stm32f411/tests/test_f411.c) | 基础组 Unity 10 项通过。另有双编码器逻辑 9 项和模拟 HAL 1 项，下文单列。合成 60,000 拍、15,000 次空外环，覆盖 TIM5 回绕、迟拍、停摆、超期、首故障保持、诊断长度、双角度过零、磁场状态、双 HX711 符号与缺样、ADC 码值换算。合成时长不代表实机连续运行 |
 | 原有回归 | 底板 169 焊盘检查通过，pytest 101 项通过，anyio 与 dash 各有一条插件弃用警告。按压仿真 3913 ms，终点 45.004°，每路 313 个样本，接触样本 17 个 |
 
-此前已从空目录复测依赖下载和重新生成。本轮使用本地缓存清洁构建，原有四种镜像的可加载内容均未改变。下表及后续各表均以 `arm-none-eabi-objcopy -O binary` 提取的可加载内容计算 SHA-256，带调试路径的完整 ELF 不参与比较。
+下表及后续各表均以 `arm-none-eabi-objcopy -O binary` 提取的可加载内容计算 SHA-256，带调试路径的完整 ELF 不参与比较。
 
 | 配置 | 固件二进制 SHA-256 |
 |---|---|
@@ -62,11 +82,9 @@ foreach ($mode in 'host','debug','release') {
 
 ### 离线构建
 
-在 `software/stm32f411/` 执行。首次使用加 `--fetch` 准备依赖，已有缓存时可省略。
+在 `software/stm32f411/` 执行。
 
 ```powershell
-python -X utf8 -B tools/prepare_f411.py --fetch --encoders --cube "$env:CUBEMX_HOME"
-if ($LASTEXITCODE) { throw '生成失败' }
 foreach ($mode in 'host','encoders','encoders-release') {
     cmake --preset $mode
     if ($LASTEXITCODE) { throw '配置失败' }
@@ -77,7 +95,7 @@ foreach ($mode in 'host','encoders','encoders-release') {
 }
 ```
 
-[准备脚本](../../software/stm32f411/tools/prepare_f411.py)从同一份 f411.ioc 派生诊断副本，只增加 TIM3、I²C1 和对应中断。生成位置为 `build/mx/generated_encoders/f411/`。串行运行两种生成命令。修改准备脚本或 .ioc 后重新生成。两种编码器预设各自生成 `build/<预设>/f411_encoders.elf` 和 `f411_diag.map`，不覆盖默认固件。
+[准备脚本](../../software/stm32f411/tools/prepare_f411.py)从同一份 f411.ioc 派生诊断副本，只增加 TIM3、I²C1 和对应中断。对应源码在 [cubemx/encoders](../../software/stm32f411/cubemx/encoders/)。两种编码器预设各自生成 `build/<预设>/f411_encoders.elf` 和 `f411_diag.map`，不覆盖默认固件。
 
 | 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
@@ -114,11 +132,9 @@ foreach ($mode in 'host','encoders','encoders-release') {
 
 ### 构建与复核
 
-在 `software/stm32f411/` 执行。已有缓存时省略 `--fetch`。各生成命令共用临时工作区，须依次执行。`--sensors` 已包含编码器配置，不能和 `--encoders` 同时传入。修改准备脚本后分别重新生成两种独立镜像，修改基础 .ioc 后需要重新生成默认、编码器和采集三份工程，看门狗镜像复用采集工程。
+在 `software/stm32f411/` 执行。采集配置已包含编码器，看门狗镜像复用该配置。
 
 ```powershell
-python -X utf8 -B tools/prepare_f411.py --fetch --sensors --cube "$env:CUBEMX_HOME"
-if ($LASTEXITCODE) { throw '生成失败' }
 foreach ($mode in 'host','sensors','sensors-release') {
     cmake --preset $mode
     if ($LASTEXITCODE) { throw '配置失败' }
@@ -129,7 +145,7 @@ foreach ($mode in 'host','sensors','sensors-release') {
 }
 ```
 
-生成副本位于 `build/mx/generated_sensors/f411/`，产物为 `build/<预设>/f411_sensors.elf` 和同目录下的 `f411_diag.map`。CubeMX 6.19 在 `build/mx/generate_sensors.log` 中提示 DMA 参数 `Id (ADC1) currently not set`。已核对生成的 main、MSP 和中断源文件。[准备脚本](../../software/stm32f411/tools/prepare_f411.py)会在生成和 CMake 配置时检查 DMA 初始化顺序、ADC 扫描配置、DMA 映射和中断调用。编译与链接零警告仅指构建阶段。
+源码位于 [cubemx/sensors](../../software/stm32f411/cubemx/sensors/)，产物为 `build/<预设>/f411_sensors.elf` 和同目录下的 `f411_diag.map`。CubeMX 6.19 在 `.cubemx/generate_sensors.log` 中提示 DMA 参数 `Id (ADC1) currently not set`。已核对生成的 main、MSP 和中断源文件。[准备脚本](../../software/stm32f411/tools/prepare_f411.py)会在生成和 CMake 配置时检查 DMA 初始化顺序、ADC 扫描配置、DMA 映射和中断调用。编译与链接零警告仅指构建阶段。
 
 | 预设 | Flash | RAM（含 4096 B 预留栈） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
@@ -194,7 +210,7 @@ if ($LASTEXITCODE) { throw '互锁测试失败' }
 
 **仅 `watchdog` 和 `watchdog-release` 软件启动 IWDG。** 该镜像包含双编码器、双 HX711 和 ADC，沿用 04A.4、04A.5 的全部电气前置条件。首次 SWD、单步、冷启动和复位检查仍用默认镜像。IWDG 软件启动后只能通过复位停止，调试暂停可能触发复位。须先核实选项字节为软件启动模式，固件不修改选项字节。硬件启动模式下即使程序拒绝软件初始化，看门狗也可能已在运行。
 
-在 `software/stm32f411/` 执行。先按 04A.5 生成采集工程，以下构建从已校验的 STM32CubeF4 缓存编译 ST 的 IWDG 驱动，无需另建 .ioc。
+在 `software/stm32f411/` 执行。复用采集配置，从工程内编译 [IWDG 驱动](../../software/stm32f411/third_party/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_iwdg.c)。
 
 ```powershell
 foreach ($mode in 'host','watchdog','watchdog-release') {
@@ -232,7 +248,7 @@ foreach ($mode in 'host','watchdog','watchdog-release') {
 
 ### 构建与复核
 
-在 `software/stm32f411/` 下，先按默认镜像步骤准备依赖和基础工程，再执行以下命令。
+在 `software/stm32f411/` 下直接执行以下命令。
 
 ```powershell
 foreach ($mode in 'host','tim1-zero','tim1-zero-release') {

@@ -9,6 +9,6 @@
 ## 如何找文件
 
 - 修改固件时从 [app/app.c](stm32f411/app/app.c) 看启动和调度。外设读写在 [driver/](stm32f411/driver/)，诊断与输出互锁在 [middleware/](stm32f411/middleware/)。
-- 主机测试在 [tests/](stm32f411/tests/)，模拟外设头文件在 [tests/mocks/](stm32f411/tests/mocks/)。构建产物和 CubeMX 生成副本留在各工程的本地 `build/`。
+- 主机测试在 [tests/](stm32f411/tests/)，模拟外设头文件在 [tests/mocks/](stm32f411/tests/mocks/)。启动、链接和外设初始化文件在 [cubemx/](stm32f411/cubemx/)，HAL、CMSIS 和 Unity 在 [third_party/](stm32f411/third_party/)。本地 `build/` 仅存构建输出与测试结果。
 - 通信两端分别归入 F411 和 i.MX6ULL 工程，协议约定见 [04C](../docs/software/plan_link.md)。共享控制算法只维护一份，仿真模型、宿主和参数仍在 [sims/](../sims/)。
 - 软件计划和验证记录统一查阅[软件文档](../docs/software/README.md)。当前进度与后续任务见[开发进展](../docs/README.md)。

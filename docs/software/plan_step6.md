@@ -65,7 +65,7 @@
 ### 04A.2 实施顺序
 
 1. **核对环境。** 记录工具版本、STM32CubeF4 固件包和 HAL 版本。分别确认编译器、GDB、CMake、Ninja 和 OpenOCD 能从开发终端调用。将本机安装路径留在本地配置中。
-2. **生成与隔离代码。** 在 CubeMX 选择 STM32F411CEU6，开启 Serial Wire 调试，按 §2 分配引脚。初始化由生成器维护，用户区只接应用入口和回调。F411 工程、驱动、调度、安全、日志与测试归 [software/stm32f411/](../../software/stm32f411/)，6ULL 工具归 [software/imx6ull/](../../software/imx6ull/)。板级网表从 `hardware/base_board/` 读取（D28）。顶层目录、重大架构、对外接口和协议变更按[项目约定](../../AGENTS.md)记录并确认。
+2. **生成与隔离代码。** 在 CubeMX 选择 STM32F411CEU6，开启 Serial Wire 调试，按 §2 分配引脚。初始化由生成器维护，用户区只接应用入口和回调。启动、链接、初始化文件和第三方源码随工程维护，清理 build 后可直接离线构建（D23、D28）。F411 工程、驱动、调度、安全、日志与测试归 [software/stm32f411/](../../software/stm32f411/)，6ULL 工具归 [software/imx6ull/](../../software/imx6ull/)。板级网表从 `hardware/base_board/` 读取（D28）。顶层目录、重大架构、对外接口和协议变更按[项目约定](../../AGENTS.md)记录并确认。
 3. **核对编译与链接。** 检查 C99、`STM32F411xE`、GCC 启动汇编和链接脚本，核实 512 KiB Flash、128 KiB SRAM。建议采用 `-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard`，确保目标文件和库的浮点调用约定一致。若保留板载引导程序，先查保留区，再统一链接起址、向量表和烧录范围。
 4. **验证离线构建。** 建议用 CMake 预设统一命令行和 VS Code 的 Debug、Release 配置，分别使用独立构建目录和同一 Arm GNU 工具链文件。启用 Ninja 和 `CMAKE_EXPORT_COMPILE_COMMANDS`。先检查构建钩子，默认构建只编译、链接，不自动烧录。记录目标名、零错误零警告、映射文件中的 Flash/RAM 用量和栈余量。CubeMX 重新生成后复测一次。
 5. **烧录与调试。** 断开 JP17、JP18 和电机，按 §2 核对供电与 SWD 针序。核实 OpenOCD 安装包中的 `interface/stlink.cfg`、`target/stm32f4x.cfg` 与探针匹配。先完成烧录、校验和复位，再用 Cortex-Debug 连接同一目标。调试时加载本次烧录对应的带符号 ELF，避免重复启动 OpenOCD。仓库忽略 `.vscode/`，需另行记录可复用的调试配置和 ELF 路径。

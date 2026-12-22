@@ -60,7 +60,7 @@ python -B -m sims.host.rig_check
 | [docs/hardware](docs/hardware/) | [器件资料](docs/hardware/datasheets/README.md)、[接线](docs/hardware/wiring_diagram.md)、[装配](docs/hardware/plan_step3.md)、校准与台架试验 |
 | [docs/software](docs/software/README.md) | STM32 固件、i.MX6ULL Linux 工具、通信联调与软件构建记录 |
 | [hardware](hardware/) | [Rev B 主板](hardware/base_board/)的原理图、PCB、网表、检查脚本与制板包 |
-| [software/stm32f411](software/stm32f411/) | [CubeMX 配置](software/stm32f411/f411.ioc)与 CMake 入口。[驱动](software/stm32f411/driver/)、[中间件](software/stm32f411/middleware/)和[应用](software/stm32f411/app/)各自存放源码与头文件，测试在 tests，工具在 tools，工具链在 cmake。详见[构建说明](docs/software/f411_build.md) |
+| [software/stm32f411](software/stm32f411/) | [CubeMX 配置](software/stm32f411/f411.ioc)与 CMake 入口。[启动和外设源码](software/stm32f411/cubemx/)及[第三方源码](software/stm32f411/third_party/)随工程维护。[驱动](software/stm32f411/driver/)、[中间件](software/stm32f411/middleware/)和[应用](software/stm32f411/app/)各自存放源码与头文件，测试在 tests，工具在 tools，工具链在 cmake。详见[构建说明](docs/software/f411_build.md) |
 | [software/imx6ull](software/imx6ull/README.md) | 04B Linux 主机工具，待实现 |
 | [software/control](software/control/README.md) | 06 共享 C99 控制内核，PC 仿真与 F411 共用，待实现 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |

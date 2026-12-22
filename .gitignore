@@ -12,6 +12,7 @@ venv/
 build/
 build-*/
 cmake-build-*/
+/software/stm32f411/.cubemx/
 out/
 *.o
 *.obj

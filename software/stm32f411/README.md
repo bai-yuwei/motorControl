@@ -15,7 +15,14 @@ stm32f411/
 ├── CMakeLists.txt       主机测试、固件目标和编译选项
 ├── CMakePresets.json    构建预设和各自的输出路径
 ├── cmake/
-│   └── arm_gcc.cmake    Cortex-M4 交叉编译工具链
+│   ├── arm_gcc.cmake    Cortex-M4 交叉编译工具链
+│   └── stm32cubemx.cmake 各配置使用的启动、系统和 HAL 源文件
+├── cubemx/              随工程维护的 CubeMX 源码
+│   ├── common/          启动汇编、链接脚本、系统初始化和 C 库支持
+│   ├── base/            基础版和 TIM1 双零版的初始化、中断和头文件
+│   ├── encoders/        编码器版的初始化、中断、头文件和派生配置
+│   └── sensors/         采集版和看门狗版的初始化、中断、头文件和派生配置
+├── third_party/         CMSIS、STM32F4xx HAL 和 Unity 的源码及许可
 ├── driver/              外设驱动、采样解码和时基
 │   ├── encoder_port.c/h TIM3 与 I²C 外设接入
 │   ├── encoder.c/h      霍尔计数与 AS5600 读数状态机
@@ -34,15 +41,17 @@ stm32f411/
 ├── tools/
 │   ├── prepare_f411.py  准备依赖、核对网表、生成 CubeMX 工程
 │   └── verify_f411.py   检查 ELF 的向量表、内存布局和功能隔离
-└── build/               本地生成，Git 忽略
-    ├── mx/              依赖缓存、CubeMX 生成副本及日志
+├── .cubemx/             仅重新生成时使用的本地缓存和日志，Git 忽略
+└── build/               构建输出和测试结果，Git 忽略
     ├── host/            主机测试程序
     └── <固件预设>/      每个预设独立存放 ELF、链接映射和中间文件
 ```
 
 每个模块的 `.c` 和 `.h` 放在同一层。应用层组织驱动和中间件，诊断模块读取驱动提供的采样快照。驱动层只依赖本层、标准库和平台外设接口。采集和诊断共用 [TIM2 节拍定义](driver/timebase.h)。
 
-基础配置和生成脚本都在版本库中。修改引脚或外设时，从 [f411.ioc](f411.ioc) 和 [prepare_f411.py](tools/prepare_f411.py) 入手，对照[底板网表](../../hardware/base_board/netlist.csv)。重新生成会替换 `build/mx/` 下的工程副本。
+从复位入口读代码时，先看[启动汇编](cubemx/common/startup_stm32f411xe.s)和[链接脚本](cubemx/common/STM32F411xx_FLASH.ld)，再按配置查看 [base](cubemx/base/Src/main.c)、[encoders](cubemx/encoders/Src/main.c) 或 [sensors](cubemx/sensors/Src/main.c) 的 main。每套配置的中断处理在同目录下的 `stm32f4xx_it.c`。
+
+工程已包含全部构建源码，清理 `build/` 后可直接离线重建。修改引脚或外设时，编辑 [f411.ioc](f411.ioc) 和 [prepare_f411.py](tools/prepare_f411.py)，对照[底板网表](../../hardware/base_board/netlist.csv)，再按[更新 CubeMX 源码](../../docs/software/f411_build.md#更新-cubemx-源码)重新生成。脚本会覆盖对应的生成文件，业务代码放在手写模块中。
 
 ## 按功能查代码
 
@@ -68,11 +77,9 @@ stm32f411/
 | `watchdog` / `watchdog-release` | 软件启动独立看门狗 IWDG | `f411_watchdog.elf` |
 | `tim1-zero` / `tim1-zero-release` | 基础配置加 TIM1 双零诊断，独立于采集和看门狗 | `f411_tim1_zero.elf` |
 
-只跑主机测试时，在本目录使用 PowerShell 执行以下命令。需要 Python 3.11+、GCC、CMake 和 Ninja。首次准备会下载并校验 Unity，已有缓存时可跳过第一步。
+在本目录运行主机测试需要 GCC、CMake 3.22+ 和 Ninja。构建固件还需要 Python 3.11+ 和 Arm GNU GCC。
 
 ```powershell
-python -X utf8 -B tools/prepare_f411.py --fetch --host-only
-if ($LASTEXITCODE) { throw '测试依赖准备失败' }
 cmake --preset host
 if ($LASTEXITCODE) { throw '配置失败' }
 cmake --build --preset host
@@ -80,4 +87,14 @@ if ($LASTEXITCODE) { throw '构建失败' }
 ctest --preset host --output-on-failure
 ```
 
-主机测试无需连接开发板。固件生成、各预设的构建命令、串口字段与上板前置条件见[构建记录](../../docs/software/f411_build.md)。
+构建并检查默认 Debug 镜像可执行以下命令。其他固件按上表替换预设名和测试目录。
+
+```powershell
+cmake --preset debug
+if ($LASTEXITCODE) { throw '配置失败' }
+cmake --build --preset debug
+if ($LASTEXITCODE) { throw '构建失败' }
+ctest --test-dir build/debug --output-on-failure
+```
+
+以上命令无需连接开发板。串口字段与上板前置条件见[构建记录](../../docs/software/f411_build.md)。
