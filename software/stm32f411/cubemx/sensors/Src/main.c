@@ -111,7 +111,7 @@ int main(void)
   MX_I2C1_Init();
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
-  app_run();
+  app_start();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -121,6 +121,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    app_poll();
   }
   /* USER CODE END 3 */
 }

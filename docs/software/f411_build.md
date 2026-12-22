@@ -24,6 +24,27 @@ foreach ($mode in 'host','debug','release') {
 
 [应用](../../software/stm32f411/app/app.c)、[调度](../../software/stm32f411/middleware/diagnostic.c)和主机测试采用 C99。CubeMX 6.19 生成目标单独采用 C11。统一使用 `-Wall -Wextra -Werror`。诊断不构建未用的 Flash 扩展擦写模块。配置时由 Python 检查生成输入摘要、[17 个网表信号](../../hardware/base_board/netlist.csv)和对应的采集初始化。构建不触发下载、烧录或调试。
 
+### 应用分模块复核
+
+2026-12-22 在 `5aff5de` 基础上拆分应用层，重新生成三套 [main.c 入口](../../software/stm32f411/README.md#从-main-读起)。主机默认配置和 `-O2` 各通过 34 组 CTest、81 项 Unity。新增的 [uart_busy](../../software/stm32f411/tests/test_app.c) 验证发送忙时仍可推进主循环并刷新看门狗，恢复发送后首帧包含接收丢弃和错误计数。
+
+五种禁能固件的 Debug 和 Release 均清洁构建并通过 ELF 检查。用 `arm-none-eabi-objdump -d --disassemble=main` 核对十个入口，均先调用 `app_early()` 再初始化 HAL，外设就绪后只调用一次 `app_start()`，循环回跳至 `app_poll()`。仅看门狗配置链接看门狗模块。未烧录或上板，实际中断耗时及关断延迟仍待实测。
+
+本次镜像以此表为准。可加载内容用 `arm-none-eabi-objcopy -O binary` 提取，RAM 计入对齐和 4096 B 预留栈。下文各阶段表格保留拆分前的验证记录。
+
+| 预设 | 镜像（B） | RAM（B） | 可加载二进制 SHA-256 |
+|---|---:|---:|---|
+| debug | 12944 | 4744 | `5A32B659DCD572A33FE3C8CA29EC99BBC9BFEC6D8EACDA75475B5EF9FFEE9E6C` |
+| release | 8592 | 4744 | `A025DC85C0D61EBA8AB58BD777D4D49ED9A62FEC339525497C4B18FCEEBA9CEF` |
+| encoders | 25940 | 5536 | `6D425FE1B00C9E2E0D21E8C5148A48FD105FD310A81E06381FF8C1120E8CA974` |
+| encoders-release | 16588 | 5536 | `F2D770AD1CF514634E9D20167B45467CCE1BD5667417A1E6710BABF903D8D5AD` |
+| sensors | 34696 | 6280 | `94558295A1E5710B2785B006B1F031E26AF39A299982844547A762CDA352FA59` |
+| sensors-release | 22672 | 6288 | `D5F267C145F211E0C6F2608C6BCFA2FDD8F59155B1B3F62ADCDC3A477DD5BAE3` |
+| watchdog | 35376 | 6304 | `B91A3E40C454DD1A75120032DBDDE0F76584621B103AB7CDEBEF37EB8020398E` |
+| watchdog-release | 23196 | 6312 | `99C74E959DAFE49BCDAD40C7612BE4653A592C2F3D146192A2F898360E8B1262` |
+| tim1-zero | 14224 | 4760 | `77E58A39D9ACAFDA8DFED1121C8DCD7B3D903726794271DA95D5BDA496B69EA6` |
+| tim1-zero-release | 9860 | 4760 | `FDED87FB526020D273268078F6707A2A8054B3112EB10D0699747E22AF28F8F7` |
+
 ### 2026-12-22 源码归位复核
 
 重新生成三套外设配置后，从空的 `build/` 构建主机测试和五种固件的 Debug、Release 版本。33 组主机测试和 10 次 ELF 检查全部通过，编译及链接零警告。二次构建均无待执行任务。用 `arm-none-eabi-objcopy -O binary` 提取的 10 份镜像，其 SHA-256 与迁移前的 ELF 提取结果及下方记录逐一一致。
@@ -44,7 +65,7 @@ if ($LASTEXITCODE) { throw '采集配置生成失败' }
 ```
 
 - 首次 `--fetch` 下载并校验 STM32CubeF4 v1.28.3 的生成依赖，已有缓存可省略。临时工程、下载缓存和 `generate*.log` 隔离在本地 `.cubemx/`。仅对生成进程设置 Java 用户目录和本地解析表。
-- 基础配置导出 `cubemx/common/` 和 `cubemx/base/`。派生配置核对共用文件后分别更新 `encoders/` 和 `sensors/`。脚本只在空用户区接入应用和中断入口。各目录的 `config.sha256` 记录基础配置和脚本的联合摘要，统一换行后计算。检查生成差异并重新构建对应镜像。
+- 基础配置导出 `cubemx/common/` 和 `cubemx/base/`。派生配置核对共用文件后分别更新 `encoders/` 和 `sensors/`。脚本只在用户区接入应用和中断入口，保留用户区 3 中的循环右花括号。各目录的 `config.sha256` 记录基础配置和脚本的联合摘要，统一换行后计算。检查生成差异并重新构建对应镜像。
 - [third_party](../../software/stm32f411/third_party/) 保存本工程所用的库文件。重新生成外设代码不会替换这些库。增减外设时同步核对所需 HAL 文件和 CMake 源码清单。
 
 ## 默认镜像的离线证据
@@ -284,7 +305,7 @@ foreach ($mode in 'host','tim1-zero','tim1-zero-release') {
 
 ## 调试配置备忘
 
-OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg`，本机可执行文件目录尚未加入 PATH。GDB 10.2.90 能离线解析 Debug 的 main 和 app_run，启动时提示索引缓存目录未确定。未连接探针。VS Code 的编译数据库选 `software/stm32f411/build/debug/compile_commands.json`。后续经实物核查并单独烧录校验后，Cortex-Debug 可按以下字段连接同一个已启动的 OpenOCD 服务，避免再次下载。
+OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg`，本机可执行文件目录尚未加入 PATH。GDB 10.2.90 能离线解析 Debug 的 main、app_start 和 app_poll，启动时提示索引缓存目录未确定。未连接探针。VS Code 的编译数据库选 `software/stm32f411/build/debug/compile_commands.json`。后续经实物核查并单独烧录校验后，Cortex-Debug 可按以下字段连接同一个已启动的 OpenOCD 服务，避免再次下载。
 
 | 字段 | 值 |
 |---|---|

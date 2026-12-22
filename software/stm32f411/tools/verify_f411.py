@@ -27,7 +27,8 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False,
     for name, value in expected.items():
         if symbols.get(name) != value:
             raise ValueError(f"链接布局不符 {name}")
-    for name in ("main", "app_early", "app_run", "app_tick_begin", "app_tick_end"):
+    for name in ("main", "app_early", "app_start", "app_poll", "app_tick_begin", "app_tick_end",
+                 "output_safety_init", "force_outputs_low", "diag_uart_poll"):
         if not 0x08000000 <= symbols[name] < 0x08080000:
             raise ValueError(f"应用入口不在 Flash 内 {name}")
     for name in ("_malloc_r", "malloc", "_sbrk", "HAL_TIM_PWM_Start",
@@ -57,7 +58,7 @@ def verify(elf: Path, encoders: bool = False, sensors: bool = False,
     for name in ("sensors_start", "sensors_tick", "sensors_poll", "HAL_ADC_Start_DMA"):
         if (name in symbols) != sensors:
             raise ValueError(f"镜像与采集配置不一致 {name}")
-    for name in ("HAL_IWDG_Init", "HAL_IWDG_Refresh"):
+    for name in ("watchdog_start", "watchdog_poll", "HAL_IWDG_Init", "HAL_IWDG_Refresh"):
         if (name in symbols) != watchdog or (watchdog and name not in functions):
             raise ValueError(f"镜像与独立看门狗配置不一致 {name}")
     if sensors:

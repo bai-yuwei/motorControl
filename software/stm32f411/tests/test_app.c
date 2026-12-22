@@ -121,6 +121,23 @@ static void expect_report(const char *fields)
     TEST_ASSERT_NOT_NULL(strstr(line, " motion=disabled\r\n"));
 }
 
+/* 模拟接收溢出及发送忙，核对首帧计数、逐字节发送和主循环进度。 */
+static void uart_busy(void)
+{
+    boot();
+    serial.SR = USART_SR_RXNE | USART_SR_ORE | USART_SR_FE;
+    serial.DR = 0xa5u;
+    app_poll();
+    TEST_ASSERT_EQUAL_HEX32(0xa5u, serial.DR);
+    serial.SR = 0;
+    tick();
+    app_poll();
+    TEST_ASSERT_EQUAL_UINT32(1, feeds);
+    TEST_ASSERT_EQUAL_HEX32(0xa5u, serial.DR);
+    serial.SR = USART_SR_TXE;
+    expect_report(" rx_drop=1 rx_err=1 ");
+}
+
 /* 正常双进度跨两个时钟回绕，每拍至多喂一次，单独空转不能重复喂狗。 */
 static void healthy(void)
 {
@@ -303,6 +320,7 @@ int main(int argc, char **argv)
     UNITY_BEGIN();
 #define SCENARIO(name) if (!strcmp(argv[1], #name)) { RUN_TEST(name); return UNITY_END(); }
     SCENARIO(healthy)
+    SCENARIO(uart_busy)
     SCENARIO(stalled_main)
     SCENARIO(stalled_timer)
     SCENARIO(stalled_systick)

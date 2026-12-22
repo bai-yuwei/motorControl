@@ -7,6 +7,7 @@ add_compile_options($<$<COMPILE_LANGUAGE:C>:-Wall> $<$<COMPILE_LANGUAGE:C>:-Wext
                     $<$<COMPILE_LANGUAGE:C>:-Werror>)
 
 set(vendor "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+set(app_sources app/app.c app/output_safety.c app/diag_uart.c middleware/diagnostic.c)
 enable_testing()
 # 单独交叉编译互锁逻辑，禁能镜像不链接该对象。
 add_library(pwm_guard OBJECT middleware/pwm_guard.c)
@@ -27,7 +28,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     target_compile_definitions(test_sensors PRIVATE F411_SENSORS F411_ENCODERS)
     add_executable(test_pwm_guard tests/test_pwm_guard.c)
     target_link_libraries(test_pwm_guard PRIVATE pwm_guard)
-    add_executable(test_tim1 tests/test_tim1.c app/app.c middleware/diagnostic.c driver/tim1_preload.c)
+    add_executable(test_tim1 tests/test_tim1.c ${app_sources} driver/tim1_preload.c)
     target_include_directories(test_tim1 PRIVATE driver app)
     target_compile_definitions(test_tim1 PRIVATE TEST_APP TEST_TIM1 F411_TIM1_ZERO)
     target_link_libraries(test_tim1 PRIVATE pwm_guard)
@@ -35,7 +36,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     foreach(case healthy no_update drift bad_mode exit_fault stalled)
         add_test(NAME tim1_app_${case} COMMAND test_tim1 ${case})
     endforeach()
-    add_executable(test_app tests/test_app.c app/app.c middleware/diagnostic.c)
+    add_executable(test_app tests/test_app.c ${app_sources} app/watchdog.c)
     target_include_directories(test_app PRIVATE app)
     target_compile_definitions(test_app PRIVATE TEST_APP F411_ENCODERS F411_SENSORS F411_WATCHDOG)
     # 仅外设测试使用模拟 HAL。交叉构建只使用 CubeMX 生成的 main.h。
@@ -57,7 +58,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     add_test(NAME sensors COMMAND test_sensors)
     add_test(NAME sensors_inhibit COMMAND test_sensors inhibit)
     add_test(NAME pwm_guard COMMAND test_pwm_guard)
-    foreach(case healthy stalled_main stalled_timer stalled_systick stalled_clock overrun pin_fault
+    foreach(case healthy uart_busy stalled_main stalled_timer stalled_systick stalled_clock overrun pin_fault
                  pending_update fault_before_feed watchdog_reset wrong_option failed_init failed_feed)
         add_test(NAME app_${case} COMMAND test_app ${case})
     endforeach()
@@ -107,7 +108,7 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" -X utf8 -B tools/prepare_f411.py
                 COMMAND_ERROR_IS_FATAL ANY)
 
 # CubeMX 6.19 要求生成代码至少为 C11。应用和主机单测独立锁定 C99。
-add_library(application OBJECT app/app.c middleware/diagnostic.c)
+add_library(application OBJECT ${app_sources})
 # CubeMX 生成的入口只需 app.h，驱动和中间件头文件留在手写模块内。
 target_include_directories(application PUBLIC app PRIVATE middleware driver)
 set(CMAKE_C_STANDARD 11)
@@ -133,7 +134,7 @@ endif()
 if(F411_WATCHDOG)
     # 复用锁定版本的 HAL。独立看门狗一旦启动就无法软件关闭，必须由应用在自检后启动。
     target_compile_definitions(application PRIVATE F411_WATCHDOG HAL_IWDG_MODULE_ENABLED)
-    target_sources(application PRIVATE "${hal}/Src/stm32f4xx_hal_iwdg.c")
+    target_sources(application PRIVATE app/watchdog.c "${hal}/Src/stm32f4xx_hal_iwdg.c")
     set_target_properties(f411_diag PROPERTIES OUTPUT_NAME f411_watchdog)
     list(APPEND profile "--watchdog")
 endif()

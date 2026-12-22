@@ -1,4 +1,4 @@
-/* 只模拟 app.c 访问的寄存器和 HAL 边界，调度、诊断与喂狗均运行应用源码。 */
+/* 只模拟应用层访问的寄存器和 HAL 边界，调度、诊断与喂狗均运行应用源码。 */
 typedef struct { uint32_t IDR, BSRR, MODER, OTYPER, ODR; } GPIO_TypeDef;
 typedef struct { uint32_t Pin, Mode, Pull, Speed; } GPIO_InitTypeDef;
 typedef struct { uint32_t CSR, APB2RSTR, APB2ENR, AHB1ENR; } RCC_TypeDef;

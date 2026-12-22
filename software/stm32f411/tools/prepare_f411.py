@@ -119,16 +119,20 @@ def check_pins(config: Path, profile: str = "") -> None:
 
 
 def hook(source: Path, hooks: dict[str, str]) -> None:
-    """仅在生成副本的空用户区接入应用，模板变化时停止。"""
+    """仅在生成副本的用户区接入应用，模板变化时停止。"""
     text = source.read_text(encoding="utf-8")
     for tag, body in hooks.items():
         start = f"/* USER CODE BEGIN {tag} */"
         end = f"/* USER CODE END {tag} */"
         before, marker, tail = text.partition(start)
         old, close, after = tail.partition(end)
-        if not marker or not close or old.strip() or start in after:
+        # CubeMX 把 while 的右花括号留在用户区 3，轮询必须插在它前面。
+        loop = tag == "3"
+        expected = "}" if loop else ""
+        if not marker or not close or old.strip() != expected or start in after:
             raise ValueError(f"检查生成模板 {source} 的 {tag} 用户区")
-        text = before + marker + "\n  " + body + "\n  " + close + after
+        inserted = "\n    " + body + old if loop else "\n  " + body + "\n  "
+        text = before + marker + inserted + close + after
     source.write_text(text, encoding="utf-8")
 
 
@@ -299,7 +303,7 @@ def generate(cube: Path, profile: str) -> None:
 
 
 def generate_project(java: Path, cube: Path, profile: str, work: Path) -> None:
-    """校验临时工程，在空用户区接入应用后同步到源码目录。"""
+    """校验临时工程，在用户区接入应用后同步到源码目录。"""
     work.mkdir()
     config = work / IOC.name
     shutil.copyfile(IOC, config)
@@ -326,7 +330,7 @@ def generate_project(java: Path, cube: Path, profile: str, work: Path) -> None:
     if profile == "sensors":
         check_sensor_init(work / "Core")
     hook(src / "main.c", {"Includes": '#include "app.h"', "1": "app_early();",
-                          "2": "app_run();"})
+                          "2": "app_start();", "3": "app_poll();"})
     hook(src / "stm32f4xx_it.c", {"Includes": '#include "app.h"',
                                   "TIM2_IRQn 0": "app_tick_begin();",
                                   "TIM2_IRQn 1": "app_tick_end();"})

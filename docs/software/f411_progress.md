@@ -1,6 +1,6 @@
 # STM32F411 程序开发进度表
 
-更新于 2026-12-21 · 代码基线 `56945c5` · [工程目录](../../software/stm32f411/README.md) · [04A 阶段计划](plan_step6.md) · [构建与测试记录](f411_build.md)
+更新于 2026-12-22 · 代码基线 `5aff5de` 加应用分模块改动 · [工程目录](../../software/stm32f411/README.md) · [04A 阶段计划](plan_step6.md) · [构建与测试记录](f411_build.md)
 
 **当前推进到 04A.6。** 下一步优先做 **1.2 ADC 固定相位采样** 和 **3.5 故障复归**。五种镜像均为禁能诊断，尚未进行实板验收。
 
@@ -52,10 +52,10 @@
 | 3.7 | [共享控制内核接入](../../software/control/README.md) | ⬜ 未开始 | V1 速度 PI、V2 位置与速度串级控制待实现。04A.9 再集成至 F411 | 禁能对拍及最坏执行时间 |
 | 3.8 | 禁能回放与逐拍比对 | ⬜ 未开始 | 待实现分批回放、跨批状态保持和结果导出 | 按 08 验收误差、缺拍和时序 |
 
-[应用源码](../../software/stm32f411/app/app.c) · [应用故障注入](../../software/stm32f411/tests/test_app.c) · [看门狗与关断记录](f411_build.md#04a6-独立看门狗与故障关断)
+[入口与调度](../../software/stm32f411/README.md#从-main-读起) · [输出安全](../../software/stm32f411/app/output_safety.c) · [串口诊断](../../software/stm32f411/app/diag_uart.c) · [看门狗](../../software/stm32f411/app/watchdog.c) · [应用故障注入](../../software/stm32f411/tests/test_app.c) · [看门狗与关断记录](f411_build.md#04a6-独立看门狗与故障关断)
 
 ## 验证与更新
 
-本版主机回归通过 33 组 CTest，共 80 项 Unity 测试。五种禁能镜像的 10 个 Debug 和 Release 配置已通过[构建与 ELF 检查](f411_build.md#04a6-tim1-双零诊断)。
+本版主机回归通过 34 组 CTest，共 81 项 Unity 测试。五种禁能镜像的 10 个 Debug 和 Release 配置已通过[构建与 ELF 检查](f411_build.md#应用分模块复核)。
 
 更新时保留功能编号，同步修改状态、剩余工作、验证依据和汇总数量。取得实板记录后，在对应行链接证据，并同步 [04A 阶段计划](plan_step6.md)。

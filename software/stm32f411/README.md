@@ -1,10 +1,21 @@
 # STM32F411 固件目录
 
-这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。返回[软件工程总览](../README.md)。第一次读代码建议从 [app/app.c](app/app.c) 开始。
+这里维护 04A 的 STM32F411CEU6 裸机固件，目标板为 D22 Rev B。返回[软件工程总览](../README.md)。
 
 **[按模块查看程序开发进度表](../../docs/software/f411_progress.md)** · [项目进展与待办](../../docs/README.md) · [构建记录](../../docs/software/f411_build.md)
 
 **五种镜像均为禁能诊断。** 原有四种保持 TIM1 复位。独立的 `tim1-zero` 只运行 TIM1 内部计数，两个比较值均为零。所有镜像都保持 PA8、PA9 为推挽 GPIO 低输出。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
+
+## 从 main 读起
+
+每个镜像只编译一个 `main()`。默认版和 TIM1 双零版用 [base/main.c](cubemx/base/Src/main.c)，编码器版用 [encoders/main.c](cubemx/encoders/Src/main.c)，采集版和看门狗版用 [sensors/main.c](cubemx/sensors/Src/main.c)。三套入口都按以下顺序调用 [app.c](app/app.c)。
+
+1. `app_early()` 在 HAL 初始化前拉低输出，记录复位原因。
+2. CubeMX 初始化 HAL、时钟和本配置的外设。
+3. `app_start()` 执行一次自检，按配置启动各模块，最后开启 TIM2 节拍。
+4. `while (1)` 每轮调用一次 `app_poll()`，处理停摆检查、外设轮询、串口诊断和可选的看门狗刷新。
+
+TIM2 每 1 ms 独立触发一次[中断](cubemx/base/Src/stm32f4xx_it.c)，在 HAL 处理前后分别调用 `app_tick_begin()` 和 `app_tick_end()`。新增功能时，把实现放到对应层的独立 `.c/.h`，在 [CMakeLists.txt](CMakeLists.txt) 登记源码，由应用层安排调用时机。
 
 ## 目录结构
 
@@ -34,7 +45,10 @@ stm32f411/
 │   ├── diagnostic.c/h   节拍统计、故障锁存与诊断格式
 │   └── pwm_guard.c/h    双 PWM 互锁与限幅
 ├── app/                 应用层
-│   └── app.c/h          启动、中断调度、主循环和看门狗
+│   ├── app.c/h          启动自检、中断调度与主循环任务
+│   ├── output_safety.c/h 上电禁能、引脚回读、TIM1 双零与故障关断
+│   ├── diag_uart.c/h    USART2 快照发送与接收丢弃
+│   └── watchdog.c/h     独立看门狗启动、进度检查与刷新
 ├── tests/               Unity 主机测试
 │   ├── test_*.c         测试用例，按功能查下表
 │   └── mocks/           仅供主机测试的 HAL 和寄存器头文件
@@ -49,7 +63,7 @@ stm32f411/
 
 每个模块的 `.c` 和 `.h` 放在同一层。应用层组织驱动和中间件，诊断模块读取驱动提供的采样快照。驱动层只依赖本层、标准库和平台外设接口。采集和诊断共用 [TIM2 节拍定义](driver/timebase.h)。
 
-从复位入口读代码时，先看[启动汇编](cubemx/common/startup_stm32f411xe.s)和[链接脚本](cubemx/common/STM32F411xx_FLASH.ld)，再按配置查看 [base](cubemx/base/Src/main.c)、[encoders](cubemx/encoders/Src/main.c) 或 [sensors](cubemx/sensors/Src/main.c) 的 main。每套配置的中断处理在同目录下的 `stm32f4xx_it.c`。
+三套配置共用[启动汇编](cubemx/common/startup_stm32f411xe.s)和[链接脚本](cubemx/common/STM32F411xx_FLASH.ld)。各自的中断处理在 `main.c` 同目录下的 `stm32f4xx_it.c`。
 
 工程已包含全部构建源码，清理 `build/` 后可直接离线重建。修改引脚或外设时，编辑 [f411.ioc](f411.ioc) 和 [prepare_f411.py](tools/prepare_f411.py)，对照[底板网表](../../hardware/base_board/netlist.csv)，再按[更新 CubeMX 源码](../../docs/software/f411_build.md#更新-cubemx-源码)重新生成。脚本会覆盖对应的生成文件，业务代码放在手写模块中。
 
@@ -57,13 +71,16 @@ stm32f411/
 
 | 功能 | 实现 | 对应测试 |
 |---|---|---|
-| 上电禁能、TIM2 中断、主循环、故障关断、看门狗 | [app.c](app/app.c) | [test_app.c](tests/test_app.c) |
+| 启动自检、TIM2 调度、主循环任务 | [app.c](app/app.c) | [test_app.c](tests/test_app.c) |
+| 上电禁能、引脚回读、故障关断 | [output_safety.c](app/output_safety.c) | [test_app.c](tests/test_app.c)、[test_tim1.c](tests/test_tim1.c) |
+| 串口快照、逐字节发送、接收丢弃与错误统计 | [diag_uart.c](app/diag_uart.c) | [test_app.c](tests/test_app.c) |
+| 看门狗启动、超时判定与主循环喂狗 | [watchdog.c](app/watchdog.c) | [test_app.c](tests/test_app.c) |
 | 节拍统计、首故障锁存、串口格式 | [diagnostic.c](middleware/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
 | 编码器差分、角度、HX711 补码、ADC 电压换算 | [observation.c](driver/observation.c) | [test_f411.c](tests/test_f411.c) |
 | 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](driver/encoder.c)、[encoder_port.c](driver/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
 | 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](driver/sensors.c) | [test_sensors.c](tests/test_sensors.c) |
 | 双 PWM 换向、限幅、停止撤权与故障锁存 | [pwm_guard.c](middleware/pwm_guard.c) | [test_pwm_guard.c](tests/test_pwm_guard.c) |
-| TIM1 双零诊断、模拟寄存器换向与故障复位 | [tim1_preload.c](driver/tim1_preload.c)、[app.c](app/app.c) | [test_tim1.c](tests/test_tim1.c) |
+| TIM1 双零诊断、模拟寄存器换向与故障复位 | [tim1_preload.c](driver/tim1_preload.c)、[output_safety.c](app/output_safety.c) | [test_tim1.c](tests/test_tim1.c) |
 
 [main.h](tests/mocks/main.h) 和 [app_hal.h](tests/mocks/app_hal.h) 只在主机测试中模拟外设。目标机使用 CubeMX 生成的头文件。互锁模块单独交叉编译。所有镜像均不链接互锁入口或非零比较值提交函数。
 
