@@ -20,7 +20,7 @@ python structure/print_check.py
 
 ## 采购与装配
 
-M2 亚克力底板按 [Rev B 试配说明](base_plate_review.md) 单独复核。[旧孔图及传动示意](drawings/legacy/)和[旧版打印件](archive_v017/)仅供追溯。采购前核对 [03C 清单](../docs/hardware/plan_step3.md) 和 [测力件和孔图](force_sensors.md)，再用 [采购表](../docs/hardware/purchase_list.xlsx)、[接线表](../docs/hardware/wiring_diagram.md)、[打印包](FDM_v018.zip)、[夹纸说明](fixture.md)。实际试验按 [打印说明](print_notes.md) 清点。传感器只用于观测和评判，仍以双编码器反馈为主。v0.17 的 FSR、浮动压头和 10 kg 购物车方案停用。没有下单。价格未核，不能确认符合原 300 元目标。
+M2 亚克力底板按 [Rev B 试配说明](base_plate_review.md) 单独复核。[旧孔图及传动示意](drawings/legacy/)和[旧版打印件](archive_v017/)仅供追溯。采购前核对 [03C 清单](../docs/hardware/plan_step3.md) 和 [测力件和孔图](force_sensors.md)，再用 [采购表](../docs/hardware/purchase_list.xlsx)、[接线表](../docs/hardware/wiring_diagram.md)、[打印包](FDM_v018.zip)、[夹纸说明](fixture.md)。实际试验按 [打印说明](print_notes.md) 清点。传感器只用于观测和评判，仍以双编码器反馈为主。v0.17 的 FSR、浮动压头和 10 kg 购物车方案停用。M2 亚克力底板已下单并付款，待收货验收。其他采购状态以采购档案和采购表为准。价格未核，不能确认符合原 300 元目标。
 
 | 通道 | 设计 | 标定参考 | 限制 |
 |---|---|---|---|
