@@ -5,6 +5,7 @@ from itertools import combinations, product
 import math
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -15,6 +16,9 @@ from board_mounts import PCB, BRACKET, SLOTS, SLOT_W, SLOT_L
 import export_assembly as A
 from matplotlib import pyplot as plt
 from matplotlib.patches import Circle, Rectangle, FancyBboxPatch
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 ROOT = Path(__file__).resolve().parent
 FAB = ROOT.parent / 'hardware/base_board/fabrication'
@@ -192,7 +196,7 @@ def check(holes, posts):
             for _, x, y in posts:
                 delta = np.maximum(np.maximum(lo[active, :2] - [x, y], [x, y] - hi[active, :2]), 0)
                 gap = min(gap, np.linalg.norm(delta, axis=1).min() - 3)
-    print(f'焊脚净空 {HEIGHT-3-top:g} mm，Ø6 隔离柱径向净空下界 {gap:g} mm')
+    print(f'焊脚净空 {HEIGHT-3-top:g} mm，直径6 隔离柱径向净空下界 {gap:g} mm')
     print(f'E2 54×54 包络距原装配投影下界 {drive_gap:g} mm')
     assert drive_gap >= 5
     assert HEIGHT-3-top > 5 and gap >= 4.99
@@ -411,6 +415,62 @@ def templates(holes, posts):
     (OUT / 'base_plate_a4_template.svg').write_text(a4, encoding='utf8')
 
 
+def write_dxf(holes: list[tuple[str, float, float]],
+              posts: list[tuple[str, float, float]]) -> None:
+    """输出供激光切割店导入的毫米制 ASCII DXF 轮廓。"""
+    lines = [
+        '0', 'SECTION', '2', 'HEADER',
+        '9', '$ACADVER', '1', 'AC1009',
+        '9', '$INSUNITS', '70', '4',
+        '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'ENTITIES',
+    ]
+
+    def circle(x, y, radius, layer):
+        lines.extend([
+            '0', 'CIRCLE', '8', layer,
+            '10', f'{x:g}', '20', f'{y:g}', '30', '0',
+            '40', f'{radius:g}',
+        ])
+
+    def line(x1, y1, x2, y2, layer):
+        lines.extend([
+            '0', 'LINE', '8', layer,
+            '10', f'{x1:g}', '20', f'{y1:g}', '30', '0',
+            '11', f'{x2:g}', '21', f'{y2:g}', '31', '0',
+        ])
+
+    def arc(x, y, radius, start, end, layer):
+        lines.extend([
+            '0', 'ARC', '8', layer,
+            '10', f'{x:g}', '20', f'{y:g}', '30', '0',
+            '40', f'{radius:g}',
+            '50', f'{start:g}', '51', f'{end:g}',
+        ])
+
+    for name, x, y in holes + posts + DRIVER:
+        radius = E2_D / 2 if name == 'E2 驱动板' else DIAM / 2
+        circle(x, y, radius, 'HOLES')
+
+    # 长圆槽按两段直线和两个半圆输出，槽总长包含圆弧端部。
+    radius = SLOT_W / 2
+    straight_half = (SLOT_L - SLOT_W) / 2
+    for _, x, y in SLOTS:
+        top = y + straight_half
+        bottom = y - straight_half
+        arc(x, top, radius, 0, 180, 'SLOTS')
+        line(x - radius, top, x - radius, bottom, 'SLOTS')
+        arc(x, bottom, radius, 180, 360, 'SLOTS')
+        line(x + radius, bottom, x + radius, top, 'SLOTS')
+
+    for x1, y1, x2, y2 in ((0, 0, 300, 0), (300, 0, 300, 200),
+                           (300, 200, 0, 200), (0, 200, 0, 0)):
+        line(x1, y1, x2, y2, 'OUTLINE')
+
+    lines.extend(['0', 'ENDSEC', '0', 'EOF', ''])
+    (OUT / 'base_plate_trial_mm.dxf').write_text('\n'.join(lines), encoding='ascii')
+
+
 if __name__ == '__main__':
     holes, zones = mechanical()
     holes += [('角部', x, y) for x, y in A.FEET_XY]
@@ -419,6 +479,7 @@ if __name__ == '__main__':
     draw(holes, zones, posts)
     sections(top)
     templates(holes, posts)
+    write_dxf(holes, posts)
     with (OUT / 'base_plate_review.csv').open('w', encoding='utf-8-sig', newline='') as f:
         rows = csv.writer(f)
         rows.writerow(['试配版孔组', 'X_mm', 'Y_mm', '孔径或槽宽_mm', 'Y向总长_mm', '依据'])
