@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WLMFVVN');</script>
+<!-- End Google Tag Manager -->
+    <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- mobile mode if small screen device -->
+    
+    <title>Load Cell Amplifier HX711 Breakout Hookup Guide - SparkFun Learn</title>
+
+          <link rel="canonical" href="https://learn.sparkfun.com/tutorials/load-cell-amplifier-hx711-breakout-hookup-guide/all">
+            
+    <link href="/css/bootstrap.min.css?rev=1797366910" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.github.css?rev=1797366910" type="text/css" media="screen" />    <link rel="alternate" type="application/atom+xml" title="Education Blog" href="https://learn.sparkfun.com/feeds/blog" />
+    <link rel="alternate" type="application/atom+xml" title="Tutorials" href="https://learn.sparkfun.com/feeds/tutorials" />
+    <link rel="alternate" type="application/atom+xml" title="Education Blog Comments" href="https://learn.sparkfun.com/feeds/blog_comments" />
+    <link rel="alternate" type="application/atom+xml" title="Tutorial Comments" href="https://learn.sparkfun.com/feeds/tutorial_comments" />
+  </head>
+
+  <body id=learn class="layout-default no-type tutorials-view" ontouchstart="">
+    <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WLMFVVN"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <script>;
+    </script>
+    <div class="wrapper" itemscope itemtype="http://schema.org/WebSite">
+      <meta itemprop="url" content="https://learn.sparkfun.com/">
+      <div class=wrapper-inner>
+
+    <header>
+  <div class="support-nav-container container-fluid hidden-xs">
+    <div class="container">
+      <div class="support-nav">
+        <div aria-hidden="true">&nbsp;</div>
+
+        <div>
+          <ul class="professional-links">
+            <li><a href="https://www.sparkfun.com/professional">Professional</a></li>
+            <li><a href="https://www.sparkfun.com/education">EDU</a>            <li><a href="https://www.sparkfun.com/become-a-distributor">Distributor</a>          </ul>
+        </div>
+
+        <div class="cs">
+          <a href="https://www.sparkfun.com/support">Customer Support</a>        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-nav-buttons container-fluid hidden-xs">
+    <div class="container">
+      <div class="tab-bar">
+        <ul class="tab-navigation" aria-label="sparkfun.com navigation">
+  <li><a href="https://www.sparkfun.com/">Shop</a></li>
+  <li class="active"><a href="https://learn.sparkfun.com/">Documentation</a></li>
+  <li class=""><a href="https://news.sparkfun.com/">News</a></li>
+</ul>
+
+<ul class="sale-links" aria-label="Deals and special interests">
+  <li><a href="https://www.sparkfun.com/todays-deals"><span class="icon-header icon-header-sale" aria-hidden="true"></span>Today's Deals</a></li>
+  <li><a href="https://community.sparkfun.com/" target="_blank"><span class=" icon-header icon-header-community" aria-hidden="true"></span>Community</a></li>
+  <li><a class="sparkx" href="https://www.sparkpnt.com"><span class="logo-spark-pnt-primary"><span class="sr-only">SparkPNT (Position, Navigation & Timing)</span></span></a></li>
+</ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header-content">
+      <div class="logo-container">
+        <button id="mobile-nav-menu-trigger" class="mobile-menu-button btn-unstyled hidden-sm hidden-md hidden-lg" type="button" aria-label="Open navigation menu">
+          <span class="glyphicon glyphicon-menu-hamburger" aria-hidden="true"></span>
+        </button>
+
+        <a class="logo" href="https://www.sparkfun.com/">
+          <span class="logo-sfe-primary"><span class="visuallyhidden">SparkFun Electronics - sparkfun.com</span></span>
+        </a>
+      </div>
+
+      <div class="search-block">
+                  <form id="search_form" class="search-block-form" action="https://learn.sparkfun.com/search/results" method="get">
+            <label for="global-search" class="sr-only">search documentation</label>
+            <input name="term" id="global-search" class="form-control" type="text" value="" placeholder="search documentation" autocomplete="off">
+            <button type="submit" class="glyphicon glyphicon-search global-search-icon" aria-label="Search"></button>
+          </form>
+        
+        <a href="https://www.sparkfun.com/" class="hidden-xs">Back to Webstore<span class="icon-header icon-header-undo" aria-hidden="true"></span></a>
+      </div>
+
+        <a class="account-link" href="https://www.sparkfun.com/customer/account">
+          <span class="img-account-silhouette visible-xs-inline-block"><span class="sr-only">My Account</span></span>
+          <span class="hidden-xs">My Account</span>
+        </a>
+
+    </div>
+  </div>
+
+  <div class="header-nav container-fluid hidden-xs">
+    <div class="container">
+      <ul class="nav-product-categories" aria-label="Featured product categories">
+  <li><a href="https://www.sparkfun.com/featured">Featured <span class="sr-only">Products</span></a></li>
+  <li><a href="https://www.sparkfun.com/gnss">GPS/GNSS</a></li>
+  <li><a href="https://www.sparkfun.com/sensors">Sensors</a></li>
+  <li><a href="https://www.sparkfun.com/development-boards">Development Boards</a></li>
+  <li class="header-nav-iot"><a href="https://www.sparkfun.com/iot-wireless">IoT & Wireless</a></li>
+  <li class="header-nav-components"><a href="https://www.sparkfun.com/components">Components</a></li>
+  <li class="header-nav-kits"><a href="https://www.sparkfun.com/kits">Kits</a></li>
+  <li class="all-cat"><a href="https://www.sparkfun.com/all-categories"><span class="visible-xs-inline">Shop </span>All <span class="sr-only">Product</span> Categories</a></li>
+</ul>
+    </div>
+  </div>
+  <div id="nav-mobile-menu" class="nav-mobile-menu" aria-labelledby="nav-mobile-menu-heading" aria-role="dialog" aria-modal="true">
+    <h2 id="nav-mobile-menu-heading" class="sr-only">Navigation menu</h2>
+    <ul class="mobile-menu-tabs">
+      <li class="active"><a>Menu</a></li>
+      <li><a href="https://www.sparkfun.com/customer/account">Account</a></li>
+    </ul>
+    <ul class="nav-product-categories" aria-label="Featured product categories">
+  <li><a href="https://www.sparkfun.com/featured">Featured <span class="sr-only">Products</span></a></li>
+  <li><a href="https://www.sparkfun.com/gnss">GPS/GNSS</a></li>
+  <li><a href="https://www.sparkfun.com/sensors">Sensors</a></li>
+  <li><a href="https://www.sparkfun.com/development-boards">Development Boards</a></li>
+  <li class="header-nav-iot"><a href="https://www.sparkfun.com/iot-wireless">IoT & Wireless</a></li>
+  <li class="header-nav-components"><a href="https://www.sparkfun.com/components">Components</a></li>
+  <li class="header-nav-kits"><a href="https://www.sparkfun.com/kits">Kits</a></li>
+  <li class="all-cat"><a href="https://www.sparkfun.com/all-categories"><span class="visible-xs-inline">Shop </span>All <span class="sr-only">Product</span> Categories</a></li>
+</ul>
+    <ul class="tab-navigation" aria-label="sparkfun.com navigation">
+  <li><a href="https://www.sparkfun.com/">Shop</a></li>
+  <li class="active"><a href="https://learn.sparkfun.com/">Documentation</a></li>
+  <li class=""><a href="https://news.sparkfun.com/">News</a></li>
+</ul>
+
+<ul class="sale-links" aria-label="Deals and special interests">
+  <li><a href="https://www.sparkfun.com/todays-deals"><span class="icon-header icon-header-sale" aria-hidden="true"></span>Today's Deals</a></li>
+  <li><a href="https://community.sparkfun.com/" target="_blank"><span class=" icon-header icon-header-community" aria-hidden="true"></span>Community</a></li>
+  <li><a class="sparkx" href="https://www.sparkpnt.com"><span class="logo-spark-pnt-primary"><span class="sr-only">SparkPNT (Position, Navigation & Timing)</span></span></a></li>
+</ul>
+  </div>
+</header>
+
+    
+    <div class=content>
+      <div class=container id=airlock>
+
+        
+        <div class=main-title>
+  <ul class="breadcrumb">
+    <li><a href="https://learn.sparkfun.com/">Home</a></li>
+    <li><a href="https://learn.sparkfun.com/tutorials">Tutorials</a></li>
+    <li>Load Cell Amplifier HX711 Breakout Hookup Guide</li>
+      </ul>
+
+  <h1>
+    Load Cell Amplifier HX711 Breakout Hookup Guide  </h1>
+
+</div>
+
+
+<a id=nav_toggle_pages class="nav_toggle nav-toggle-trigger" href="#"><span>&#8801;</span> Pages</a>
+
+<div id=tutorial class="row">
+
+  <div class="col-sm-8" id="sections">
+
+    <div class="contributors">
+                      Contributors:
+                <span class="contributor-alias"><img src="https://cdn.sparkfun.com/avatar/d5315a00b76bbf49ead8a5040084a573?d=retro&s=20&r=pg" /> Sarah Al-Mutlaq</span>, <span class="contributor-alias"><img src="https://cdn.sparkfun.com/avatar/088c8f0e731f2ba1712ed20b6b921c35?d=retro&s=20&r=pg" /> Alex the Giant</span>          </div>
+
+    <div class="share-link-inline">
+
+  <a class="share-link-toggle" href="#">
+    <span class="share-title">
+      <span class="sfe-icon-share"></span>
+      Share    </span>
+  </a>
+
+  <div class="share-link-inner dialog">
+    Use this URL to share:<br>
+    <input class="form-control input-sm" type="text" value="https://sfe.io/t546" onclick="$(this).trigger('select');">
+
+    <div class="share-social">
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','tumblr');" href="https://www.tumblr.com/share/link?url=https%3A%2F%2Fsfe.io%2Ft546&name=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide" title="Share on Tumblr"><span class="sfe-icon-tumblr hidetext"><span>Share on Tumblr</span></span></a>
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','reddit');" href="https://www.reddit.com/submit?url=https%3A%2F%2Fsfe.io%2Ft546" title="Submit to reddit"><span class="sfe-icon-reddit hidetext"><span>Submit to reddi</span></span></a>
+
+    </div>
+
+    </div>
+  
+  <div class="share-social">
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','twitter');" href="https://twitter.com/intent/tweet?text=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide&url=https%3A%2F%2Fsfe.io%2Ft546&via=sparkfun" title="Share on Twitter"><span class="sfe-icon-twitter hidetext"><span>Share on Twitter</span></span></a>
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','facebook');" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fsfe.io%2Ft546&t=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide" title="Share on Facebook"><span class="sfe-icon-facebook-nobox hidetext"><span>Share on Facebook</span></span></a>
+
+          <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','pinterest');" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fsfe.io%2Ft546&media=https%3A%2F%2Fcdn.sparkfun.com%2F%2Fr%2F500-1000%2Fassets%2Flearn_tutorials%2F5%2F4%2F6%2F13879-01crop.jpg&description=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide" title="Pin It"><span class="sfe-icon-pinterest hidetext"><span>Pin It</span></span></a>
+    
+  </div>
+
+  
+</div>
+
+          <div class="section tutorial-page">
+        <h2 id="introduction">Introduction</h2>
+        <p>The <a href="https://www.sparkfun.com/products/13879">HX711 load cell amplifier</a> is used to get measurable data out from a load cell and strain gauge. This Hookup Guide will show you how to get started with this amplifier using some of the various load cells we carry at SparkFun.</p>
+
+<!-- <div class="center-block text-center"> [![Sparkfun's HX711 load cell amplifier breakout board](https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/13879-01crop.jpg)](https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/13879-01crop.jpg) </div> -->
+
+
+
+<div >
+<div class="tile product-tile big grid " data-id="product-13879">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-load-cell-amplifier-hx711.html">
+        <img src="https://cdn.sparkfun.com/r/600-600/assets/parts/1/1/5/1/0/13879-SparkFun_Load_Cell_Amplifier_-_HX711-01.jpg" alt="SparkFun Load Cell Amplifier - HX711" height="600">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-load-cell-amplifier-hx711.html">
+          <span>SparkFun Load Cell Amplifier - HX711</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-13879    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun Load Cell Amplifier is a small breakout board for the HX711 IC that allows you to easily read load cells to meas&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$4.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+
+
+
+<div class="row">
+  <div class="col-md-6"><div class="flex-video-wrap clearfix">
+  <div class="flex-video widescreen img">
+    <iframe src="https://www.youtube.com/embed/GM6A2btAvz4/?autohide=1&amp;border=0&amp;wmode=opaque&amp;enablejsapi=1" frameborder=0 allowfullscreen width="560" height="315"></iframe>
+  </div>
+</div>
+</div>
+  <div class="col-md-6"><div class="flex-video-wrap clearfix">
+  <div class="flex-video widescreen img">
+    <iframe src="https://www.youtube.com/embed/GjTRKpADsTk/?autohide=1&amp;border=0&amp;wmode=opaque&amp;enablejsapi=1" frameborder=0 allowfullscreen width="560" height="315"></iframe>
+  </div>
+</div>
+</div>
+</div>
+
+<h3>Required Materials</h3>
+
+<p>For this simple hookup guide, we will just be hooking up a load cell with the HX711 amplifier, and showing how you would hook up four load sensors with a combinator board and the HX711 amplifier. To follow along, you'll need:</p>
+
+<ul>
+<li><a href="https://www.sparkfun.com/products/13879">SparkFun Load Cell Amplifier - HX711</a></li>
+<li>Any <a href="https://www.sparkfun.com/categories/143">Strain Gauge Based Load Cell</a>:</li>
+</ul>
+
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-14729">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/load-cell-5kg-straight-bar-tal220b.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/9/5/6/14729-Mini_Load_Cell_-_5kg__Straight_Bar__TAL220B_-01.jpg" alt="Load Cell - 5kg, Straight Bar (TAL220B)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/load-cell-5kg-straight-bar-tal220b.html">
+          <span>Load Cell - 5kg, Straight Bar (TAL220B)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-14729    </span>
+
+          <p class="description" style="display:none">
+        This straight bar load cell (sometimes called a strain gauge) can translate up to 5kg of pressure (force) into an electrical &hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$15.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-14727">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/mini-load-cell-100g-straight-bar-tal221.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/9/5/4/14727-Mini_Load_Cell_-_100g__Straight_Bar__TAL221_-01.jpg" alt="Mini Load Cell - 100g, Straight Bar (TAL221)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/mini-load-cell-100g-straight-bar-tal221.html">
+          <span>Mini Load Cell - 100g, Straight Bar (TAL221)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-14727    </span>
+
+          <p class="description" style="display:none">
+        This straight bar load cell (sometimes called a strain gauge) can translate up to 100g of pressure (force) into an electrical&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$14.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-13329">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/load-cell-10kg-straight-bar-tal220.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/0/6/2/9/13329-01.jpg" alt="Load Cell - 10kg, Straight Bar (TAL220)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/load-cell-10kg-straight-bar-tal220.html">
+          <span>Load Cell - 10kg, Straight Bar (TAL220)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-13329    </span>
+
+          <p class="description" style="display:none">
+        This straight bar load cell (sometimes called a strain gauge) can translate up to 10kg of pressure (force) into an electrical&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$12.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-14728">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/mini-load-cell-500g-straight-bar-tal221.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/9/5/5/14728-Mini_Load_Cell_-_500g__Straight_Bar__TAL221_-01.jpg" alt="Mini Load Cell - 500g, Straight Bar (TAL221)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/mini-load-cell-500g-straight-bar-tal221.html">
+          <span>Mini Load Cell - 500g, Straight Bar (TAL221)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-14728    </span>
+
+          <p class="description" style="display:none">
+        This straight bar load cell (sometimes called a strain gauge) can translate up to 500g of pressure (force) into an electrical&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$15.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-14282">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/load-cell-200kg-s-type-tas501.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/2/3/8/14282-01.jpg" alt="Load Cell - 200kg, S-Type (TAS501)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/load-cell-200kg-s-type-tas501.html">
+          <span>Load Cell - 200kg, S-Type (TAS501)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-14282    </span>
+
+          <p class="description" style="display:none">
+        This S-Type load cell (sometimes called a strain gauge) can translate up to 200kg of pressure (force) into an electrical sign&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$96.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-13332">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/load-cell-200kg-disc-tas606.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/0/6/3/2/13332-01.jpg" alt="Load Cell - 200kg, Disc (TAS606)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/load-cell-200kg-disc-tas606.html">
+          <span>Load Cell - 200kg, Disc (TAS606)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-13332    </span>
+
+          <p class="description" style="display:none">
+        This disc load cell (sometimes called a strain gauge) can translate up to a whopping 200kg of pressure (force) into an electr&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$99.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-21669">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/load-cell-10kg-straight-bar-with-hook.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/2/1/4/9/8/21669-_SEN-_01.jpg" alt="Load Cell - 10kg, Straight Bar with Hook" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/load-cell-10kg-straight-bar-with-hook.html">
+          <span>Load Cell - 10kg, Straight Bar with Hook</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-21669    </span>
+
+          <p class="description" style="display:none">
+        This straight bar load cell (sometimes called a strain gauge) can translate up to 10kg of pressure (force) into an electrical&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$19.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-13331">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/load-cell-50kg-disc-tas606.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/0/6/3/1/13331-01.jpg" alt="Load Cell - 50kg, Disc (TAS606)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/load-cell-50kg-disc-tas606.html">
+          <span>Load Cell - 50kg, Disc (TAS606)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      SEN-13331    </span>
+
+          <p class="description" style="display:none">
+        This single disc load cell (sometimes called a strain gauge) can translate up to 50kg of pressure (force) into an electrical &hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$99.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+
+<p>If you are planning on using <a href="https://www.sparkfun.com/products/10245">load sensors</a><sup><a href="#fn1" id="ref1">1</a></sup> you will need to obtain or purchase four units. We recommend our <a href="https://www.sparkfun.com/products/13878">Combinator Board</a> to make it easy to turn the four strain gauges into a wheatstone bridge type load cell.
+(Single strain gauge load cells only have three wires instead of four.)</p>
+
+<h3>Suggested Reading</h3>
+
+<p>If you aren't familiar with the following concepts, we recommend reviewing them before beginning to work with the HX711 Load Cell Amplifier Board.</p>
+
+<!-- * [Load Cell Basics](tutorials/382)
+* [Getting Started with Load Cells](https://learn.sparkfun.com/tutorials/getting-started-with-load-cells)
+* [Installing the Arduino IDE](https://learn.sparkfun.com/tutorials/installing-arduino-ide)
+* [How to Power Your Project](tutorials/36)
+* [Battery Technologies](tutorials/28)
+* [How to Solder](https://learn.sparkfun.com/tutorials/how-to-solder---through-hole-soldering) -->
+
+
+<div class="tile-wrap">
+  <div class="tile tutorial-tile  grid " data-id="tutorial-5">
+  <a href="https://learn.sparkfun.com/tutorials/how-to-solder-through-hole-soldering">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/5/Soldering_Action-01.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">How to Solder: Through-Hole Soldering</h3>
+      </a>
+
+      <div class="description">
+      This tutorial covers everything you need to know about through-hole soldering.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-28">
+  <a href="https://learn.sparkfun.com/tutorials/battery-technologies">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/a/6/5/e/f/5114447cce395f697e000009.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">Battery Technologies</h3>
+      </a>
+
+      <div class="description">
+      The basics behind the batteries used in portable electronic devices: LiPo, NiMH, coin cells, and alkaline.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-36">
+  <a href="https://learn.sparkfun.com/tutorials/how-to-power-a-project">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/3/6/Bench_Power_Supply.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">How to Power a Project</h3>
+      </a>
+
+      <div class="description">
+      A tutorial to help figure out the power requirements of your project.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-382">
+  <a href="https://learn.sparkfun.com/tutorials/getting-started-with-load-cells">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/3/8/2/13329-01.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">Getting Started with Load Cells</h3>
+      </a>
+
+      <div class="description">
+      A tutorial defining what a load cell is and how to use one.     </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+<p><sup id="fn1">1. [<a href="http://www.omega.com/pptst/KFH.html">Strain gauges</a> are two wired organized metal foil or wires that are set up in such a way that the resistance changes when it is compressed or stretched. When a strain gauge is placed on something (usually metallic in nature) its resistance changes based on the stress experienced by that something. When a single strain gauge is hooked up to a metallic cell, we are calling that a <a href="https://www.sparkfun.com/products/10245">load sensors</a>, which have three output wires. <a href="https://www.sparkfun.com/products/13330">Load cells</a> usually has four strain gauges hooked up in a wheatstone bridge formation, which have four output wires. For more information on load cells, strain gauges, and wheatstone bridges see our <a href="https://learn.sparkfun.com/tutorials/getting-started-with-load-cells">tutorial</a>.]<a href="#ref1" title="Jump back to footnote 1 in the text.">↩</a></sup></p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="load-cell-setup">Load Cell Setup</h2>
+        <p>Depending on the type of load cell you are using, the configuration of how it should be hooked up to plates or surfaces will change. We'll list a few different types of setups below.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-05.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-05.jpg" alt="Four types of strain gauge load cells, two bar load cell and two disc load cells" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>A selection of different load cells</em> </div></p>
+
+<h3>Bar-Type Load Cell</h3>
+
+<p>Usually with larger, non-push button bar load cells you will want to hook up the load cell between two plates in a "Z" shape.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-06.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-06.jpg" alt="Two bar strain gauge load cells" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Bar strain gauge based load cells</em> </div></p>
+
+<p>As shown below, the bar-type load cell is mounted with fitting screws and spacers so that the strain can be correctly measured. Note that only one side of the load cell is screwed into each board when a bar-type load cell is placed between two plates. This provides a moment of force, or torque, on the strain gauge rather than just compression force, which is easier to measure and much more accurate.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-02.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-02.jpg" alt="Bar strain gauge load cell set up in a &quot;Z&quot; formation between two plates" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Bar load cell between a two plate configuration</em> </div></p>
+
+<h3>S-Type Load Cell</h3>
+
+<p>S-type load cells can measure compression, tension, or both due to its design.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/parts/1/2/2/3/8/14282-01.jpg"><img src="https://cdn.sparkfun.com/assets/parts/1/2/2/3/8/14282-01.jpg" alt="S Type Load cell" /></a> </div></p>
+
+<p>Besides placing the load cell between plates, the s-type can be used to measure suspended tanks or hoppers. You can think of this as a load attached to a crane. Below is an s-type load cell with two threaded, rod end bearings.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/S_cell2.JPG"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/3/8/3/S_cell2.JPG" alt="S type load cell hooked up to two loops" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>S-type load cell configuration</em> </div></p>
+
+<h3>Single, Strain Gauge Load Cells (i.e. Load Sensors)</h3>
+
+<p>For single, strain gauge load cells, they can be placed at equal distances with respect to each other underneath a platform.</p>
+
+<p><a href="https://cdn.sparkfun.com//assets/parts/4/5/9/5/10245-01a.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/parts/4/5/9/5/10245-01a.jpg" alt="load cell" /></a></p>
+
+<p>The image below shows four, single strain gauge (i.e. the load sensor) arranged in a wheatstone bridge configuration. This configuration is also possible  with four button-type load cells.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-01.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-01.jpg" alt="SparkFun's strain gauge load cell combinator board hooked up to a home scale, possible configuration for four disc load cells" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>SparkFun's strain gauge load cell combinator board hooked up to a home scale, possible four disc load cell configuration in something like a bathroom scale</em> </div></p>
+
+<div class="alert alert-info" role="alert">
+  <strong>Note: </strong> If you are hooking together four of the <a href="https://www.sparkfun.com/products/10245">SparkFun Load Sensors</a> using the <a href="https://www.sparkfun.com/products/13878">Combinator board</a>, you should position the four load sensors <b>equidistant</b> from each other, just like the bathroom scales shown in this tutorial.
+</div>
+
+<h3>Button/Disk-Type Load Cells</h3>
+
+<p>For smaller, push-button or disc load cells, you will want to make sure to screw in the disc to a bottom plate (or surface you are measuring force against), and center the beam, plate, or whatever else you are wishing to measure the force of onto the "button" on the top.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-07.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-07.jpg" alt="Two disc strain gauge load cells" /></a> </div></p>
+
+<p>Usually another plate with a hole is used to make sure whatever you are measuring is hitting the same spot on the load cell each time, but it is not necessary. Below are images of four button-type load cells placed at equal distances with respect to each other under a platform. Make sure to read the datasheet for the load cell you are using and get the correct screws to fit into it.</p>
+
+<table class="table table-hover table-striped table-bordered">
+  <tr align="center">
+   <td><a href="https://learn.sparkfun.com/tutorials/iot-industrial-scale#build-the-base-and-case"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/2/8/FinalVersion-BaseWalls1.jpg" alt="push-button load cells in a custom built scale enclosure"></a></td>
+   <td><a href="https://learn.sparkfun.com/tutorials/iot-industrial-scale#build-the-base-and-case"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/2/8/FinalVersion-Finished.jpg" alt="push-button load cells under a custom built scale enclosure"></a></td>
+  </tr>
+  <tr align="center">
+    <td><i>Push Button Load Cells from the <a href="https://learn.sparkfun.com/tutorials/iot-industrial-scale#build-the-base-and-case">IoT Industrial Scale tutorial</a></i></td>
+    <td><i>Push Button Load Cells Inside a Custom Built Scale</i></td>
+  </tr>
+</table>
+
+<h3>Variances in Measurements</h3>
+
+<p>Load cell measurements can be off by +/- 5% due to a range of things including temperature, creep, vibration, drift, and other electrical and mechanical interferences. Before you install your scale, take a moment and design your system to allow for easy calibration or be able to adjust the code parameters to account for these variations.</p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="hardware-hookup-">Hardware Hookup </h2>
+        <!-- <div class="center-block text-center"> [![](https://cdn.sparkfun.com/assets/parts/1/1/5/1/0/13879-04.jpg)](https://cdn.sparkfun.com/assets/parts/1/1/5/1/0/13879-04.jpg) </div> -->
+
+<p>The HX711 Load Cell Amplifier accepts five wires from the load cell. These pins are labeled with colors; <strong>RED, BLK, WHT, GRN, and YLW</strong>.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/13879-04_HX711_Breaout_Board.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/13879-04_HX711_Breaout_Board.jpg" alt="Sparkfun's HX711 load cell amplifier breakout board" /></a> </div></p>
+
+<p>These colors correspond to the conventional color coding of load cells, where red, black, green and white wires come from the strain gauge on the load cell and yellow is an optional ground wire that is not hooked up to the strain gauge but is there to ground any small outside EMI (electromagnetic interference). Sometimes instead of a yellow wire there is a larger black wire, foil, or loose wires to shield the signal wires to lessen EMI.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-10.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/3/8/3/HX711_and_Combinator_board_hook_up_guide-10.jpg" alt="Different strain gauge load cell output wires" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Here we have a large black wire, some loose wires, and foil and loose wires respectively as EMI buffers</em> </div></p>
+
+<p>In general, each load cell has four strain gauges that are hooked up in a <strong>wheatstone bridge</strong> formation as shown below.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/Wheatstone-Bridge-02.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/Wheatstone-Bridge-02.jpg" alt="Load cell wiring, wheatstone bridge formation" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Four strain gauges (SG1 through 4) hooked up in a wheatstone bridge formation</em> </div></p>
+
+<p>The four wires coming out from the wheatstone bridge on the load cell are "usually":</p>
+
+<!-- * **Excitation+ (E+)** or **VCC** is red
+* **Excitation- (E-)** or **GND** is black.
+* **Output+ (O+)**, **Signal+ (S+)**, or **Amplifier+ (A+)** is white
+* **O-**, **S-**, or **A-** is green or blue -->
+
+<table class="table table-hover table-bordered">
+    <tr>
+        <th class="text-center">Wheatstone Bridge Node
+        </th>
+        <th class="text-center">"Typical" Wire Color
+        </th>
+    </tr>
+    <tr align="center">
+        <td class="danger">Excitation+ (E+) or VCC
+        </td>
+        <td class="danger">RED
+        </td>
+    </tr>
+    <tr align="center">
+        <td bgcolor="#DDDDDD">Excitation- (E-) or GND
+        </td>
+        <td bgcolor="#DDDDDD">BLACK or YELLOW
+        </td>
+
+    </tr>
+    <tr align="center">
+        <td bgcolor="#FFFFFF">Output- (O-), Signal- (S-), or Amplifier- (A-)
+        </td>
+        <td bgcolor="#FFFFFF">WHITE
+        </td>
+    </tr>
+    <tr align="center">
+        <td class="success">O+, S+, or A+
+        </td>
+        <td class="success">GREEN or BLUE
+        </td>
+    </tr>
+</table>
+
+<p>Some load cells might have slight variations in color coding such as blue instead of green or yellow instead of black or white if there are only four wires (meaning no wire used as an EMI buffer). You might have to infer a little from the colors that you have or check the datasheet on the load cell, but in general you will usually see these colors.</p>
+
+<div class="alert alert-warning">If the readings from the HX711 are opposite of what you are expect (for example the values decrease as you increase weight) simply reverse the O+/O- wires.</div>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-04.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-04.jpg" alt="Strain gauge load cell hooked up to SparkFun's HX711 amplifier breakout board" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Load cell wires hooked up to the <a href="https://www.sparkfun.com/products/13230">HX711 Amplifier board</a></em> </div></p>
+
+<p>Once the load cell is is hooked up to the amplifier, you can hook up VDD, VCC, DAT, CLK, and GND to a microcontroller such as a <a href="https://www.sparkfun.com/products/12757">RedBoard</a> or <a href="https://www.sparkfun.com/products/11113">Arduino</a> board.</p>
+
+<p><strong>Note:</strong> VCC is the analog voltage to power the load cell. VDD is the digital supply voltage used to set the logic level.</p>
+
+<div class="alert alert-warning"><b>PRO TIP:</b> In many cases, you can just short VCC and VDD together. If your microcontroller uses 3.3V logic however, you'll want to connect VCC to 5V and VDD to 3.3V.</div>
+
+<p>The example code has <strong>DAT and CLK</strong> hooked up to <strong>pin 3 and 2</strong> respectively, but this is easily changed in the code. Any GPIO pin will work for either. Then VCC and VDD just need to be hooked up to <strong>2.7-5V</strong> and GND to ground on your microcontroller.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/HX711_Fritzing.JPG"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/HX711_Fritzing.JPG" alt="Fritzing diagram of HX711 amplifier connected to a redboard" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Fritzing diagram of HX711 amplifier connected to a RedBoard</em> </div></p>
+
+<h3><a name="combinator"></a><a href="#combinator">Strain Gauges with the Load Cell Combinator Board</a></h3>
+
+<p>Now, if you would like to set up four single load sensors with our <a href="https://www.sparkfun.com/products/13878">combinator board</a> and amplifier, connect the five pins labeled RED, BLK, WHT, GRN, YLW on the combinator to the matching pins on the amplifier. Next, connect each of the four load sensors to the following pins:</p>
+
+<!-- * Load Sensor → Load Combinator Board 
+* Red → C
+* White → +
+* Black → - -->
+
+<p><br /></p>
+
+<table class="table table-hover table-bordered">
+    <tr>
+        <th class="text-center">Single, Strain Gauge (i.e. Load Sensor)<br />"Typical" Wire Color
+        </th>
+        <th class="text-center">Load Combinator Board
+        </th>
+    </tr>
+    <tr align="center">
+        <td class="danger">RED
+        </td>
+        <td class="danger">C
+        </td>
+    </tr>
+    <tr align="center">
+        <td bgcolor="#FFFFFF">WHITE
+        </td>
+        <td bgcolor="#FFFFFF">+
+        </td>
+
+    </tr>
+    <tr align="center">
+        <td bgcolor="#DDDDDD">BLACK
+        </td>
+        <td bgcolor="#DDDDDD">-
+        </td>
+    </tr>
+</table>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/parts/1/1/5/0/9/13878-04.jpg"><img src="https://cdn.sparkfun.com/assets/parts/1/1/5/0/9/13878-04.jpg" alt="SparkFun's strain gauge load cell combinator board" /></a> </div></p>
+
+<div class="alert alert-info" role="alert">
+  <strong>Note:</strong> The combinator board also has room for an <a href="https://www.sparkfun.com/products/643">8 pin RJ45 socket</a>, which can be used to connect your project via <a href="https://www.sparkfun.com/products/8915">Ethernet cables</a> for long distance applications.<br />
+<br />
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-643">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/rj45-8-pin-connector.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/4/4/4/00643-01.jpg" alt="RJ45 8-Pin Connector" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/rj45-8-pin-connector.html">
+          <span>RJ45 8-Pin Connector</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      PRT-00643    </span>
+
+          <p class="description" style="display:none">
+        These are simple through-hole RJ45 sockets with PCB mounting posts. These 8-pin connectors are commonly used in conjunction w&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$1.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-8915">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/cat-6-cable-3ft.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/2/1/9/2/08915-03.jpg" alt="CAT 6 Cable - 3ft" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/cat-6-cable-3ft.html">
+          <span>CAT 6 Cable - 3ft</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      CAB-08915    </span>
+
+          <p class="description" style="display:none">
+        This 3ft Category 6 (CAT 6 / Cat6 / CAT-6) Ethernet cable is the solution to your internet working needs. With a speed of up &hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$2.25</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+</div>
+
+<p>Another nice thing about our combinator board is that most home scales use four single strain gauge load sensors, so this is a handy board for hacking your own scales at home!</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-02.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-02.jpg" alt="SparkFun's strain gauge load cell combinator board hooked up to a home scale" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Hacked home scale's four load sensors hooked up to our combinator board</em> </div></p>
+
+<p>For load sensors, there isn't a set color coded standard. The hacked home scale can have different wire colors. Comparing the scale pictured above with the load sensor schematic, while the black wires matched, the red and white wires were swapped. Also, only two of the four sensors used a white wire for the 'center tap' of the load sensor, the other two used green. I connected the black wires to "<strong>-</strong>", the red to "<strong>+</strong>", and the white and green wires to "<strong>C</strong>".</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/20100816-3wirestraingauge.png"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/3/8/3/20100816-3wirestraingauge.png" alt="Schematic of Single Strain Gauge load sensor" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>Example of a single strain gauge, or load sensor. Here RED is the center tap</em> </div></p>
+
+<p>To determine how to hook up your single strain gauge load cells to the combinator, <a href="https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter#measuring-resistance">measure the resistance with a multimeter</a> between the three wires. You should find a larger resistance (close to double) between a pair. In our example, the resistance between red and black was 1.6 kΩ (i.e. 1600&ohm;), and the resistance between white/green and red was 800 Ω. Therefore, the center tap to the strain gauge is the white/green wire. The center tap or center pin of your strain gauge connects to the "C" pin on the combinator. The larger resistance wires (red and black in this example) connect to the "+" and "-" pins on the combinator.</p>
+
+<p>The combinator board hooks up the four load sensors in such a way that two resistors in the wheatstone bridge configuration are constant values and the other two are variable in this way:</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/Wheatstone_Bridge_Load_Sensor_bb_Fritzing.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/Wheatstone_Bridge_Load_Sensor_bb_Fritzing.jpg" alt="Singe Strain Load Sensors Connected in Wheatstone Bridge Configuration using Combinator" /></a> </div></p>
+
+<p>Once you have the combinator board successfully soldered to the twelve wires, you can now connect it to the HX711 amplifier board via the 4 standard load cell wires. Connecting the yellow pin is optional. You can use short jumper wires or if your electronics are a long distance away from your scale consider using an RJ45 connector and an ethernet cable to connect the combinator to the HX711 amplifier.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/SparkFun_Wheatstone_Bridge_Load_Sensor_HX711_bb_Fritzing.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/SparkFun_Wheatstone_Bridge_Load_Sensor_HX711_bb_Fritzing.jpg" alt="Singe Strain Load Sensors Connected in Wheatstone Bridge Configuration using Combinator, HX711, and RedBoard" /></a> </div></p>
+
+<p>When finished, your setup should look similar to the image below. Make sure to secure the wires before placing it in an enclosure.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-01.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/5/4/6/Load_cell_combinator_tutorial_updates-01.jpg" alt="Four Load Sensors Arranged in a Wheatstone Bridge Configuration in a Scale" /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>To hook up the combinator board to the HX711 match the RED, BLK, WHT, and GRN pins</em> </div></p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="installing-the-hx711-arduino-library-and-examples">Installing the HX711 Arduino Library and Examples</h2>
+        <div class="alert alert-info"><p><b>Note:</b> This example assumes you are using the latest version of the Arduino IDE on your desktop. If this is your first time using Arduino, please review our tutorial on <a href="https://learn.sparkfun.com/tutorials/installing-arduino-ide">installing the Arduino IDE.</a> If you have not previously installed an Arduino library, please check out our <a href="https://learn.sparkfun.com/tutorials/installing-an-arduino-library">installation guide.</a></p></div>
+
+<h3>Arduino Library</h3>
+
+<p>Now that you have your load cell, amplifier, and microcontroller hooked up, you can add your code and start calibrating your setup. You will need to download the excellent HX711 library from user <strong>bogde</strong>. As of the writing of this tutorial, <a href="https://github.com/bogde/HX711#hardware-support">the library has been tested</a> on ATmega328P, ESP8266, ESP32, and STM32. Open the Arduino IDE&apos;s library manager and search for "<strong>HX711 Arduino Library</strong>". Click on the library to install. You can also download the <strong>&#42;.ZIP</strong> file from the <a href="https://github.com/bogde/HX711">GitHub repo</a> to manually install the library.</p>
+
+<p><div class="center-block text-center"> <a href="https://github.com/bogde/HX711/archive/master.zip" class="btn btn-default">HX711 Arduino Library (ZIP)</a> </div></p>
+
+<h3>Examples</h3>
+
+<p>You will also need to download the most up-to-date example code from the <a href="https://github.com/sparkfun/HX711-Load-Cell-Amplifier/tree/master/firmware">GitHub repository</a> to follow along.</p>
+
+<p><div class="center-block text-center"> <a href="https://github.com/sparkfun/HX711-Load-Cell-Amplifier/archive/master.zip" class="btn btn-default">SparkFun HX711 Load Cell Amplifier Examples (ZIP)</a> </div></p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="arduino-example">Arduino Example</h2>
+        <p>The first thing you will want to work with is the calibration code "<em>SparkFun_HX711_Calibration.ino</em>" from the SparkFun examples.</p>
+
+<pre><code>language:c
+/*
+ Example using the SparkFun HX711 breakout board with a scale
+ By: Nathan Seidle
+ SparkFun Electronics
+ Date: November 19th, 2014
+ License: This code is public domain but you buy me a beer if you use this and we meet someday (Beerware license).
+
+ This is the calibration sketch. Use it to determine the calibration_factor that the main example uses. It also
+ outputs the zero_factor useful for projects that have a permanent mass on the scale in between power cycles.
+
+ Setup your scale and start the sketch WITHOUT a weight on the scale
+ Once readings are displayed place the weight on the scale
+ Press +/- or a/z to adjust the calibration_factor until the output readings match the known weight
+ Use this calibration_factor on the example sketch
+
+ This example assumes pounds (lbs). If you prefer kilograms, change the Serial.print(" lbs"); line to kg. The
+ calibration factor will be significantly different but it will be linearly related to lbs (1 lbs = 0.453592 kg).
+
+ Your calibration factor may be very positive or very negative. It all depends on the setup of your scale system
+ and the direction the sensors deflect from zero state
+ This example code uses bogde's excellent library: https://github.com/bogde/HX711
+ bogde's library is released under a GNU GENERAL PUBLIC LICENSE
+ Arduino pin 2 -&gt; HX711 CLK
+ 3 -&gt; DOUT
+ 5V -&gt; VCC
+ GND -&gt; GND
+
+ Most any pin on the Arduino Uno will be compatible with DOUT/CLK.
+
+ The HX711 board can be powered from 2.7V to 5V so the Arduino 5V power should be fine.
+
+*/
+
+#include "HX711.h"
+
+#define DOUT  3
+#define CLK  2
+
+HX711 scale;
+
+float calibration_factor = -7050; //-7050 worked for my 440lb max scale setup
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("HX711 calibration sketch");
+  Serial.println("Remove all weight from scale");
+  Serial.println("After readings begin, place known weight on scale");
+  Serial.println("Press + or a to increase calibration factor");
+  Serial.println("Press - or z to decrease calibration factor");
+
+  scale.begin(DOUT, CLK);
+  scale.set_scale();
+  scale.tare(); //Reset the scale to 0
+
+  long zero_factor = scale.read_average(); //Get a baseline reading
+  Serial.print("Zero factor: "); //This can be used to remove the need to tare the scale. Useful in permanent scale projects.
+  Serial.println(zero_factor);
+}
+
+void loop() {
+
+  scale.set_scale(calibration_factor); //Adjust to this calibration factor
+
+  Serial.print("Reading: ");
+  Serial.print(scale.get_units(), 1);
+  Serial.print(" lbs"); //Change this to kg and re-adjust the calibration factor if you follow SI units like a sane person
+  Serial.print(" calibration_factor: ");
+  Serial.print(calibration_factor);
+  Serial.println();
+
+  if(Serial.available())
+  {
+    char temp = Serial.read();
+    if(temp == '+' || temp == 'a')
+      calibration_factor += 10;
+    else if(temp == '-' || temp == 'z')
+      calibration_factor -= 10;
+  }
+}
+</code></pre>
+
+<p>Once you have calculated your calibration factor of your load cell set up, you can move on to other code, such as the simple scale output example code, "<em>SparkFun_HX711_Example.ino</em>":</p>
+
+<pre><code>language:c
+/*
+ Example using the SparkFun HX711 breakout board with a scale
+ By: Nathan Seidle
+ SparkFun Electronics
+ Date: November 19th, 2014
+ License: This code is public domain but you buy me a beer if you use this and we meet someday (Beerware license).
+
+ This example demonstrates basic scale output. See the calibration sketch to get the calibration_factor for your
+ specific load cell setup.
+
+ This example code uses bogde's excellent library: https://github.com/bogde/HX711
+ bogde's library is released under a GNU GENERAL PUBLIC LICENSE
+
+ The HX711 does one thing well: read load cells. The breakout board is compatible with any wheat-stone bridge
+ based load cell which should allow a user to measure everything from a few grams to tens of tons.
+ Arduino pin 2 -&gt; HX711 CLK
+ 3 -&gt; DAT
+ 5V -&gt; VCC
+ GND -&gt; GND
+
+ The HX711 board can be powered from 2.7V to 5V so the Arduino 5V power should be fine.
+
+*/
+
+#include "HX711.h"
+
+#define calibration_factor -7050.0 //This value is obtained using the SparkFun_HX711_Calibration sketch
+
+#define DOUT  3
+#define CLK  2
+
+HX711 scale;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("HX711 scale demo");
+
+  scale.begin(DOUT, CLK);
+  scale.set_scale(calibration_factor); //This value is obtained by using the SparkFun_HX711_Calibration sketch
+  scale.tare(); //Assuming there is no weight on the scale at start up, reset the scale to 0
+
+  Serial.println("Readings:");
+}
+
+void loop() {
+  Serial.print("Reading: ");
+  Serial.print(scale.get_units(), 1); //scale.get_units() returns a float
+  Serial.print(" lbs"); //You can change this to kg but you'll need to refactor the calibration_factor
+  Serial.println();
+}
+</code></pre>
+
+<p>Check out the other example codes provided in the GitHub repo for <a href="https://github.com/sparkfun/HX711-Load-Cell-Amplifier/blob/master/firmware/SparkFun_HX711_PowerTest/SparkFun_HX711_PowerTest.ino">powering down the HX711</a> and <a href="https://github.com/sparkfun/HX711-Load-Cell-Amplifier/blob/master/firmware/SparkFun_HX711_KnownZeroStartup/SparkFun_HX711_KnownZeroStartup.ino">known zero startup </a>).</p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="resources-and-going-further">Resources and Going Further</h2>
+        <p>Now that you've successfully got your HX711 up and running, it's time to incorporate it into your own project!</p>
+
+<p>For more information, check out the resources below:</p>
+
+<ul>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/SparkFun_HX711_Load_Cell.pdf">Schematic (PDF)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/SparkFun_HX711_Load_Cell_v11.zip">Eagle Files (ZIP)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/5/4/6/hx711F_EN.pdf">HX711 Datasheet (PDF)</a></li>
+<li>GitHub
+
+<ul>
+<li><a href="https://github.com/bogde/HX711">Arduino Library</a></li>
+<li><a href="https://github.com/sparkfun/HX711-Load-Cell-Amplifier/tree/master">Design Files &amp; Example Code</a></li>
+</ul></li>
+<li><a href="https://www.youtube.com/watch?v=GM6A2btAvz4">SFE Product Showcase: Dog Treat Dispenser</a></li>
+<li><a href="https://www.youtube.com/watch?v=GjTRKpADsTk">SparkFun Fellowship of the Things #2 - Weight for Treats</a>
+
+<ul>
+<li><a href="https://github.com/sparkfun/IoT_Weight_for_Treats">Particle Photon Example Code</a></li>
+</ul></li>
+</ul>
+
+<p>Need some inspiration for your next project? Check out some of these related tutorials:</p>
+
+
+<div class="tile-wrap">
+  <div class="tile tutorial-tile  grid " data-id="tutorial-374">
+  <a href="https://learn.sparkfun.com/tutorials/openscale-applications-and-hookup-guide">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/3/7/4/Load_Cell_Combinator_Tutorial-06.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">OpenScale Applications and Hookup Guide</h3>
+      </a>
+
+      <div class="description">
+      OpenScale allows you to have a permanent scale for industrial and biological applications. Learn how to use the OpenScale board to read and configure load cells.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-528">
+  <a href="https://learn.sparkfun.com/tutorials/iot-industrial-scale">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/5/2/8/FinalScale-JumpTestLanding2.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">IoT Industrial Scale</h3>
+      </a>
+
+      <div class="description">
+      What does a baby elephant weigh? How much impact force does a jump have? Answer these questions and more by building your very own IoT industrial scale using the  SparkFun OpenScale.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-741">
+  <a href="https://learn.sparkfun.com/tutorials/iot-weight-logging-scale">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/7/4/1/iot_scale_project_shot.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">IoT Weight Logging Scale</h3>
+      </a>
+
+      <div class="description">
+      This tutorial will show you how to make a scale that logs your weight to a custom website on the Internet. The principles can be extrapolated to any type of data.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-880">
+  <a href="https://learn.sparkfun.com/tutorials/qwiic-scale-hookup-guide">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/8/8/0/SparkFun_Qwiic_Scale_-_NAU7802_Hookup_Guide-10.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">Qwiic Scale Hookup Guide</h3>
+      </a>
+
+      <div class="description">
+      Create your own digital scale quickly and easily using the Qwiic Scale!    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+<p>Need even more? Check out these additional links below:</p>
+
+<ul>
+<li>SparkFun IoT Beehive
+
+<ul>
+<li><a href="http://makezine.com/projects/bees-sensors-monitor-hive-health">The Internet of Bees: Adding Sensors to Monitor Hive Health</a></li>
+<li><a href="https://github.com/sparkfun/OpenScale">GitHub Repo:  Open Scale</a></li>
+</ul></li>
+<li><a href="http://www.phidgets.com/docs/Load_Cell_Primer">Phidgets: Load Cell Primer</a> - Article about wheatstone bridges and load cell types</li>
+</ul>      </div>
+    
+        <div class="share-link-inline">
+
+  <a class="share-link-toggle" href="#">
+    <span class="share-title">
+      <span class="sfe-icon-share"></span>
+      Share    </span>
+  </a>
+
+  <div class="share-link-inner dialog">
+    Use this URL to share:<br>
+    <input class="form-control input-sm" type="text" value="https://sfe.io/t546" onclick="$(this).trigger('select');">
+
+    <div class="share-social">
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','tumblr');" href="https://www.tumblr.com/share/link?url=https%3A%2F%2Fsfe.io%2Ft546&name=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide" title="Share on Tumblr"><span class="sfe-icon-tumblr hidetext"><span>Share on Tumblr</span></span></a>
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','reddit');" href="https://www.reddit.com/submit?url=https%3A%2F%2Fsfe.io%2Ft546" title="Submit to reddit"><span class="sfe-icon-reddit hidetext"><span>Submit to reddi</span></span></a>
+
+    </div>
+
+    </div>
+  
+  <div class="share-social">
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','twitter');" href="https://twitter.com/intent/tweet?text=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide&url=https%3A%2F%2Fsfe.io%2Ft546&via=sparkfun" title="Share on Twitter"><span class="sfe-icon-twitter hidetext"><span>Share on Twitter</span></span></a>
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','facebook');" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fsfe.io%2Ft546&t=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide" title="Share on Facebook"><span class="sfe-icon-facebook-nobox hidetext"><span>Share on Facebook</span></span></a>
+
+          <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','pinterest');" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fsfe.io%2Ft546&media=https%3A%2F%2Fcdn.sparkfun.com%2F%2Fr%2F500-1000%2Fassets%2Flearn_tutorials%2F5%2F4%2F6%2F13879-01crop.jpg&description=Load+Cell+Amplifier+HX711+Breakout+Hookup+Guide" title="Pin It"><span class="sfe-icon-pinterest hidetext"><span>Pin It</span></span></a>
+    
+  </div>
+
+  
+</div>
+
+  </div>
+
+  <div class="col-sm-4 nav-menu" id="nav-pages">
+    <div id="sidebar_affix">
+      <div id="tutorial-pages" class="list-group">
+        <a class="list-group-item"><b>Sections</b></a>
+                          <a data-pagename="introduction" class="list-group-item" href="#introduction">
+            Introduction          </a>
+                  <a data-pagename="load-cell-setup" class="list-group-item" href="#load-cell-setup">
+            Load Cell Setup          </a>
+                  <a data-pagename="hardware-hookup-" class="list-group-item" href="#hardware-hookup-">
+            Hardware Hookup           </a>
+                  <a data-pagename="installing-the-hx711-arduino-library-and-examples" class="list-group-item" href="#installing-the-hx711-arduino-library-and-examples">
+            Installing the HX711 Arduino Library and Examples          </a>
+                  <a data-pagename="arduino-example" class="list-group-item" href="#arduino-example">
+            Arduino Example          </a>
+                  <a data-pagename="resources-and-going-further" class="list-group-item" href="#resources-and-going-further">
+            Resources and Going Further          </a>
+              </div>
+
+      <div class="list-group">
+        <a class="list-group-item" href="https://learn.sparkfun.com/tutorials/load-cell-amplifier-hx711-breakout-hookup-guide/discuss">
+          Comments
+          <span class="badge">9</span>
+        </a>
+                  <a class="list-group-item" href="https://learn.sparkfun.com/tutorials/load-cell-amplifier-hx711-breakout-hookup-guide/introduction">
+            View Paginated
+          </a>
+                <a class="list-group-item" href="#" onclick="window.print(); return false;">
+          Print
+        </a>
+      </div>
+
+      <ul class="list-group">
+        <li class="list-group-item"><b>Tags</b></li>
+        <li class="list-group-item"><ul class="tags-list">
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/arduino">Arduino</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/hookup">Hookup</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/sensors">Sensors</a>  </li>
+</ul>
+</li>
+      </ul>
+
+      <ul class="list-group">
+        <li class="list-group-item"><b>License</b></li>
+        <li class="list-group-item">
+          <span class="sfe-icon-cc">
+            <span class="visuallyhidden">Creative Commons</span>
+          </span>
+          <small>tutorials are <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="new">CC BY-SA 4.0</a></small>
+        </li>
+      </ul>
+
+    </div>
+  </div>
+
+</div>
+
+      </div> <!-- /container -->
+    </div> <!-- /content -->
+
+    <footer>
+  <div class="container">
+
+  <div class="row">
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>About SparkFun</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/about-sparkfun">Read Our Story</a></li>
+            <li><a href="https://www.sparkfun.com/press-and-media">Press &amp; Media</a></li>
+            <li><a href="http://www.sparkfuneducation.com" target="_blank">SparkFun Education <span class="glyphicon glyphicon-new-window"></span></a></li>
+            <li><a href="https://www.sparkfun.com/jobs">Job Openings</a></li>
+          </ul>
+
+          <h3>Partner With Us</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/partner">See Our Partners</a></li>
+            <li><a href="https://www.sparkfun.com/services">View Our Services</a></li>
+            <li><a href="https://www.sparkfun.com/become-a-distributor">Become a Distributor/Reseller</a></li>
+            <li><a href="https://www.sparkfun.com/volume-sales">Receive Volume Discounts</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/support">Customer Support</a></li>
+            <li><a href="https://www.sparkfun.com/payments">Purchase Order &amp; Payment Terms</a></li>
+            <li><a href="https://www.sparkfun.com/technical-assistance">Technical Assistance</a></li>
+            <li><a href="https://www.sparkfun.com/faq">FAQs</a></li>
+          </ul>
+          <h3>Site Information</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/terms">Terms Of Service</a></li>
+            <li><a href="https://www.sparkfun.com/privacy">Privacy Policy</a></li>
+            <li><a href="https://www.sparkfun.com/compliance">Compliance</a></li>
+            <li><a href="https://www.sparkfun.com/sitemap">Site Map</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>Subscribe</h3>
+          <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
+          <script>
+            hbspt.forms.create({
+              region: "na1",
+              portalId: "2224003",
+              formId: "257ad1af-ab9e-4275-8788-cbad81cc229e"
+            });
+          </script>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>View Our Social Channels</h3>
+          <ul class="spew">
+            <li><a href="https://www.youtube.com/sparkfun" target="_blank" class="icon-social-youtube"><span class="sr-only">YouTube</span></a></li>
+            <li><a href="https://www.instagram.com/sparkfun/" target="_blank" class="icon-social-instagram"><span class="sr-only">Instagram</span></a></li>
+            <li><a href="https://www.github.com/sparkfun" target="_blank" class="icon-social-github"><span class="sr-only">GitHub</span></a></li>
+            <li><a href="https://www.facebook.com/SparkFun" target="_blank" class="icon-social-facebook"><span class="sr-only">Facebook</span></a></li>
+            <li><a href="https://twitter.com/sparkfun" target="_blank" class="icon-social-twitter"><span class="sr-only">Twitter</span></a></li>
+            <li><a href="https://www.sparkfun.com/feeds" class="icon-social-rss"><span class="sr-only">RSS</span></a></li>
+            <li><a href="https://www.tiktok.com/@sparkfun.electronics?lang=en" target="_blank" class="icon-social-tiktok"><span class="sr-only">TikTok</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div><!-- end .row -->
+    <div class="row">
+      <div class="col-xs-12 text-center">
+        <p class="copyleft">
+          <strong>SparkFun Electronics&nbsp;&reg;</strong>
+          <span class="hidden-xs hidden-sm">/</span>
+          <br class="visible-xs-inline visible-sm-inline"/>
+          6333 Dry Creek Parkway,
+          <br class="visible-xs-inline"/>
+          Niwot, CO 80503
+        </p>
+      </div>
+    </div><!-- end .row -->
+  </div><!-- end .container -->
+</footer>
+
+      </div><!-- end .wrapper-inner -->
+    </div><!-- end .wrapper -->
+
+    <script type="text/javascript">
+      // eslint-disable-next-line no-unused-vars
+      var SFECONFIG = {
+        dnt: false,
+        http_server: 'http://learn.sparkfun.com',
+        https_server: 'https://learn.sparkfun.com',
+        http_static: 'https://cdn.sparkfun.com',
+        learn_server: 'https://learn.sparkfun.com',
+        news_server: 'https://news.sparkfun.com',
+        base_url: '/',
+        url: '/',
+        controller: 'tutorials',
+        action: 'view',
+        auth: false,
+        sparkrev: '1797366910',
+        search_key: 'search-sngw3quge7ojic1tgr4eft5c',
+        search_url: 'https://sparkfun-electronics.ent.us-central1.gcp.cloud.es.io/api/as/v1/engines/sparkfun-01/search'
+      };
+    </script>
+          <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+      <script src="//ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+      <script src="/js/learn-built.min.js?sparkrev=1797366910"></script>
+    
+    <script>
+      /* global $ */
+      $.sfe();
+      $.shared();
+      $('#learn').learn();
+      $('#learn').sfeutil();
+    </script>
+                            <script src="/js/tutorials-built.min.js?sparkrev=1797366910"></script>
+                              <script>
+    var fbq = null;
+  </script>
+      
+          <script type="text/javascript">
+      (function(d,s,i,r) {
+        if (d.getElementById(i)){return;}
+        var n=d.createElement(s),e=d.getElementsByTagName(s)[0];
+        n.id=i;n.src='//js.hs-analytics.net/analytics/'+(Math.ceil(new Date()/r)*r)+'/2224003.js';
+        e.parentNode.insertBefore(n, e);
+      })(document,"script","hs-analytics",300000);
+    </script>
+        <script type="text/javascript">
+    setTimeout(function(){var a=document.createElement("script");
+    var b=document.getElementsByTagName("script")[0];
+    a.src=document.location.protocol+"//script.crazyegg.com/pages/scripts/0046/4761.js?"+Math.floor(new Date().getTime()/3600000);
+    a.async=true;a.type="text/javascript";b.parentNode.insertBefore(a,b)}, 1);
+  </script>
+      </body>
+</html>

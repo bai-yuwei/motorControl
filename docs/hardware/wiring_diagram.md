@@ -32,7 +32,7 @@ J16 和 R13 默认不装，PA4 不作力观测。双 HX711 及标定见下文。
 | GND | 共地 | 共地 |
 | E+、E−、A+、A− | 5 kg 梁，按厂家桥线图 | TAL221 红、黑、绿、白 |
 
-按 [SparkFun 双电源 HX711 接法](https://learn.sparkfun.com/tutorials/load-cell-amplifier-hx711-breakout-hookup-guide/hardware-hookup-) 选型，要求 VCC、VDD 分离且支持 RATE 高档。仅 VCC 的 5 V 板不能直接照此接入。两块分别设 A 通道增益 128、80 SPS。PB12/13 专用，不同时启用 SPI2。旧 PA4 分压支路取消。按 M2 试配要求用绝缘胶座固定。
+按 [SparkFun SEN-13879 双电源 HX711 资料](datasheets/sparkfun_hx711_sen13879/README.md)和 [官方 Hookup Guide](https://learn.sparkfun.com/tutorials/load-cell-amplifier-hx711-breakout-hookup-guide) 选型，要求 VCC、VDD 分离且支持 RATE 高档。仅 VCC 的 5 V 板不能直接照此接入。两块分别设 A 通道增益 128、80 SPS。PB12/13 专用，不同时启用 SPI2。旧 PA4 分压支路取消。按 M2 试配要求用绝缘胶座固定。
 
 ### 采样与标定
 
