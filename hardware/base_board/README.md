@@ -7,6 +7,7 @@
 ## 从这里开始
 
 - [KiCad 工程](base_board.kicad_pro) · [原理图](base_board.kicad_sch) · [原理图 PDF](base_board.pdf) · [布线主板](base_board.kicad_pcb)
+- [交互式焊接对照图](assembly_guide.html) · [焊接对照图生成脚本](generate_assembly_guide.py)
 - [接口、跳线与装配](design_spec.md) · [降压电源和上电顺序](mp1584_power_stage.md) · [逐焊盘接线表](netlist.csv)
 - [立创选型与查询快照](fabrication/lcsc_20261220.csv) · [BOM](fabrication/base_board_bom.csv) · [实装坐标](fabrication/base_board_pos.csv) · [制板文件说明](fabrication/RELEASE_STATUS.md)
 - [主板检查记录](base_board_design_status.md) · [独立网络验证板](base_board_lane_status.md)
