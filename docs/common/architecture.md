@@ -106,7 +106,7 @@ flowchart TD
 | hardware | Rev B 原理图、PCB、网表、板级检查脚本与制板包位于 base_board |
 | [software/stm32f411](../../software/stm32f411/) | [F411 工程](../software/f411_build.md)根目录保留[目录说明](../../software/stm32f411/README.md)、.ioc 和 CMake 入口。手写代码分为 driver（驱动与解码）、middleware（诊断与互锁）、app（启动与调度），每层就近存放头文件。tests、tools、cmake 分别存放测试、脚本和工具链。cubemx 保存启动汇编、链接脚本、系统文件与各配置的外设源码，third_party 保存 HAL、CMSIS 和 Unity。build 仅存构建输出和测试结果 |
 | [software/imx6ull](../../software/imx6ull/README.md) | 04B Linux 主机工具，当前仅有目录说明 |
-| [software/control](../../software/control/README.md) | 06 共享 C99 控制内核，供宿主和 F411 同源编译，当前仅有目录说明 |
+| [software/control](../../software/control/README.md) | 06 共享 C99 控制内核，供宿主和 F411 同源编译，V1/V2 与离线回放已实现 |
 | structure | 生成器、stl、drawings、v0.18 试配说明与打印包。旧孔图与初版传动图归 [drawings/legacy](../../structure/drawings/legacy/) |
 
 [软件工程目录](../../software/README.md)按 D28、D30 管理。共享内核只维护一个源码副本。目录调整按[文件归位规则](../../.codex/rules/repo-structure/RULE.md)执行。

@@ -351,7 +351,7 @@ OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg
 - `python -B hardware/base_board/validate_design.py` 通过，`python -B -m sims.host.rig_check` 通过离线回放。
 - `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过构建与 `verify_elf`。应用缓存为 256 拍，当前链接 RAM 最高约 19.2 KiB，仍低于 128 KiB。
 
-ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA 回调依据 TIM2 计数器回推采样时间戳。TIM1 在所有诊断镜像中保持复位，因此相对实际 PWM 边沿的相位仍须在断开功率级的实板测量中确认。`validate_config.py` 只接受 `simulation_only=true` 场景，校验成功不授予实机下发许可。逐拍缓存记录当拍时间、拍号、ADC 原码和年龄、抖动、耗时、状态及首故障，首次故障后冻结，参考值和控制输出字段等待 04A.9 控制内核接入。
+ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA 回调依据 TIM2 计数器回推采样时间戳。TIM1 在所有诊断镜像中保持复位，因此相对实际 PWM 边沿的相位仍须在断开功率级的实板测量中确认。`validate_config.py` 只接受 `simulation_only=true` 场景，校验成功不授予实机下发许可。逐拍缓存记录当拍时间、拍号、ADC 原码和年龄、抖动、耗时、状态及首故障，首次故障后冻结，参考值和控制输出字段仍等待 04A.9 应用节拍接入。
 
 ### 2026-12-29 全量离线矩阵复核
 
@@ -380,3 +380,14 @@ ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA �
 - 主机 `cmake --preset host`、清洁构建与 `ctest --preset host --output-on-failure` 通过 43/43 组测试。
 - `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过交叉构建、`verify_elf` 和链接内存检查。
 - 全程未连接 ST-Link、开发板、串口或电机。真实 UART、波形、标定、独立断能和 04A.8 点动仍待相应硬件放行。
+
+### 2026-12-29 共享控制内核与禁能回放离线复核
+
+补齐 3.7 和 3.8 的离线开发项，未连接 ST-Link、开发板、串口或电机。
+
+- 新增 `software/control/control.c/.h`，实现 V1 速度 PI、V2 位置 P 串速度 PI、实例化状态、固定外环相位、输出限幅、抗积分饱和和非有限输入清除。主机 `test_control` 覆盖初始化、饱和释放、非有限输入、4 ms 外环相位和实例隔离。
+- 新增 `software/control/replay.c/.h`，支持 1/2 两种控制模式的分批回放，跨批保持控制器状态，拒绝拍号间隙、非法模式和容量不足。`test_replay` 覆盖批次连续性和错误路径。
+- 新增 `software/stm32f411/tools/compare_replay.py`，对两份逐拍 CSV 输出逐列 JSON 结果。相同输入的正例返回 0，拍号不连续或误差超限返回 1。
+- 主机 `cmake --preset host`、构建和 `ctest --preset host --output-on-failure` 通过 45/45 组测试。`debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过交叉构建与 `verify_elf`。
+
+本项只完成同源代码、离线边界和回放报告工具。F411 应用的 TIM2 控制任务仍保持禁能，真实反馈、物理 PWM、UART/6ULL 联调、目标机逐拍对拍、实时性和 08 安全验收仍待后续放行。

@@ -2,7 +2,7 @@
 
 用带编码器的减速电机、腱绳和可更换负载，研究低速跟踪、换向、抗扰动及柔顺接触。PC 和 STM32F411 共用一份 C99 控制内核。i.MX6ULL 运行 Linux，负责试验编排、参数、采集、对拍和网络服务。最终交付实测对比报告、可复现代码与演示视频。
 
-**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型、PCB 数字检查记录和 [F411 禁能诊断工程](docs/software/f411_build.md)。待样板实测、机械试配及电机参数复核。Linux 工具和控制内核尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
+**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型、PCB 数字检查记录、[F411 禁能诊断工程](docs/software/f411_build.md)和 V1/V2 共享 C99 控制内核的离线实现。待样板实测、机械试配及电机参数复核，Linux 工具尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
 
 [开发进展与待办](docs/README.md) · [软件工程目录](software/README.md) · [固件构建与验证](docs/software/f411_build.md)
 
@@ -21,7 +21,7 @@
 | 04B | [i.MX6ULL Linux 开发](docs/software/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | ⬜ |
 | 04C | [通信与双端联调](docs/software/plan_link.md) | 协议、参数、异常、吞吐量和断链验证 | ⬜ |
 | 05 | [第一轮基础辨识](docs/sim/plan_control.md) | 脱绳测量与断电几何校核，修正对象模型及不确定范围 | ⬜ |
-| 06 | [同源 C99 内核](docs/sim/plan_control.md) | 主机单测、测速与反馈定义、版本化接口 | ⬜ |
+| 06 | [同源 C99 内核](docs/sim/plan_control.md) | V1/V2 源码、主机单测、分批回放已完成，测速、反馈标定和正式参数待定 | 🔄 |
 | 07 | [SIL 与仿真冻结](docs/sim/plan_control.md) | 05、06 通过，全工况及摄动达标，冻结测试向量 | ⬜ |
 | 08 | [PIL、实时性与安全](docs/common/acceptance.md) | 物理禁能，同源逐拍对比、满负载时序和故障注入通过 | ⬜ |
 | 09 | [真机基础闭环](docs/hardware/plan_trials.md) | 脱绳速度、装绳速度、位置依次放行 | ⬜ |
@@ -62,7 +62,7 @@ python -B -m sims.host.rig_check
 | [hardware](hardware/) | [Rev B 主板](hardware/base_board/)的原理图、PCB、网表、检查脚本与制板包 |
 | [software/stm32f411](software/stm32f411/) | [CubeMX 配置](software/stm32f411/f411.ioc)与 CMake 入口。[启动和外设源码](software/stm32f411/cubemx/)及[第三方源码](software/stm32f411/third_party/)随工程维护。[驱动](software/stm32f411/driver/)、[中间件](software/stm32f411/middleware/)和[应用](software/stm32f411/app/)各自存放源码与头文件，测试在 tests，工具在 tools，工具链在 cmake。详见[构建说明](docs/software/f411_build.md) |
 | [software/imx6ull](software/imx6ull/README.md) | 04B Linux 主机工具，待实现 |
-| [software/control](software/control/README.md) | 06 共享 C99 控制内核，PC 仿真与 F411 共用，待实现 |
+| [software/control](software/control/README.md) | 06 共享 C99 控制内核，PC 仿真与 F411 共用，V1/V2 与离线回放已实现 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 
 F411 使用 CubeMX、VS Code、CMake、Ninja、Arm GNU GCC、OpenOCD、ST-Link 和 GDB。主机测试用宿主 C99 编译器。Linux 工具链按 04B 核实板卡 SDK 与 ABI。结构件重建使用根目录的同一份依赖，步骤见 [v0.18 复现说明](structure/control_review.md)。
