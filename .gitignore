@@ -58,3 +58,15 @@ Thumbs.db
 # 大件外部资料不入库（D19：开源手指 STL 包仅参考，已核验不适用）
 docs/hardware/**/*.zip
 docs/hardware/**/~$*
+
+# i.MX6ULL 随件镜像与烧录工具仅作本地恢复资料，不纳入源码提交
+/software/imx6ull/firmware/*
+/software/imx6ull/tools/
+!/software/imx6ull/firmware/atk_v2_4
+/software/imx6ull/firmware/atk_v2_4/*
+!/software/imx6ull/firmware/atk_v2_4/SHA256SUMS.txt
+
+# i.MX6ULL 交叉编译器和 sysroot 为本地大文件，说明文件保留在库内
+/software/imx6ull/toolchain/packages/
+/software/imx6ull/toolchain/linaro_4_9_4/
+/software/imx6ull/sysroot/
