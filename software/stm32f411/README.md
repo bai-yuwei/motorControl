@@ -48,6 +48,7 @@ stm32f411/
 │   └── pwm_guard.c/h    双 PWM 互锁与限幅
 ├── app/                 应用层
 │   ├── app.c/h          启动自检、中断调度与主循环任务
+│   ├── motion_jog.c/h   单次点动授权、限时撤权与应用层停止入口
 │   ├── app_log.h        逐拍缓存的安全读取接口
 │   ├── output_safety.c/h 上电禁能、引脚回读、TIM1 双零与故障关断
 │   ├── diag_uart.c/h    USART2 快照发送与接收丢弃
@@ -80,6 +81,7 @@ stm32f411/
 | 上电禁能、引脚回读、故障关断 | [output_safety.c](app/output_safety.c) | [test_app.c](tests/test_app.c)、[test_tim1.c](tests/test_tim1.c) |
 | 串口快照、逐字节发送、接收丢弃与错误统计 | [diag_uart.c](app/diag_uart.c) | [test_app.c](tests/test_app.c) |
 | 看门狗启动、超时判定与主循环喂狗 | [watchdog.c](app/watchdog.c) | [test_app.c](tests/test_app.c) |
+| 单次点动授权、限时运行与安全撤权 | [motion_jog.c](app/motion_jog.c)、[app.c](app/app.c) | [test_motion_jog.c](tests/test_motion_jog.c) |
 | 节拍统计、首故障锁存、受限复归与串口格式 | [diagnostic.c](middleware/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
 | D29 帧同步、长度与版本检查、CRC 校验和响应构帧 | [diag_protocol.c](middleware/diag_protocol.c) | [test_protocol.c](tests/test_protocol.c) |
 | 逐拍诊断缓存、环形覆盖与溢出计数 | [step_log.c](middleware/step_log.c)、[app.c](app/app.c) | [test_step_log.c](tests/test_step_log.c) |

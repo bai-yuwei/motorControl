@@ -7,7 +7,7 @@ add_compile_options($<$<COMPILE_LANGUAGE:C>:-Wall> $<$<COMPILE_LANGUAGE:C>:-Wext
                     $<$<COMPILE_LANGUAGE:C>:-Werror>)
 
 set(vendor "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
-set(app_sources app/app.c app/output_safety.c app/diag_uart.c middleware/diagnostic.c
+set(app_sources app/app.c app/output_safety.c app/diag_uart.c app/motion_jog.c middleware/diagnostic.c
                 middleware/diag_protocol.c middleware/step_log.c)
 enable_testing()
 # 单独交叉编译互锁逻辑，禁能镜像不链接该对象。
@@ -33,6 +33,8 @@ if(NOT CMAKE_CROSSCOMPILING)
     target_include_directories(test_protocol PRIVATE middleware)
     add_executable(test_step_log tests/test_step_log.c middleware/step_log.c)
     target_include_directories(test_step_log PRIVATE middleware)
+    add_executable(test_motion_jog tests/test_motion_jog.c app/motion_jog.c)
+    target_include_directories(test_motion_jog PRIVATE app)
     add_executable(test_tim1 tests/test_tim1.c ${app_sources} driver/tim1_preload.c)
     target_include_directories(test_tim1 PRIVATE driver app)
     target_compile_definitions(test_tim1 PRIVATE TEST_APP TEST_TIM1 F411_TIM1_ZERO)
@@ -51,7 +53,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     foreach(target test_f411 test_encoder test_sensors test_app)
         target_include_directories(${target} PRIVATE middleware driver)
     endforeach()
-    foreach(target test_f411 test_encoder test_encoder_port test_sensors test_pwm_guard test_protocol test_step_log test_app test_tim1)
+    foreach(target test_f411 test_encoder test_encoder_port test_sensors test_pwm_guard test_protocol test_step_log test_motion_jog test_app test_tim1)
         target_link_libraries(${target} PRIVATE unity)
         if(UNIX)
             target_link_libraries(${target} PRIVATE m)
@@ -65,12 +67,13 @@ if(NOT CMAKE_CROSSCOMPILING)
     add_test(NAME pwm_guard COMMAND test_pwm_guard)
     add_test(NAME protocol COMMAND test_protocol)
     add_test(NAME step_log COMMAND test_step_log)
+    add_test(NAME motion_jog COMMAND test_motion_jog)
     find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
     add_test(NAME config_schema COMMAND "${Python3_EXECUTABLE}" -X utf8 -B
              "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_config.py" --params
              "${CMAKE_CURRENT_SOURCE_DIR}/../../sims/params/params.json" --scenario
              "${CMAKE_CURRENT_SOURCE_DIR}/../../sims/params/scenarios/step_2_6_smoke.json")
-    foreach(case healthy log_window uart_busy protocol_commands stalled_main stalled_timer stalled_systick stalled_clock overrun pin_fault
+    foreach(case healthy log_window uart_busy protocol_commands app_jog_gate stalled_main stalled_timer stalled_systick stalled_clock overrun pin_fault
                  pending_update fault_before_feed watchdog_reset wrong_option failed_init failed_feed)
         add_test(NAME app_${case} COMMAND test_app ${case})
     endforeach()

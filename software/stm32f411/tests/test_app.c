@@ -1,6 +1,7 @@
 #include "main.h"
 #include "app.h"
 #include "app_log.h"
+#include "motion_jog.h"
 #include "diag_protocol.h"
 #include "diagnostic.h"
 #include "encoder_port.h"
@@ -209,6 +210,23 @@ static void protocol_commands(void)
     response_frame = send_command(9u, 0x1234u, 4u);
     TEST_ASSERT_EQUAL_UINT8(1u, response_frame.payload[0]);
     TEST_ASSERT_EQUAL_UINT8(4u, response_frame.payload[1]);
+}
+
+/* 应用层点动入口必须只在待机接受一次授权，并在停止时统一关断。 */
+static void app_jog_gate(void)
+{
+    const jog_limits limits = {.max_duration_us = 5000u, .max_abs_duty = 0.2f};
+    float duty = 0.0f;
+    boot();
+    TEST_ASSERT_TRUE(app_jog_authorize(&limits, 100u, 0.1f, 1000u));
+    TEST_ASSERT_TRUE(app_jog_step(200u, false, true, &duty));
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.1f, duty);
+    TEST_ASSERT_FALSE(app_jog_step(300u, true, true, &duty));
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, duty);
+    expect_off();
+    TEST_ASSERT_TRUE(app_jog_authorize(&limits, 400u, 0.1f, 1000u));
+    app_jog_stop();
+    expect_off();
 }
 
 /* 正常双进度跨两个时钟回绕，每拍至多喂一次，单独空转不能重复喂狗。 */
@@ -441,6 +459,7 @@ int main(int argc, char **argv)
     SCENARIO(healthy)
     SCENARIO(uart_busy)
     SCENARIO(protocol_commands)
+    SCENARIO(app_jog_gate)
     SCENARIO(stalled_main)
     SCENARIO(stalled_timer)
     SCENARIO(stalled_systick)

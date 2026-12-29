@@ -371,3 +371,12 @@ ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA �
 | `tim1-zero-release` | 11,716 B | `B7FC97697FE62D337800164271279F73FFFD7A32770B412656E84191799812A5` |
 
 根目录离线检查同时通过 `python -B -m pytest sims/tests -q` 的 145 项、Rev B 网表检查和仿真回放。以上证据只覆盖离线软件边界，不能替代实物电平、波形、标定、断能或运动验收。运动命令、参数修改和清故障命令仍未接入任何镜像。
+
+### 2026-12-29 单次点动授权离线复核
+
+补齐 04A.3.6 的离线应用层安全门控。新增 [`motion_jog`](../../software/stm32f411/app/motion_jog.c) 状态机和 [`app_jog_*`](../../software/stm32f411/app/app.c) 入口，点动请求必须同时满足待机、自检通过、输出双低、有限占空比和有限时长。授权生成单次非零令牌，停止请求优先处理，达到本地时限或安全条件失效立即撤权并返回零占空比。时限比较使用无符号差值，覆盖 TIM5 回绕。该模块只提供归一化占空比和撤权结果，尚未接入 D29 运动命令、TIM1 非零比较值或任何物理输出。
+
+- 新增 `motion_jog` Unity 测试，覆盖授权门控、重复授权、非法参数、NaN、停止优先、超时、回绕和安全撤权，共 9 个用例。
+- 主机 `cmake --preset host`、清洁构建与 `ctest --preset host --output-on-failure` 通过 43/43 组测试。
+- `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过交叉构建、`verify_elf` 和链接内存检查。
+- 全程未连接 ST-Link、开发板、串口或电机。真实 UART、波形、标定、独立断能和 04A.8 点动仍待相应硬件放行。

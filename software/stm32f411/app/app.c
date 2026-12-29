@@ -22,6 +22,7 @@ static uint32_t last_check;
 static step_log tick_log;
 static step_log_record record;
 static bool log_frozen;
+static jog_authority jog;
 
 /* 在 HAL 初始化前隔离输出，保留并清除本次上电的复位标志。 */
 void app_early(void)
@@ -29,9 +30,38 @@ void app_early(void)
     output_safety_init();
     diag_uart_reset();
     step_log_init(&tick_log);
+    jog_authority_init(&jog);
     log_frozen = false;
     io.reset_flags = RCC->CSR & 0xfe000000u;
     __HAL_RCC_CLEAR_RESET_FLAGS();
+}
+
+/* 待机态才允许建立一次点动授权，复位、故障和运行态均拒绝。 */
+bool app_jog_authorize(const jog_limits *limits, uint32_t now_us, float duty,
+                       uint32_t duration_us)
+{
+    return stats.state == STANDBY &&
+           jog_authorize(&jog, limits, now_us, duty, duration_us,
+                         stats.state == STANDBY, outputs_low());
+}
+
+/* 点动输出由上层互锁继续限幅，授权状态机只负责时限和撤权。 */
+bool app_jog_step(uint32_t now_us, bool stop, bool safety_ok, float *duty_out)
+{
+    const bool active = jog_step(&jog, &(jog_input){
+        .now_us = now_us, .stop = stop, .safety_ok = safety_ok,
+    }, duty_out);
+    if (!active) {
+        force_outputs_low();
+    }
+    return active;
+}
+
+/* 统一停止点动并清除实际输出。 */
+void app_jog_stop(void)
+{
+    jog_stop(&jog);
+    force_outputs_low();
 }
 
 /* TIM2 中断用户区入口，采样 TIM5 微秒计数，不等待外设。 */
