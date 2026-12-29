@@ -22,6 +22,18 @@ void diag_start(volatile diagnostic *d, bool ready, uint32_t now_us)
     }
 }
 
+/* 只接受显式人工确认的单次复归。先回到自检态，禁止直接跳过重新自检。 */
+bool diag_recovery_request(volatile diagnostic *d, uint32_t now_us,
+                           bool outputs_low, bool self_test_ok)
+{
+    if (!d || d->state != FAULT || !outputs_low || !self_test_ok) {
+        return false;
+    }
+    d->last_us = now_us;
+    d->state = SELF_TEST;
+    return true;
+}
+
 /* 记录本拍入口时间（µs）及输出回读。第 0 拍起每四拍调度一次空外环。 */
 void diag_tick(volatile diagnostic *d, uint32_t now_us, bool outputs_low)
 {

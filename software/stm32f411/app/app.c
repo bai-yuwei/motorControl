@@ -22,6 +22,7 @@ static uint32_t last_check;
 /* 在 HAL 初始化前隔离输出，保留并清除本次上电的复位标志。 */
 void app_early(void)
 {
+    diag_uart_reset();
     output_safety_init();
     io.reset_flags = RCC->CSR & 0xfe000000u;
     __HAL_RCC_CLEAR_RESET_FLAGS();

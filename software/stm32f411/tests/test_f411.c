@@ -39,6 +39,29 @@ static void test_failed_start(void)
     TEST_ASSERT_EQUAL_UINT32(12, d.fault_us);
 }
 
+/* 故障复归必须同时满足人工确认、双低和重新自检，不能直接解除锁存。 */
+static void test_recovery(void)
+{
+    diagnostic d = {0};
+    TEST_ASSERT_FALSE(diag_recovery_request(NULL, 0, true, true));
+    diag_start(&d, true, 100);
+    diag_fail(&d, OUTPUT_HIGH, 120);
+    TEST_ASSERT_FALSE(diag_recovery_request(&d, 200, false, true));
+    TEST_ASSERT_EQUAL_INT(FAULT, d.state);
+    TEST_ASSERT_FALSE(diag_recovery_request(&d, 200, true, false));
+    TEST_ASSERT_EQUAL_INT(FAULT, d.state);
+    TEST_ASSERT_TRUE(diag_recovery_request(&d, 200, true, true));
+    TEST_ASSERT_EQUAL_INT(SELF_TEST, d.state);
+    TEST_ASSERT_EQUAL_UINT32(200, d.last_us);
+    TEST_ASSERT_EQUAL_INT(OUTPUT_HIGH, d.first_fault);
+    TEST_ASSERT_FALSE(diag_recovery_request(&d, 300, true, true));
+    diag_start(&d, true, 201);
+    TEST_ASSERT_EQUAL_INT(STANDBY, d.state);
+    diag_fail(&d, TICK_LOST, 400);
+    TEST_ASSERT_EQUAL_INT(TICK_LOST, d.first_fault);
+    TEST_ASSERT_EQUAL_UINT32(400, d.fault_us);
+}
+
 /* 验证首故障不被后续超期、恢复或输入字节计数覆盖。 */
 static void test_latched_output(void)
 {
@@ -170,6 +193,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_schedule);
     RUN_TEST(test_failed_start);
+    RUN_TEST(test_recovery);
     RUN_TEST(test_latched_output);
     RUN_TEST(test_pending);
     RUN_TEST(test_stall);

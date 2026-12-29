@@ -4,7 +4,7 @@
 
 **[按模块查看程序开发进度表](../../docs/software/f411_progress.md)** · [项目进展与待办](../../docs/README.md) · [构建记录](../../docs/software/f411_build.md)
 
-**五种镜像均为禁能诊断。** 原有四种保持 TIM1 复位。独立的 `tim1-zero` 只运行 TIM1 内部计数，两个比较值均为零。所有镜像都保持 PA8、PA9 为推挽 GPIO 低输出。串口只发送诊断信息，接收字节一律丢弃。工程没有电机运行入口。
+**五种镜像均为禁能诊断。** 原有四种保持 TIM1 复位。独立的 `tim1-zero` 只运行 TIM1 内部计数，两个比较值均为零。所有镜像都保持 PA8、PA9 为推挽 GPIO 低输出。串口发送诊断信息，并接入 D29 首版的握手、状态、停止和故障读取响应。运动、改参和清故障命令均未开放。故障复归核心只允许人工确认、双低和重新自检通过，且不会通过串口触发。工程没有电机运行入口。
 
 ## 从 main 读起
 
@@ -42,7 +42,8 @@ stm32f411/
 │   ├── tim1_preload.c/h TIM1 双通道预装载、更新确认与隔离检查
 │   └── timebase.h       TIM2 公共节拍周期
 ├── middleware/          中间件
-│   ├── diagnostic.c/h   节拍统计、故障锁存与诊断格式
+│   ├── diagnostic.c/h   节拍统计、故障锁存、受限复归与诊断格式
+│   ├── diag_protocol.c/h D29 字节流解析、CRC 校验与响应构帧
 │   └── pwm_guard.c/h    双 PWM 互锁与限幅
 ├── app/                 应用层
 │   ├── app.c/h          启动自检、中断调度与主循环任务
@@ -75,7 +76,8 @@ stm32f411/
 | 上电禁能、引脚回读、故障关断 | [output_safety.c](app/output_safety.c) | [test_app.c](tests/test_app.c)、[test_tim1.c](tests/test_tim1.c) |
 | 串口快照、逐字节发送、接收丢弃与错误统计 | [diag_uart.c](app/diag_uart.c) | [test_app.c](tests/test_app.c) |
 | 看门狗启动、超时判定与主循环喂狗 | [watchdog.c](app/watchdog.c) | [test_app.c](tests/test_app.c) |
-| 节拍统计、首故障锁存、串口格式 | [diagnostic.c](middleware/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
+| 节拍统计、首故障锁存、受限复归与串口格式 | [diagnostic.c](middleware/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
+| D29 帧同步、长度与版本检查、CRC 校验和响应构帧 | [diag_protocol.c](middleware/diag_protocol.c) | [test_protocol.c](tests/test_protocol.c) |
 | 编码器差分、角度、HX711 补码、ADC 电压换算 | [observation.c](driver/observation.c) | [test_f411.c](tests/test_f411.c) |
 | 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](driver/encoder.c)、[encoder_port.c](driver/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
 | 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](driver/sensors.c) | [test_sensors.c](tests/test_sensors.c) |

@@ -26,30 +26,48 @@ foreach ($mode in 'host','debug','release') {
 
 ### 应用分模块复核
 
-2026-12-22 在 `5aff5de` 基础上拆分应用层，重新生成三套 [main.c 入口](../../software/stm32f411/README.md#从-main-读起)。主机默认配置和 `-O2` 各通过 34 组 CTest、81 项 Unity。新增的 [uart_busy](../../software/stm32f411/tests/test_app.c) 验证发送忙时仍可推进主循环并刷新看门狗，恢复发送后首帧包含接收丢弃和错误计数。
+2026-12-28 在 `5aff5de` 基础上拆分应用层并接入禁能协议，重新生成三套 [main.c 入口](../../software/stm32f411/README.md#从-main-读起)。主机默认配置通过 36 组 CTest、85 项 Unity。新增的 [uart_busy](../../software/stm32f411/tests/test_app.c) 验证发送忙时仍可推进主循环并刷新看门狗，恢复发送后首帧包含接收丢弃和错误计数。[protocol_commands](../../software/stm32f411/tests/test_app.c) 通过模拟 USART2 验证握手、状态、停止、故障读取、重复停止和未知命令响应。
 
 五种禁能固件的 Debug 和 Release 均清洁构建并通过 ELF 检查。用 `arm-none-eabi-objdump -d --disassemble=main` 核对十个入口，均先调用 `app_early()` 再初始化 HAL，外设就绪后只调用一次 `app_start()`，循环回跳至 `app_poll()`。仅看门狗配置链接看门狗模块。未烧录或上板，实际中断耗时及关断延迟仍待实测。
+
+### 2026-12-28 故障复归离线复核
+
+新增 [`diag_recovery_request()`](../../software/stm32f411/middleware/diagnostic.c) 作为故障状态机的复归核心。函数只接受显式人工确认、双路输出已回低且静态自检通过的请求，接受后把状态置为 `SELF_TEST`，调用者仍须再次执行 `diag_start()` 才能回到 `STANDBY`。故障码、首次故障时间和原有统计不会被清除，拒绝条件也不会改变故障状态。D29 首版通信仍不提供清故障命令。协议解析、USART2 轮询接收及四类禁能命令分发已接入应用层，主机模拟覆盖其响应。
+
+主机执行 `cmake --build --preset host --clean-first` 后，`ctest --preset host --output-on-failure` 通过 36/36 组测试。`test_f411` 由 10 项增至 11 项，新增用例覆盖输出非低、自检失败、成功复归、重复请求和首故障保持。新增 `test_protocol` 的 3 项测试覆盖正常帧、长度或 CRC 或版本错误恢复以及响应容量边界。协议解析器已接入 USART2 命令分发，主机模拟覆盖握手、状态、停止和故障读取。随后已重新构建五种镜像的 Debug、Release 版本，十个 `verify_elf` 均通过。真实 UART 电平、6ULL 联调、烧录和上板仍未进行。
 
 本次镜像以此表为准。可加载内容用 `arm-none-eabi-objcopy -O binary` 提取，RAM 计入对齐和 4096 B 预留栈。下文各阶段表格保留拆分前的验证记录。
 
 | 预设 | 镜像（B） | RAM（B） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
-| debug | 12944 | 4744 | `5A32B659DCD572A33FE3C8CA29EC99BBC9BFEC6D8EACDA75475B5EF9FFEE9E6C` |
-| release | 8592 | 4744 | `A025DC85C0D61EBA8AB58BD777D4D49ED9A62FEC339525497C4B18FCEEBA9CEF` |
-| encoders | 25940 | 5536 | `6D425FE1B00C9E2E0D21E8C5148A48FD105FD310A81E06381FF8C1120E8CA974` |
-| encoders-release | 16588 | 5536 | `F2D770AD1CF514634E9D20167B45467CCE1BD5667417A1E6710BABF903D8D5AD` |
-| sensors | 34696 | 6280 | `94558295A1E5710B2785B006B1F031E26AF39A299982844547A762CDA352FA59` |
-| sensors-release | 22672 | 6288 | `D5F267C145F211E0C6F2608C6BCFA2FDD8F59155B1B3F62ADCDC3A477DD5BAE3` |
-| watchdog | 35376 | 6304 | `B91A3E40C454DD1A75120032DBDDE0F76584621B103AB7CDEBEF37EB8020398E` |
-| watchdog-release | 23196 | 6312 | `99C74E959DAFE49BCDAD40C7612BE4653A592C2F3D146192A2F898360E8B1262` |
-| tim1-zero | 14224 | 4760 | `77E58A39D9ACAFDA8DFED1121C8DCD7B3D903726794271DA95D5BDA496B69EA6` |
-| tim1-zero-release | 9860 | 4760 | `FDED87FB526020D273268078F6707A2A8054B3112EB10D0699747E22AF28F8F7` |
+| debug | 15300 | 5320 | `EC51D13CC4C575E5CBA4F434BDE52E13EE62238DEDDA0A045529800AC3F849DB` |
+| release | 10200 | 5328 | `E12476CE4CD8E4C8DD4C2363EF8E74626EC54F0871F2355BA9CBCBF8DAB7E509` |
+| encoders | 28320 | 6112 | `288E4ABF324201A7FCE8F7B49F26158431CA9F4DAB8D42CE99DA7DA8671F2C7D` |
+| encoders-release | 18188 | 6112 | `571B6C819EEF53E97E04B23778A7E8D4846D4AABBDDEB62BE0CD3068B38F2ED1` |
+| sensors | 37132 | 6856 | `1B86E11763EF54F59AD4FBE7CBB66E0B687F7FE8BAC789AAA51C21FD08AEFADD` |
+| sensors-release | 24320 | 6864 | `46A827C6512C08CDC6B6AA9F38012DB1AF0854546F22AD0F4712B8BDAC090EF1` |
+| watchdog | 37812 | 6880 | `7B10522AA43CF2945A6D698B1C8B0FA2DEB43370C2AEA1E15D194CA1B704F31F` |
+| watchdog-release | 24844 | 6896 | `23C2142C059377111B7914C3A596797122832ED711631994DC5ECA72C7866D16` |
+| tim1-zero | 16580 | 5336 | `9A024FD816804AC7C1AE1556BE8F6EA1AF262EF5ED2BC12E2A6BB30C600194B4` |
+| tim1-zero-release | 11468 | 5344 | `CE52DD1D3AB6AB036C42951ABDE889201DA2D0C7755F8BC97FAC7C7FF25400AD` |
 
 ### 2026-12-22 源码归位复核
 
 重新生成三套外设配置后，从空的 `build/` 构建主机测试和五种固件的 Debug、Release 版本。33 组主机测试和 10 次 ELF 检查全部通过，编译及链接零警告。二次构建均无待执行任务。用 `arm-none-eabi-objcopy -O binary` 提取的 10 份镜像，其 SHA-256 与迁移前的 ELF 提取结果及下方记录逐一一致。
 
 核对 `compile_commands.json`、`ninja -t deps` 和链接参数，源码、头文件及链接脚本均未引用 `build/` 或 `.cubemx/` 中的文件。另将 Git 可见的工程文件和板级网表复制到无缓存临时目录，统一为 LF 换行。复测 `host`、`debug`、`encoders` 和 `watchdog-release` 通过，三个固件的可加载内容与原目录一致。修改临时副本的基础 .ioc 后，CMake 如期拒绝使用过期配置。仅验证离线构建，未烧录或上板。
+
+### 2026-12-29 新离线流程复核
+
+按根目录 README 和本页的最新步骤重新执行，未连接 ST-Link、开发板或电机。
+
+- `python -B hardware/base_board/validate_design.py` 通过，D22 检查为 57 个封装、38 条已布线网络、169 个焊盘、246 段走线和 69 个过孔。
+- `python -B -m pytest sims/tests -q` 通过 101 项，存在 2 条第三方 pytest 插件弃用警告。
+- `python -B -m sims.host.rig_check` 完成离线回放，3913 ms、45.004°、每通道 313 个样本、17 个接触样本。
+- `host` 使用 `--clean-first` 重建并通过 36/36 个 CTest，随后增量构建无待编译项。
+- `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过配置、构建、`verify_elf` 和增量构建。
+
+本次仍只完成离线验证，未烧录、未接线、未上电，也未进行真实 UART 或 6ULL 联调。
 
 ## 更新 CubeMX 源码
 

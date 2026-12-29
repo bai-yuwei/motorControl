@@ -1,5 +1,6 @@
 #include "main.h"
 #include "app.h"
+#include "diag_protocol.h"
 #include "diagnostic.h"
 #include "encoder_port.h"
 #include "unity.h"
@@ -136,6 +137,71 @@ static void uart_busy(void)
     TEST_ASSERT_EQUAL_HEX32(0xa5u, serial.DR);
     serial.SR = USART_SR_TXE;
     expect_report(" rx_drop=1 rx_err=1 ");
+}
+
+static size_t make_command(uint8_t *out, uint8_t type, uint32_t session,
+                           uint32_t sequence)
+{
+    out[0] = 0xa5u;
+    out[1] = 0x5au;
+    out[2] = DIAG_PROTOCOL_VERSION;
+    out[3] = type;
+    out[4] = out[5] = 0u;
+    for (unsigned i = 0; i < 4u; ++i) {
+        out[6u + i] = (uint8_t)(session >> (8u * i));
+        out[10u + i] = (uint8_t)(sequence >> (8u * i));
+    }
+    const uint16_t crc = diag_protocol_crc16(out + 2, 12u);
+    out[14] = (uint8_t)crc;
+    out[15] = (uint8_t)(crc >> 8);
+    return 16u;
+}
+
+/* 通过模拟 USART 逐字节发送命令并解析完整二进制响应。 */
+static diag_protocol_frame send_command(uint8_t type, uint32_t session,
+                                        uint32_t sequence)
+{
+    uint8_t request[DIAG_PROTOCOL_MAX_FRAME];
+    const size_t request_length = make_command(request, type, session, sequence);
+    for (size_t i = 0; i < request_length; ++i) {
+        serial.SR = USART_SR_RXNE | USART_SR_TXE;
+        serial.DR = request[i];
+        app_poll();
+    }
+    diag_protocol parser;
+    diag_protocol_frame response_frame = {0};
+    diag_protocol_init(&parser);
+    for (size_t i = 0; i < DIAG_PROTOCOL_MAX_FRAME; ++i) {
+        const uint8_t byte = (uint8_t)serial.DR;
+        if (diag_protocol_feed(&parser, byte, &response_frame) == DIAG_PROTOCOL_FRAME) {
+            return response_frame;
+        }
+        serial.SR = USART_SR_TXE;
+        app_poll();
+    }
+    TEST_FAIL_MESSAGE("protocol response timeout");
+    return response_frame;
+}
+
+/* D29 四类禁能命令均走应用串口接收路径，停止重复请求保持双低。 */
+static void protocol_commands(void)
+{
+    boot();
+    diag_protocol_frame response_frame = send_command(1u, 0x1234u, 1u);
+    TEST_ASSERT_EQUAL_UINT8(0x81u, response_frame.type);
+    TEST_ASSERT_EQUAL_UINT8(0u, response_frame.payload[0]);
+    response_frame = send_command(2u, 0x1234u, 2u);
+    TEST_ASSERT_EQUAL_UINT8(0x82u, response_frame.type);
+    TEST_ASSERT_EQUAL_UINT8(0u, response_frame.payload[0]);
+    TEST_ASSERT_EQUAL_UINT8(STANDBY, response_frame.payload[2]);
+    response_frame = send_command(3u, 0x1234u, 3u);
+    TEST_ASSERT_EQUAL_UINT8(0u, response_frame.payload[0]);
+    TEST_ASSERT_EQUAL_HEX32(0x03000000u, port_a.BSRR);
+    response_frame = send_command(3u, 0x1234u, 3u);
+    TEST_ASSERT_EQUAL_UINT8(0u, response_frame.payload[0]);
+    response_frame = send_command(9u, 0x1234u, 4u);
+    TEST_ASSERT_EQUAL_UINT8(1u, response_frame.payload[0]);
+    TEST_ASSERT_EQUAL_UINT8(4u, response_frame.payload[1]);
 }
 
 /* 正常双进度跨两个时钟回绕，每拍至多喂一次，单独空转不能重复喂狗。 */
@@ -321,6 +387,7 @@ int main(int argc, char **argv)
 #define SCENARIO(name) if (!strcmp(argv[1], #name)) { RUN_TEST(name); return UNITY_END(); }
     SCENARIO(healthy)
     SCENARIO(uart_busy)
+    SCENARIO(protocol_commands)
     SCENARIO(stalled_main)
     SCENARIO(stalled_timer)
     SCENARIO(stalled_systick)

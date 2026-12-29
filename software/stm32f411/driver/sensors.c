@@ -217,7 +217,11 @@ void sensors_poll(void)
 /* 主循环在短临界区取完整原码快照，时间戳均为 TIM5 微秒数。 */
 sensor_snapshot sensors_latest(void)
 {
+    /* 快照可能与 DMA/EXTI 回调并发更新，保存外层 PRIMASK 以支持嵌套调用。 */
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
     sensor_snapshot s = {e5.channel, e6.channel, tick_pair};
+    __set_PRIMASK(mask);
     if (!enabled) {
         s.e5.value.valid = s.e6.value.valid = s.adc.valid = false;
         return s;

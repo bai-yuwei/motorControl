@@ -122,6 +122,12 @@ static void test_dual_hx711(void)
     TEST_ASSERT_EQUAL_UINT32(0, EXTI->PR);
     TEST_ASSERT_EQUAL_UINT32(HX1_DT_Pin | HX2_DT_Pin, EXTI->IMR);
 
+    /* 诊断串口可能在外层临界区调用快照，不能被内部复制意外开中断。 */
+    irq_mask = 1;
+    (void)sensors_latest();
+    TEST_ASSERT_EQUAL_UINT32(1, irq_mask);
+    irq_mask = 0;
+
     htim5.CNT = start + 12500u;
     ready(&a, 0xffffff);
     EXTI->PR = HX2_DT_Pin;
