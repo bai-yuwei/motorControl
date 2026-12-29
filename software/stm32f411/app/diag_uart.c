@@ -160,6 +160,13 @@ void diag_uart_poll(const volatile diagnostic *stats, diag_io *io)
             }
         }
     }
+    /* 完整命令可能在本轮接收后刚好构造响应，响应首字节必须优先于诊断文本。 */
+    if (response_sent < response_used) {
+        if (sr & USART_SR_TXE) {
+            USART2->DR = response[response_sent++];
+        }
+        return;
+    }
     const uint32_t now_ms = HAL_GetTick();
     if (sent == used && (first || now_ms - last_ms >= DIAG_PERIOD_MS)) {
         first = false;

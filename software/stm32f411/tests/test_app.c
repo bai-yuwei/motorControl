@@ -173,6 +173,8 @@ static diag_protocol_frame send_command(uint8_t type, uint32_t session,
         serial.DR = request[i];
         app_poll();
     }
+    /* 接收完整帧的同一轮若 TXE 置位，必须先发响应同步字。 */
+    TEST_ASSERT_EQUAL_HEX8(0xa5u, serial.DR);
     diag_protocol parser;
     diag_protocol_frame response_frame = {0};
     diag_protocol_init(&parser);

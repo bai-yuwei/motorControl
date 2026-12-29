@@ -333,6 +333,15 @@ OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg
 | device / interface | STM32F411CEUx / swd |
 
 实际调试仍须记录板号、跳线、复位原因、main 断点、单步、引脚波形与原始串口日志。单步会改变节拍，时序验收须退出调试器后重新冷启动。
+
+### 2026-12-29 USART2 响应优先级修复
+
+离线复核发现，USART2 在同一轮完成一帧命令接收并构造响应时，原轮询顺序可能继续发送周期诊断文本，覆盖响应帧的首字节。`diag_uart_poll()` 现在在接收路径构造响应后立即优先发送响应，并暂停该轮诊断文本发送。主机模拟在每个完整命令的同轮检查 `0xA5` 同步字，覆盖握手、状态、停止和不支持命令。
+
+- `cmake --preset host`、构建和 `ctest --test-dir build/host --output-on-failure` 通过 41/41 组测试。
+- `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均重新构建并通过 `verify_elf`。
+- 未连接 ST-Link、开发板或电机，真实 UART 电平和链路异常仍待 04C 联调。
+
 ### 2026-12-29 ADC 固定相位、配置校验与逐拍缓存
 
 按新的离线测试步骤重新执行，未连接 ST-Link、开发板或电机。
@@ -342,4 +351,4 @@ OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg
 - `python -B hardware/base_board/validate_design.py` 通过，`python -B -m sims.host.rig_check` 通过离线回放。
 - `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过构建与 `verify_elf`。应用缓存为 256 拍，当前链接 RAM 最高约 19.2 KiB，仍低于 128 KiB。
 
-ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA 回调依据 TIM2 计数器回推采样时间戳。TIM1 在所有诊断镜像中保持复位，因此相对实际 PWM 边沿的相位仍须在断开功率级的实板测量中确认。`validate_config.py` 只接受 `simulation_only=true` 场景，校验成功不授予实机下发许可。逐拍缓存记录当拍时间、拍号、ADC 原码和年龄、抖动、耗时、状态及首故障，首次故障后冻结，参考值和控制输出字段等待 04A.9 控制内核接入。\n\n\n\n
+ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA 回调依据 TIM2 计数器回推采样时间戳。TIM1 在所有诊断镜像中保持复位，因此相对实际 PWM 边沿的相位仍须在断开功率级的实板测量中确认。`validate_config.py` 只接受 `simulation_only=true` 场景，校验成功不授予实机下发许可。逐拍缓存记录当拍时间、拍号、ADC 原码和年龄、抖动、耗时、状态及首故障，首次故障后冻结，参考值和控制输出字段等待 04A.9 控制内核接入。
