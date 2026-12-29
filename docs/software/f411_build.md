@@ -352,3 +352,22 @@ OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg
 - `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过构建与 `verify_elf`。应用缓存为 256 拍，当前链接 RAM 最高约 19.2 KiB，仍低于 128 KiB。
 
 ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA 回调依据 TIM2 计数器回推采样时间戳。TIM1 在所有诊断镜像中保持复位，因此相对实际 PWM 边沿的相位仍须在断开功率级的实板测量中确认。`validate_config.py` 只接受 `simulation_only=true` 场景，校验成功不授予实机下发许可。逐拍缓存记录当拍时间、拍号、ADC 原码和年龄、抖动、耗时、状态及首故障，首次故障后冻结，参考值和控制输出字段等待 04A.9 控制内核接入。
+
+### 2026-12-29 全量离线矩阵复核
+
+本轮未连接 ST-Link、开发板、串口或电机。使用 CMake 4.1.0、Ninja 1.13.1、Python 3.13.7、GCC 8.1.0 和 Arm GNU GCC 10.3.1 复核现有构建输入。主机目标通过 41/41 组 CTest，十个 ARM 预设均完成配置、链接和 `verify_elf`。各预设的可加载二进制摘要如下，文件位于本地 `build/<预设>/recheck.bin`，不纳入版本库。
+
+| 预设 | 大小 | SHA-256 |
+|---|---:|---|
+| `debug` | 15,776 B | `63B5F3ED6B1D1154944E456CF5990A2218B3522463CD888F4BD303CCB36EB23D` |
+| `release` | 10,448 B | `C4A6173CE33DD8284368E197C785D1449910EDBACE18A79DAE56B225A80B097A` |
+| `encoders` | 28,804 B | `583368A5239E2D3D2D3355B6B3D7B1344913DC58AEC17319DF7EB3D29E4BA718` |
+| `encoders-release` | 18,436 B | `C43B4337E00E1128035DF977BE19BC94CECF85A78722FE1C586A1BA31B3714A8` |
+| `sensors` | 37,844 B | `DFE9F6FF759650A2DA3DBA38CD35DEE76151D4BF363E41190357DDA7BDCFEF5D` |
+| `sensors-release` | 24,664 B | `C973CEBE443980A099609171FDD37008802A33F6388759661E90FAC878767C61` |
+| `watchdog` | 38,524 B | `940B7DBE969A9A3956CBCC322AD88A0A26BE4F93F887F39675698AE97A10E8A4` |
+| `watchdog-release` | 25,180 B | `B79ABCDFC090BD05605FE3DCEB7B2B6247C28A292BFD6831BC97E431EBE5845C` |
+| `tim1-zero` | 17,060 B | `524EF31309D5CEF367278695DC4C9AD060DBCE3C44295BAE59ECB915CA7FAE2A` |
+| `tim1-zero-release` | 11,716 B | `B7FC97697FE62D337800164271279F73FFFD7A32770B412656E84191799812A5` |
+
+根目录离线检查同时通过 `python -B -m pytest sims/tests -q` 的 145 项、Rev B 网表检查和仿真回放。以上证据只覆盖离线软件边界，不能替代实物电平、波形、标定、断能或运动验收。运动命令、参数修改和清故障命令仍未接入任何镜像。
