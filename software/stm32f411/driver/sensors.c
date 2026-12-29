@@ -4,6 +4,7 @@
 
 extern ADC_HandleTypeDef hadc1;
 
+
 typedef struct {
     uint16_t dt, sck;
     volatile uint32_t ready_us;
@@ -16,7 +17,7 @@ typedef struct {
 static hx711 e5 = {.dt = HX1_DT_Pin, .sck = HX1_SCK_Pin};
 static hx711 e6 = {.dt = HX2_DT_Pin, .sck = HX2_SCK_Pin};
 static volatile bool enabled;
-static volatile uint32_t trigger_us, trigger_seq;
+static volatile uint32_t trigger_seq;
 static volatile current_pair adc, tick_pair;
 static __ALIGNED(4) volatile uint16_t scan[4];
 
@@ -121,15 +122,18 @@ static void service_force(hx711 *h)
     __set_PRIMASK(mask);
 }
 
-/* 本拍触发新扫描前一对已由 DMA 回调提交。按 TIM2 入口时间（µs）锁存完整结果。 */
-void sensors_tick(uint32_t now_us)
+/* 更新中断按入口时间（µs）锁存上一周期的完整扫描，返回同一对原码给日志。 */
+current_pair sensors_tick(uint32_t now_us)
 {
+    if (!adc.errors && adc.sequence != trigger_seq) {
+        HAL_ADC_ErrorCallback(&hadc1);
+    }
     if (adc.valid && now_us - adc.timestamp_us > ADC_MAX_AGE_US) {
         adc.valid = false;
     }
     tick_pair = adc;
-    trigger_us = now_us;
     trigger_seq++;
+    return tick_pair;
 }
 
 /* ADC 故障锁存至复位，避免丢通道后继续把错位数据当作电流。 */
@@ -149,19 +153,23 @@ static void scan_complete(ADC_HandleTypeDef *handle, unsigned offset)
     }
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
+    const uint32_t phase = TIM2->CNT;
+    const uint32_t now = TIM5->CNT;
     uint32_t seq = trigger_seq;
     uint32_t remaining = __HAL_DMA_GET_COUNTER(handle->DMA_Handle);
     uint16_t right = scan[offset], left = scan[offset + 1];
     __DMB();
     if (seq != adc.sequence + 1u || offset != 2u * ((seq - 1u) & 1u) ||
         remaining != offset + 2u || remaining != __HAL_DMA_GET_COUNTER(handle->DMA_Handle) ||
-        (TIM2->SR & TIM_SR_UIF) || TIM5->CNT - trigger_us >= TICK_US ||
+        (TIM2->SR & TIM_SR_UIF) || phase < ADC_SAMPLE_PHASE_US || phase >= TICK_US ||
+        TIM2->CCR2 != ADC_SAMPLE_PHASE_US ||
         right > 4095u || left > 4095u) {
         HAL_ADC_ErrorCallback(handle);
     } else {
         adc.right = right;
         adc.left = left;
-        adc.timestamp_us = trigger_us;
+        /* 两个计数器同为 1 MHz。回推扫描触发时刻，消除中断入口和 DMA 延迟。 */
+        adc.timestamp_us = now - (phase - ADC_SAMPLE_PHASE_US);
         adc.sequence = seq;
         adc.valid = true;
     }
@@ -184,11 +192,22 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *handle)
 bool sensors_start(void)
 {
     if (!hadc1.DMA_Handle || hadc1.Init.NbrOfConversion != 2 ||
-        hadc1.Init.ExternalTrigConv != ADC_EXTERNALTRIGCONV_T2_TRGO ||
+        hadc1.Init.ExternalTrigConv != ADC_EXTERNALTRIGCONV_T2_CC2 ||
         (TIM2->CR2 & TIM_CR2_MMS) != TIM_TRGO_UPDATE ||
+        hadc1.Init.ExternalTrigConvEdge != ADC_EXTERNALTRIGCONVEDGE_RISING ||
+        TIM2->PSC != 99u || TIM2->ARR != TICK_US - 1u || (TIM2->CR1 & TIM_CR1_CEN) ||
+        (TIM2->CCER & TIM_CCER_CC2E) ||
+        (TIM2->CCMR1 & (TIM_CCMR1_CC2S | TIM_CCMR1_OC2M | TIM_CCMR1_OC2PE))) {
+        return false;
+    }
+    /* CH2 冻结模式，只用内部比较事件，不映射 GPIO。首轮计数先比较，后更新。 */
+    TIM2->CCR2 = ADC_SAMPLE_PHASE_US;
+    if (TIM2->CCR2 != ADC_SAMPLE_PHASE_US ||
         HAL_ADC_Start_DMA(&hadc1, (uint32_t *)scan, 4) != HAL_OK) {
         return false;
     }
+    trigger_seq = 1u;
+    TIM2->CCER |= TIM_CCER_CC2E;
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
     e5.last_activity_us = e6.last_activity_us = TIM5->CNT;

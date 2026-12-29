@@ -3,6 +3,7 @@
 #include "diagnostic.h"
 #include "main.h"
 #include "output_safety.h"
+#include "app_log.h"
 #ifdef F411_WATCHDOG
 #include "watchdog.h"
 #endif
@@ -18,12 +19,17 @@ extern TIM_HandleTypeDef htim5;
 static volatile diagnostic stats;
 static diag_io io;
 static uint32_t last_check;
+static step_log tick_log;
+static step_log_record record;
+static bool log_frozen;
 
 /* 在 HAL 初始化前隔离输出，保留并清除本次上电的复位标志。 */
 void app_early(void)
 {
-    diag_uart_reset();
     output_safety_init();
+    diag_uart_reset();
+    step_log_init(&tick_log);
+    log_frozen = false;
     io.reset_flags = RCC->CSR & 0xfe000000u;
     __HAL_RCC_CLEAR_RESET_FLAGS();
 }
@@ -32,7 +38,13 @@ void app_early(void)
 void app_tick_begin(void)
 {
     const uint32_t now = TIM5->CNT;
+    const uint32_t interval = now - stats.last_us;
     diag_tick(&stats, now, outputs_low());
+    record = (step_log_record){
+        .timestamp_us = now,
+        .tick = stats.ticks - 1u,
+        .jitter_us = interval > TICK_US ? interval - TICK_US : TICK_US - interval,
+    };
 #ifdef F411_TIM1_ZERO
     output_zero_tick(&stats, now);
 #endif
@@ -44,7 +56,14 @@ void app_tick_begin(void)
     encoder_tick(now);
 #endif
 #ifdef F411_SENSORS
-    sensors_tick(now);
+    const current_pair pair = sensors_tick(now);
+    if (pair.valid) {
+        record.flags = STEP_LOG_ADC_VALID;
+        record.adc_sequence = pair.sequence;
+        record.adc_age_us = now - pair.timestamp_us;
+        record.adc_right = pair.right;
+        record.adc_left = pair.left;
+    }
 #endif
 }
 
@@ -64,6 +83,30 @@ void app_tick_end(void)
     if (stats.state == FAULT) {
         force_outputs_low();
     }
+    /* 关断优先，保留首次观察到故障的那一拍及其前序记录。 */
+    if (!log_frozen) {
+        record.work_us = now - stats.last_us;
+        record.state = (uint8_t)stats.state;
+        record.fault = (uint8_t)stats.first_fault;
+        (void)step_log_append(&tick_log, &record);
+        log_frozen = stats.state == FAULT;
+    }
+}
+
+/* 主循环只复制一条记录，恢复调用前的中断屏蔽状态。 */
+bool app_log_read(uint16_t index, step_log_record *out)
+{
+    if (!out) {
+        return false;
+    }
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    const step_log_record *source = step_log_at(&tick_log, index);
+    if (source) {
+        *out = *source;
+    }
+    __set_PRIMASK(mask);
+    return source != NULL;
 }
 
 /* 核对生成配置，最后启动节拍。初始化失败只保留可用的只读诊断。 */

@@ -1,5 +1,6 @@
 #include "main.h"
 #include "app.h"
+#include "app_log.h"
 #include "diag_protocol.h"
 #include "diagnostic.h"
 #include "encoder_port.h"
@@ -64,7 +65,11 @@ bool encoder_start(void) { return true; }
 bool sensors_start(void) { return true; }
 void sensors_inhibit(void) { inhibited = true; }
 void encoder_tick(uint32_t us) { (void)us; encoder_ticks++; }
-void sensors_tick(uint32_t us) { (void)us; }
+current_pair sensors_tick(uint32_t us)
+{
+    return (current_pair){.right = 12, .left = 34, .timestamp_us = us - 980u,
+                          .sequence = encoder_ticks, .valid = true};
+}
 void encoder_poll(void) {}
 void sensors_poll(void) { sensor_polls++; }
 encoder_snapshot encoder_latest(void) { return (encoder_snapshot){0}; }
@@ -274,6 +279,45 @@ static void stalled_clock(void)
     TEST_ASSERT_EQUAL_UINT32(0, feeds);
 }
 
+/* 前两拍的入口抖动和执行时间不同，缓存须保留各自拍的值。 */
+static void log_window(void)
+{
+    boot();
+    tick();
+    app_poll();
+    tick();
+    step_log_record r;
+    TEST_ASSERT_FALSE(app_log_read(2, &r));
+    TEST_ASSERT_TRUE(app_log_read(1, &r));
+    TEST_ASSERT_EQUAL_UINT32(0, r.jitter_us);
+    TEST_ASSERT_EQUAL_UINT32(7, r.work_us);
+    TEST_ASSERT_EQUAL_UINT32(1, r.tick);
+    TEST_ASSERT_EQUAL_UINT32(2, r.adc_sequence);
+    TEST_ASSERT_EQUAL_UINT32(980, r.adc_age_us);
+    TEST_ASSERT_EQUAL_UINT16(12, r.adc_right);
+    TEST_ASSERT_EQUAL_UINT16(34, r.adc_left);
+    TEST_ASSERT_TRUE(r.flags & STEP_LOG_ADC_VALID);
+    irq_mask = 1;
+    TEST_ASSERT_TRUE(app_log_read(0, &r));
+    TEST_ASSERT_EQUAL_UINT32(1, irq_mask);
+    irq_mask = 0;
+    TEST_ASSERT_EQUAL_UINT32(993, r.timestamp_us);
+    TEST_ASSERT_EQUAL_UINT32(7, r.jitter_us);
+    app_poll();
+    htim5.CNT += 993;
+    app_tick_begin();
+    htim5.CNT += 2;
+    app_tick_end();
+    TEST_ASSERT_TRUE(app_log_read(2, &r));
+    TEST_ASSERT_EQUAL_UINT32(2, r.work_us);
+    for (unsigned i = 0; i < STEP_LOG_CAPACITY; ++i) {
+        app_poll();
+        tick();
+    }
+    TEST_ASSERT_TRUE(app_log_read(0, &r));
+    TEST_ASSERT_EQUAL_UINT32(3, r.tick);
+}
+
 /* 检查中断出口发现超期即刻关断，不等待下一拍。 */
 static void overrun(void)
 {
@@ -284,6 +328,12 @@ static void overrun(void)
     app_tick_end();
     expect_off();
     expect_report(" state=2 fault=4 ");
+    tick();
+    step_log_record r;
+    TEST_ASSERT_TRUE(app_log_read(0, &r));
+    TEST_ASSERT_EQUAL_UINT8(FAULT, r.state);
+    TEST_ASSERT_EQUAL_UINT8(TICK_OVERRUN, r.fault);
+    TEST_ASSERT_FALSE(app_log_read(1, &r));
     TEST_ASSERT_EQUAL_UINT32(0, feeds);
 }
 
@@ -385,6 +435,7 @@ int main(int argc, char **argv)
     }
     UNITY_BEGIN();
 #define SCENARIO(name) if (!strcmp(argv[1], #name)) { RUN_TEST(name); return UNITY_END(); }
+    SCENARIO(log_window)
     SCENARIO(healthy)
     SCENARIO(uart_busy)
     SCENARIO(protocol_commands)

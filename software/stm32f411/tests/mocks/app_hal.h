@@ -56,6 +56,8 @@ extern uint32_t millis, irq_mask;
 #undef __enable_irq
 #define __disable_irq() (irq_mask = 1u)
 #define __enable_irq() (irq_mask = 0u)
+#define __get_PRIMASK() (irq_mask)
+#define __set_PRIMASK(mask) (irq_mask = (mask))
 #define HAL_RCC_EnableCSS() ((void)0)
 #define HAL_RCC_GetHCLKFreq() 100000000u
 #define HAL_RCC_GetPCLK1Freq() 50000000u

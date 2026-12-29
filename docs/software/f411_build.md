@@ -26,7 +26,7 @@ foreach ($mode in 'host','debug','release') {
 
 ### 应用分模块复核
 
-2026-12-28 在 `5aff5de` 基础上拆分应用层并接入禁能协议，重新生成三套 [main.c 入口](../../software/stm32f411/README.md#从-main-读起)。主机默认配置通过 36 组 CTest、85 项 Unity。新增的 [uart_busy](../../software/stm32f411/tests/test_app.c) 验证发送忙时仍可推进主循环并刷新看门狗，恢复发送后首帧包含接收丢弃和错误计数。[protocol_commands](../../software/stm32f411/tests/test_app.c) 通过模拟 USART2 验证握手、状态、停止、故障读取、重复停止和未知命令响应。
+2026-12-28 在 `5aff5de` 基础上拆分应用层并接入禁能协议，重新生成三套 [main.c 入口](../../software/stm32f411/README.md#从-main-读起)。主机默认配置通过当时记录的 36 组 CTest。该段保留为历史记录。新增的 [uart_busy](../../software/stm32f411/tests/test_app.c) 验证发送忙时仍可推进主循环并刷新看门狗，恢复发送后首帧包含接收丢弃和错误计数。[protocol_commands](../../software/stm32f411/tests/test_app.c) 通过模拟 USART2 验证握手、状态、停止、故障读取、重复停止和未知命令响应。
 
 五种禁能固件的 Debug 和 Release 均清洁构建并通过 ELF 检查。用 `arm-none-eabi-objdump -d --disassemble=main` 核对十个入口，均先调用 `app_early()` 再初始化 HAL，外设就绪后只调用一次 `app_start()`，循环回跳至 `app_poll()`。仅看门狗配置链接看门狗模块。未烧录或上板，实际中断耗时及关断延迟仍待实测。
 
@@ -40,16 +40,16 @@ foreach ($mode in 'host','debug','release') {
 
 | 预设 | 镜像（B） | RAM（B） | 可加载二进制 SHA-256 |
 |---|---:|---:|---|
-| debug | 15300 | 5320 | `EC51D13CC4C575E5CBA4F434BDE52E13EE62238DEDDA0A045529800AC3F849DB` |
-| release | 10200 | 5328 | `E12476CE4CD8E4C8DD4C2363EF8E74626EC54F0871F2355BA9CBCBF8DAB7E509` |
-| encoders | 28320 | 6112 | `288E4ABF324201A7FCE8F7B49F26158431CA9F4DAB8D42CE99DA7DA8671F2C7D` |
-| encoders-release | 18188 | 6112 | `571B6C819EEF53E97E04B23778A7E8D4846D4AABBDDEB62BE0CD3068B38F2ED1` |
-| sensors | 37132 | 6856 | `1B86E11763EF54F59AD4FBE7CBB66E0B687F7FE8BAC789AAA51C21FD08AEFADD` |
-| sensors-release | 24320 | 6864 | `46A827C6512C08CDC6B6AA9F38012DB1AF0854546F22AD0F4712B8BDAC090EF1` |
-| watchdog | 37812 | 6880 | `7B10522AA43CF2945A6D698B1C8B0FA2DEB43370C2AEA1E15D194CA1B704F31F` |
-| watchdog-release | 24844 | 6896 | `23C2142C059377111B7914C3A596797122832ED711631994DC5ECA72C7866D16` |
-| tim1-zero | 16580 | 5336 | `9A024FD816804AC7C1AE1556BE8F6EA1AF262EF5ED2BC12E2A6BB30C600194B4` |
-| tim1-zero-release | 11468 | 5344 | `CE52DD1D3AB6AB036C42951ABDE889201DA2D0C7755F8BC97FAC7C7FF25400AD` |
+| debug | 15728 | 17672 | `082571C46F0C2DE773B51FFE18BCCF049567649B684924898A7E83148C10D8C6` |
+| release | 10440 | 17680 | `86AC5580CDD12CD8B7A44D7D68C53F5ECB537860DC7438830D33D43622F8AD9D` |
+| encoders | 28752 | 18464 | `DE3A320E8C3F302BEC5996AB493B9BF8722DBD6B684D89BA2BA18C0670FB744C` |
+| encoders-release | 18428 | 18464 | `F78D66BFAC73480BF5A79302EE1A543D9D09012DAD969F9AB75D86BD0B7299C7` |
+| sensors | 37788 | 19208 | `9B0007A42CE13E69E7D3A3DE4E76B7E4BB26457616B6DF395AF22752705146DB` |
+| sensors-release | 24664 | 19216 | `45FDCE958E9293B7C55090F805457847A04CE7F292A4268B4656F5B2A41564CA` |
+| watchdog | 38468 | 19232 | `E2A491B704D67FEA905237CB6A1C3493788514C0930C750ECEC552C15CED6D84` |
+| watchdog-release | 25180 | 19240 | `E5EF5A70C3A986B15EBCB31739A169841D11FEA93375FD96B34A3C300CE922CC` |
+| tim1-zero | 17012 | 17688 | `A49D5559B76B5AA6DC5CE7FCC90BF1AECE30FFAC5A90FA715845DD42FDC41A7D` |
+| tim1-zero-release | 11708 | 17696 | `24DF82DD75F993DF471CE9CA13D3C8BE6A3646B9805219F19FC4EC319D5F07C0` |
 
 ### 2026-12-22 源码归位复核
 
@@ -62,9 +62,9 @@ foreach ($mode in 'host','debug','release') {
 按根目录 README 和本页的最新步骤重新执行，未连接 ST-Link、开发板或电机。
 
 - `python -B hardware/base_board/validate_design.py` 通过，D22 检查为 57 个封装、38 条已布线网络、169 个焊盘、246 段走线和 69 个过孔。
-- `python -B -m pytest sims/tests -q` 通过 101 项，存在 2 条第三方 pytest 插件弃用警告。
+- `python -B -m pytest sims/tests -q` 通过 145 项，存在 2 条第三方 pytest 插件弃用警告。
 - `python -B -m sims.host.rig_check` 完成离线回放，3913 ms、45.004°、每通道 313 个样本、17 个接触样本。
-- `host` 使用 `--clean-first` 重建并通过 36/36 个 CTest，随后增量构建无待编译项。
+- `host` 使用 `--clean-first` 重建并通过 41/41 个 CTest，随后增量构建无待编译项。
 - `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过配置、构建、`verify_elf` 和增量构建。
 
 本次仍只完成离线验证，未烧录、未接线、未上电，也未进行真实 UART 或 6ULL 联调。
@@ -96,7 +96,7 @@ if ($LASTEXITCODE) { throw '采集配置生成失败' }
 | Release | Flash 8,640 B，RAM 4,744 B，含预留栈 4,096 B，BSS 末端距栈底 126,328 B |
 | [镜像检查](../../software/stm32f411/tools/verify_f411.py) | 初始栈顶 0x20020000。核对向量表、复位、SysTick、TIM2 中断入口、应用符号及禁用的分配与 PWM 启动函数。链接空间为静态预算，运行栈高水位待测 |
 | [主机测试](../../software/stm32f411/tests/test_f411.c) | 基础组 Unity 10 项通过。另有双编码器逻辑 9 项和模拟 HAL 1 项，下文单列。合成 60,000 拍、15,000 次空外环，覆盖 TIM5 回绕、迟拍、停摆、超期、首故障保持、诊断长度、双角度过零、磁场状态、双 HX711 符号与缺样、ADC 码值换算。合成时长不代表实机连续运行 |
-| 原有回归 | 底板 169 焊盘检查通过，pytest 101 项通过，anyio 与 dash 各有一条插件弃用警告。按压仿真 3913 ms，终点 45.004°，每路 313 个样本，接触样本 17 个 |
+| 原有回归 | 底板 169 焊盘检查通过，pytest 145 项通过，anyio 与 dash 各有一条插件弃用警告。按压仿真 3913 ms，终点 45.004°，每路 313 个样本，接触样本 17 个 |
 
 下表及后续各表均以 `arm-none-eabi-objcopy -O binary` 提取的可加载内容计算 SHA-256，带调试路径的完整 ELF 不参与比较。
 
@@ -196,7 +196,7 @@ foreach ($mode in 'host','sensors','sensors-release') {
 ### 采样与故障处理
 
 - [双 HX711](../../software/stm32f411/driver/sensors.c)分别在 PB1、PB13 下降沿锁存 TIM5 时间，仅屏蔽本路 EXTI。启动时 DT 已低则取首次观察时刻。主循环逐路读 24 位补码，第 25 个时钟选择下次 A128，读完清除本路数据位的挂起标志。每个时钟仅在高电平附近屏蔽中断，低电平允许抢占。DT 状态异常、高电平计时达到 50 µs 或读帧超龄均判为无效，保留旧原码和序号。超过 250 ms 无就绪事件，每次断流仅计一次超时，下次成功读数恢复。DT 无内部上拉，悬空时可能出现伪边沿，软件超时无法证明接线完好。
-- TIM2 每 1 ms 通过 TRGO 更新事件触发 ADC1。PCLK2 ÷4 得 25 MHz，12 位、144 周期采样，顺序为 PA5 的 R_IS、PA1 的 L_IS，PA4 不参与。两个通道依次转换，时间戳取对应 TIM2 中断入口。固定 PWM 相位和实际采样偏移待后续验证。
+- TIM2 每 1 ms 通过 CH2 比较事件在节拍起点后 20 µs 触发 ADC1。PCLK2 ÷4 得 25 MHz，12 位、144 周期采样，顺序为 PA5 的 R_IS、PA1 的 L_IS，PA4 不参与。两个通道依次转换，时间戳回推到比较事件。TIM2 内部固定相位已通过测试，实际 PWM 边沿关系待断开功率级后测量。
 - DMA2 Stream0 Channel0 循环写四个半字。半传输和全传输回调交替提交一对完整原码，下一拍锁存。DMA 余量、半区、序号、节拍挂起、回调时延或码值异常以及 ADC/DMA 报错均使该通道对失效，错误保持至复位。快照年龄超过 2 ms 时无效。有效位仅表示时序和格式合格，满量程码仍可能代表饱和。
 
 ### 串口读数与测试
@@ -333,3 +333,13 @@ OpenOCD xPack 0.12.0-7 已找到 `interface/stlink.cfg` 和 `target/stm32f4x.cfg
 | device / interface | STM32F411CEUx / swd |
 
 实际调试仍须记录板号、跳线、复位原因、main 断点、单步、引脚波形与原始串口日志。单步会改变节拍，时序验收须退出调试器后重新冷启动。
+### 2026-12-29 ADC 固定相位、配置校验与逐拍缓存
+
+按新的离线测试步骤重新执行，未连接 ST-Link、开发板或电机。
+
+- `cmake --preset host`、构建和 `ctest --preset host --output-on-failure` 通过 41/41 组测试。覆盖 ADC 首拍比较早于更新中断、固定相位漂移、触发沿、DMA 成对交接、逐拍缓存顺序、覆盖计数、故障冻结和读出时的中断状态恢复。
+- `python -B -m pytest sims/tests -q` 通过 145 项，存在 2 条第三方 pytest 插件弃用警告。新增参数顶层字段、plant 类型/有限值/量程、D17 激励、扰动、覆盖项和重复 JSON 键错误路径。
+- `python -B hardware/base_board/validate_design.py` 通过，`python -B -m sims.host.rig_check` 通过离线回放。
+- `debug`、`release`、`encoders`、`encoders-release`、`sensors`、`sensors-release`、`watchdog`、`watchdog-release`、`tim1-zero` 和 `tim1-zero-release` 均通过构建与 `verify_elf`。应用缓存为 256 拍，当前链接 RAM 最高约 19.2 KiB，仍低于 128 KiB。
+
+ADC 由 `TIM2_CH2` 比较事件固定在每个控制拍起点后 20 µs，DMA 回调依据 TIM2 计数器回推采样时间戳。TIM1 在所有诊断镜像中保持复位，因此相对实际 PWM 边沿的相位仍须在断开功率级的实板测量中确认。`validate_config.py` 只接受 `simulation_only=true` 场景，校验成功不授予实机下发许可。逐拍缓存记录当拍时间、拍号、ADC 原码和年龄、抖动、耗时、状态及首故障，首次故障后冻结，参考值和控制输出字段等待 04A.9 控制内核接入。\n\n\n\n

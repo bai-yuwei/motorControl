@@ -3,12 +3,13 @@
 #include "unity.h"
 #include <string.h>
 
-TIM_HandleTypeDef htim2 = {.CR2 = TIM_TRGO_UPDATE}, htim5;
+TIM_HandleTypeDef htim2 = {.PSC = 99, .ARR = 999, .CR2 = TIM_TRGO_UPDATE}, htim5;
 EXTI_TypeDef fake_exti = {.IMR = HX1_DT_Pin | HX2_DT_Pin};
 uint32_t irq_mask;
 static DMA_HandleTypeDef dma;
 ADC_HandleTypeDef hadc1 = {
-    .Init = {.NbrOfConversion = 2, .ExternalTrigConv = ADC_EXTERNALTRIGCONV_T2_TRGO},
+    .Init = {.NbrOfConversion = 2, .ExternalTrigConv = ADC_EXTERNALTRIGCONV_T2_CC2,
+             .ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING},
     .DMA_Handle = &dma
 };
 static volatile uint16_t *scan;
@@ -96,12 +97,23 @@ static void test_dual_hx711(void)
     hadc1.Init.NbrOfConversion = 1;
     TEST_ASSERT_FALSE(sensors_start());
     hadc1.Init.NbrOfConversion = 2;
+    hadc1.Init.ExternalTrigConv = 6u;
+    TEST_ASSERT_FALSE(sensors_start());
+    hadc1.Init.ExternalTrigConv = ADC_EXTERNALTRIGCONV_T2_CC2;
+    hadc1.Init.ExternalTrigConvEdge = 0;
+    TEST_ASSERT_FALSE(sensors_start());
+    hadc1.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
+    htim2.CCER = TIM_CCER_CC2E;
+    TEST_ASSERT_FALSE(sensors_start());
+    htim2.CCER = 0;
     dma_fail = true;
     TEST_ASSERT_FALSE(sensors_start());
     dma_fail = false;
     const uint32_t start = UINT32_MAX - 8u;
     htim5.CNT = start;
     TEST_ASSERT_TRUE(sensors_start());
+    TEST_ASSERT_EQUAL_UINT32(ADC_SAMPLE_PHASE_US, htim2.CCR2);
+    TEST_ASSERT_TRUE(htim2.CCER & TIM_CCER_CC2E);
     TEST_ASSERT_NOT_NULL(scan);
     sensors_poll();
     TEST_ASSERT_FALSE(sensors_latest().e5.value.valid);
@@ -191,9 +203,10 @@ static void test_adc_pairs(void)
     TEST_ASSERT_TRUE(sensors_start());
     TEST_ASSERT_NOT_NULL(scan);
     TEST_ASSERT_FALSE(sensors_latest().adc.valid);
-    htim5.CNT = UINT32_MAX - 4u;
-    sensors_tick(htim5.CNT);
-    htim5.CNT += 13;
+    /* 首次比较发生在第一次更新中断之前，DMA 在比较后 14 µs 到达。 */
+    const uint32_t start = UINT32_MAX - 4u;
+    htim2.CNT = ADC_SAMPLE_PHASE_US + 14u;
+    htim5.CNT = start + htim2.CNT;
     dma.remaining = 2;
     scan[0] = 0;
     scan[1] = 4095;
@@ -203,24 +216,29 @@ static void test_adc_pairs(void)
     TEST_ASSERT_FALSE(sensors_latest().adc.valid);
     HAL_ADC_ConvHalfCpltCallback(&hadc1);
     TEST_ASSERT_FALSE(sensors_latest().adc.valid);
-    sensors_tick(htim5.CNT += TICK_US - 13);
+    htim2.CNT = 5u;
+    sensors_tick(htim5.CNT = start + TICK_US + htim2.CNT);
     current_pair c = sensors_latest().adc;
     TEST_ASSERT_TRUE(c.valid);
-    TEST_ASSERT_EQUAL_UINT32(UINT32_MAX - 4u, c.timestamp_us);
+    TEST_ASSERT_EQUAL_UINT32(UINT32_MAX - 4u + ADC_SAMPLE_PHASE_US, c.timestamp_us);
     TEST_ASSERT_EQUAL_UINT16(0, c.right);
     TEST_ASSERT_EQUAL_UINT16(4095, c.left);
     dma.remaining = 4;
     scan[2] = 3456;
     scan[3] = 1234;
+    htim2.CNT = ADC_SAMPLE_PHASE_US + 17u;
+    htim5.CNT = start + TICK_US + htim2.CNT;
     HAL_ADC_ConvCpltCallback(&hadc1);
     TEST_ASSERT_EQUAL_UINT32(1, sensors_latest().adc.sequence);
-    sensors_tick(htim5.CNT += TICK_US);
+    htim2.CNT = 0;
+    sensors_tick(htim5.CNT = start + 2u * TICK_US);
     c = sensors_latest().adc;
+    TEST_ASSERT_EQUAL_UINT32(start + TICK_US + ADC_SAMPLE_PHASE_US, c.timestamp_us);
     TEST_ASSERT_TRUE(c.valid);
     TEST_ASSERT_EQUAL_UINT32(2, c.sequence);
     TEST_ASSERT_EQUAL_UINT16(3456, c.right);
     TEST_ASSERT_EQUAL_UINT16(1234, c.left);
-    sensors_tick(htim5.CNT += TICK_US);
+    htim5.CNT = c.timestamp_us + ADC_MAX_AGE_US;
     TEST_ASSERT_TRUE(sensors_latest().adc.valid);
     htim5.CNT++;
     TEST_ASSERT_FALSE(sensors_latest().adc.valid);
@@ -237,7 +255,8 @@ static void test_adc_fault(void)
     TEST_ASSERT_TRUE(sensors_start());
     sensors_poll();
     TEST_ASSERT_EQUAL_INT32(7, sensors_latest().e5.value.raw);
-    sensors_tick(htim5.CNT);
+    htim2.CNT = ADC_SAMPLE_PHASE_US + 14u;
+    htim5.CNT = htim2.CNT;
     dma.remaining = 2;
     if (!strcmp(fault, "dma")) {
         HAL_ADC_ErrorCallback(&hadc1);
@@ -249,7 +268,11 @@ static void test_adc_fault(void)
     } else if (!strcmp(fault, "pending")) {
         htim2.SR = TIM_SR_UIF;
     } else if (!strcmp(fault, "late")) {
-        htim5.CNT += TICK_US;
+        sensors_tick(htim5.CNT = TICK_US);
+    } else if (!strcmp(fault, "early")) {
+        htim2.CNT = ADC_SAMPLE_PHASE_US - 1u;
+    } else if (!strcmp(fault, "drift")) {
+        htim2.CCR2++;
     } else if (!strcmp(fault, "range")) {
         scan[1] = 4096;
     } else {
@@ -257,6 +280,8 @@ static void test_adc_fault(void)
     }
     HAL_ADC_ConvHalfCpltCallback(&hadc1);
     htim2.SR = 0;
+    htim2.CCR2 = ADC_SAMPLE_PHASE_US;
+    htim2.CNT = ADC_SAMPLE_PHASE_US + 14u;
     dma.remaining = 2;
     scan[1] = 1;
     HAL_ADC_ConvHalfCpltCallback(&hadc1);

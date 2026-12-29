@@ -8,7 +8,7 @@
 #error "目标机不得使用主机测试外设"
 #endif
 
-typedef struct { uint32_t CNT, ARR, PSC, SMCR, SR, CR2; } TIM_HandleTypeDef;
+typedef struct { uint32_t CNT, ARR, PSC, SMCR, SR, CR1, CR2, CCR2, CCMR1, CCER; } TIM_HandleTypeDef;
 typedef struct {
     struct { uint32_t ClockSpeed; } Init;
     uint32_t ErrorCode;
@@ -51,7 +51,7 @@ int HAL_I2C_Init(I2C_HandleTypeDef *bus);
 #elif defined(F411_SENSORS)
 typedef struct { uint32_t remaining; } DMA_HandleTypeDef;
 typedef struct {
-    struct { uint32_t NbrOfConversion, ExternalTrigConv; } Init;
+    struct { uint32_t NbrOfConversion, ExternalTrigConv, ExternalTrigConvEdge; } Init;
     DMA_HandleTypeDef *DMA_Handle;
 } ADC_HandleTypeDef;
 typedef struct { uint32_t IMR, PR; } EXTI_TypeDef;
@@ -62,9 +62,15 @@ extern uint32_t irq_mask;
 #define EXTI (&fake_exti)
 #define TIM2 (&htim2)
 #define TIM_SR_UIF 1u
+#define TIM_CR1_CEN 1u
+#define TIM_CCMR1_OC2PE (1u << 11)
+#define ADC_EXTERNALTRIGCONVEDGE_RISING 1u
 #define TIM_CR2_MMS 0x70u
 #define TIM_TRGO_UPDATE 0x20u
-#define ADC_EXTERNALTRIGCONV_T2_TRGO 6u
+#define TIM_CCMR1_CC2S (3u << 8)
+#define TIM_CCMR1_OC2M (7u << 12)
+#define TIM_CCER_CC2E (1u << 4)
+#define ADC_EXTERNALTRIGCONV_T2_CC2 3u
 #define HX1_DT_Pin (1u << 1)
 #define HX2_DT_Pin (1u << 13)
 #define HX1_SCK_Pin (1u << 0)

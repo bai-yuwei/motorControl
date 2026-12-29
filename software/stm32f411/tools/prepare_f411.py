@@ -154,7 +154,8 @@ def enable_sensors(settings: dict[str, str]) -> None:
         "ClockPrescaler": "ADC_CLOCK_SYNC_PCLK_DIV4", "ScanConvMode": "ENABLE",
         "NbrOfConversionFlag": "1", "NbrOfConversion": "2", "master": "1",
         "ContinuousConvMode": "DISABLE", "DMAContinuousRequests": "ENABLE",
-        "ExternalTrigConv": "ADC_EXTERNALTRIGCONV_T2_TRGO",
+        # ADC 使用 TIM2_CH2 比较事件，固定在每个 1 ms 控制拍的 20 µs 处采样。
+        "ExternalTrigConv": "ADC_EXTERNALTRIGCONV_T2_CC2",
         "ExternalTrigConvEdge": "ADC_EXTERNALTRIGCONVEDGE_RISING",
     }
     for index, channel in enumerate((5, 1)):
@@ -228,7 +229,7 @@ def check_sensor_init(project: Path) -> None:
     if (re.findall(r"sConfig\.Channel = ADC_CHANNEL_(\d+);", main) != ["5", "1"]
             or re.findall(r"sConfig\.Rank = (\d+);", main) != ["1", "2"]):
         raise ValueError("ADC 扫描顺序应为 R_IS、L_IS")
-    for token in ("ADC_CLOCK_SYNC_PCLK_DIV4", "ADC_EXTERNALTRIGCONV_T2_TRGO",
+    for token in ("ADC_CLOCK_SYNC_PCLK_DIV4", "ADC_EXTERNALTRIGCONV_T2_CC2",
                   "ADC_RESOLUTION_12B", "ADC_DATAALIGN_RIGHT", "ScanConvMode = ENABLE",
                   "ContinuousConvMode = DISABLE", "NbrOfConversion = 2;",
                   "ADC_EXTERNALTRIGCONVEDGE_RISING", "ADC_SAMPLETIME_144CYCLES",

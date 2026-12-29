@@ -44,9 +44,11 @@ stm32f411/
 ├── middleware/          中间件
 │   ├── diagnostic.c/h   节拍统计、故障锁存、受限复归与诊断格式
 │   ├── diag_protocol.c/h D29 字节流解析、CRC 校验与响应构帧
+│   ├── step_log.c/h     固定容量逐拍诊断缓存
 │   └── pwm_guard.c/h    双 PWM 互锁与限幅
 ├── app/                 应用层
 │   ├── app.c/h          启动自检、中断调度与主循环任务
+│   ├── app_log.h        逐拍缓存的安全读取接口
 │   ├── output_safety.c/h 上电禁能、引脚回读、TIM1 双零与故障关断
 │   ├── diag_uart.c/h    USART2 快照发送与接收丢弃
 │   └── watchdog.c/h     独立看门狗启动、进度检查与刷新
@@ -55,6 +57,7 @@ stm32f411/
 │   └── mocks/           仅供主机测试的 HAL 和寄存器头文件
 ├── tools/
 │   ├── prepare_f411.py  准备依赖、核对网表、生成 CubeMX 工程
+│   ├── validate_config.py 校验参数与仿真场景契约
 │   └── verify_f411.py   检查 ELF 的向量表、内存布局和功能隔离
 ├── .cubemx/             仅重新生成时使用的本地缓存和日志，Git 忽略
 └── build/               构建输出和测试结果，Git 忽略
@@ -73,14 +76,18 @@ stm32f411/
 | 功能 | 实现 | 对应测试 |
 |---|---|---|
 | 启动自检、TIM2 调度、主循环任务 | [app.c](app/app.c) | [test_app.c](tests/test_app.c) |
+| 逐拍缓存读取、故障冻结与覆盖状态 | [app.c](app/app.c)、[app_log.h](app/app_log.h) | [test_app.c](tests/test_app.c) |
 | 上电禁能、引脚回读、故障关断 | [output_safety.c](app/output_safety.c) | [test_app.c](tests/test_app.c)、[test_tim1.c](tests/test_tim1.c) |
 | 串口快照、逐字节发送、接收丢弃与错误统计 | [diag_uart.c](app/diag_uart.c) | [test_app.c](tests/test_app.c) |
 | 看门狗启动、超时判定与主循环喂狗 | [watchdog.c](app/watchdog.c) | [test_app.c](tests/test_app.c) |
 | 节拍统计、首故障锁存、受限复归与串口格式 | [diagnostic.c](middleware/diagnostic.c) | [test_f411.c](tests/test_f411.c) |
 | D29 帧同步、长度与版本检查、CRC 校验和响应构帧 | [diag_protocol.c](middleware/diag_protocol.c) | [test_protocol.c](tests/test_protocol.c) |
+| 逐拍诊断缓存、环形覆盖与溢出计数 | [step_log.c](middleware/step_log.c)、[app.c](app/app.c) | [test_step_log.c](tests/test_step_log.c) |
 | 编码器差分、角度、HX711 补码、ADC 电压换算 | [observation.c](driver/observation.c) | [test_f411.c](tests/test_f411.c) |
 | 霍尔计数、测速窗口、AS5600 异步读数 | [encoder.c](driver/encoder.c)、[encoder_port.c](driver/encoder_port.c) | [test_encoder.c](tests/test_encoder.c)、[test_encoder_port.c](tests/test_encoder_port.c) |
 | 双 HX711 读帧与 ADC 双通道 DMA | [sensors.c](driver/sensors.c) | [test_sensors.c](tests/test_sensors.c) |
+| ADC 固定相位采样 | [sensors.c](driver/sensors.c)、[sensors/f411.ioc](cubemx/sensors/f411.ioc) | [test_sensors.c](tests/test_sensors.c) |
+| 参数与场景契约校验 | [validate_config.py](tools/validate_config.py) | `config_schema`、[test_config_validation.py](../../sims/tests/test_config_validation.py) |
 | 双 PWM 换向、限幅、停止撤权与故障锁存 | [pwm_guard.c](middleware/pwm_guard.c) | [test_pwm_guard.c](tests/test_pwm_guard.c) |
 | TIM1 双零诊断、模拟寄存器换向与故障复位 | [tim1_preload.c](driver/tim1_preload.c)、[output_safety.c](app/output_safety.c) | [test_tim1.c](tests/test_tim1.c) |
 
