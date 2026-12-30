@@ -248,7 +248,7 @@
 | 工作包 | 当前状态 | 下一步 | 完成证据 |
 |---|---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
-| B 板卡核查 | 进行中（已完成只读系统快照） | 补齐板卡丝印、底板版本、UART3 针序与电平，确认 ttymxc2 的实际用途 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`，照片、启动日志和电平记录待补 |
+| B 板卡核查 | 进行中（软件侧已确认 UART3 节点） | 补齐板卡丝印、底板版本、ATK MODULE 针序与电平，确认 RS232/RS485 路径和空闲电平 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`，照片、启动日志和电平记录待补 |
 | C 部署基线 | 主机侧部署包模板与完整性校验完成 | 等待 B 的 ABI 和启动方式证据后做板端安装与回退 | 冷启动、服务状态和回退记录 |
 | D 会话联调 | 传输层、会话和协议伪终端回环完成 | 协议确认后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
@@ -261,8 +261,10 @@
 - 通过 `COM5` 的 USB-SERIAL CH340、115200 8N1 只读连接到 `root@ATK-IMX6U`，确认目标为 `Freescale i.MX6 ULL 14x14 EVK Board`，设备树兼容串为 `fsl,imx6ull-14x14-evk fsl,imx6ull`。
 - 内核为 `4.1.15-g3dc0a4b`，启动参数使用 `console=ttymxc0,115200`，根文件系统为 `mmcblk1p2` 上的 ext3，`mmcblk1` 识别为 8 GiB DDR MMC。
 - `ttymxc0` 由 `/etc/inittab` 的 autologin getty 占用。设备树别名 `serial2` 指向 `serial@021ec000`，内核将其注册为 `ttymxc2`，但当前没有证据证明它就是 F411 试验口。
+- 进一步只读核对确认 `ttymxc2` 的设备树状态为 `okay`，pinctrl 使用 `uart3grp`，UART3 TX/RX 引脚已由 `21ec000.serial` 复用，且没有进程占用该设备。当前 `stty` 参数为 9600 baud，与协议草案的 115200 基线不一致，未擅自修改。
 - 当前未执行烧录、复位、网络配置、服务启动、接线或运动命令。UART3 针序、电平、引脚复用、F411 试验口占用和启动日志归档仍待实物核对。
 - 原始摘要保存在 `logs/imx6ull/20261230_205355/system_snapshot.txt`。该路径受 `.gitignore` 的 `logs/` 规则忽略，未纳入版本库。
+- UART 路径核对摘要保存在 `logs/imx6ull/20261230_205737/uart_path_check.txt`，同样仅保留在本机忽略目录。
 
 ## 变更和暂停规则
 
