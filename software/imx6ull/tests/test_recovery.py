@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import sys
 
 
 ROOT = Path(__file__).parents[3]
@@ -45,3 +48,21 @@ def test_complete_run_and_log_rotation(tmp_path: Path) -> None:
     removed = RECOVERY.rotate_logs(tmp_path, "session-", 2)
     assert len(removed) == 2
     assert len(list(tmp_path.glob("session-*.log"))) == 2
+
+
+def test_recovery_is_visible_to_a_new_python_process(tmp_path: Path) -> None:
+    state_path = tmp_path / "state.json"
+    manager = RECOVERY.RecoveryManager(state_path, RECOVERY.ResourceLimits(min_free_bytes=0))
+    manager.start_run("cross-process", free_bytes=0, queue_depth=0, record_bytes=0)
+    code = (
+        "import json, sys\n"
+        f"sys.path.insert(0, {str(MODULE_PATH.parent)!r})\n"
+        "from recovery import RecoveryManager\n"
+        "result = RecoveryManager(__import__('pathlib').Path(sys.argv[1])).recover_after_restart()\n"
+        "print(json.dumps(result))\n"
+    )
+    completed = subprocess.run([sys.executable, "-c", code, str(state_path)],
+                               capture_output=True, text=True, check=True)
+    result = json.loads(completed.stdout)
+    assert result["reason"] == "unclean_shutdown"
+    assert result["previous_run_id"] == "cross-process"
