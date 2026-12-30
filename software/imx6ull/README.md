@@ -80,6 +80,13 @@ MINI 底板有 USB 转串口调试接口，官方资料将其用于代码调试�
 
 当前已完成主机侧 C99 骨架、协议帧解析、会话撤权基础和有界记录队列的离线构建与测试，证据见 [04B 离线构建与测试记录](../../docs/software/imx6ull_offline_checklist.md)。没有运行烧录工具，也没有连接、上电或驱动开发板。确认板卡版本、DDR 容量、启动介质和接口电平后，才可按 [04B 开发计划](../../docs/software/plan_mx6ull.md) 进行恢复和启动验证。
 
+参数与场景可先在主机侧校验：
+
+```powershell
+python software/imx6ull/tools/validate_inputs.py `
+  sims/params/params.json sims/params/scenarios/step_2_6_smoke.json
+```
+
 - 板卡核查、构建与部署见 [04B 开发计划](../../docs/software/plan_mx6ull.md)。
 - 禁能握手、状态、停止和故障回读见 [04C 联调计划](../../docs/software/plan_link.md)。当前 [F411 镜像](../stm32f411/README.md)仅输出文本诊断，尚不接收命令。
 - 逐拍控制由 F411 负责，控制算法归 [control/](../control/README.md)。
