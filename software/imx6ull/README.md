@@ -9,6 +9,7 @@
 - `tools/mfgtool_study/` 是板卡专用 MFGTool 解包目录，包含 `MfgTool2.exe`、USB 驱动、eMMC/NAND 启动脚本和烧录配置。
 - `toolchain/` 和 `sysroot/` 保存随板资料中的 Linux 主机交叉编译工具链及 Linaro sysroot，使用边界见 [toolchain/README.md](toolchain/README.md)。
 - Windows 原生编译优先使用 Zig 和 `cmake/toolchain_zig_arm_linux.cmake`，最小验证工程位于 `tests/zig_smoke/`。
+- 当前待开发清单见 [04B i.MX6ULL 开发计划](../../docs/software/plan_mx6ull.md#当前待开发清单)。
 - 这些大文件按本地随件资料管理，根级 `.gitignore` 已排除 `firmware/` 和 `tools/`，避免把二进制包误纳入源码提交。
 
 ## 使用边界
