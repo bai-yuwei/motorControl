@@ -69,13 +69,25 @@ readelf -l build/imx6ull-zig-smoke/imx6ull_zig_smoke
 
 检查结果为 `ELF32`、`ARM`、`hard-float ABI`，动态加载器为 `/lib/ld-linux-armhf.so.3`。这只是随板 sysroot 的离线 ABI 检查，不能代替 04B.1 的板端启动日志。
 
+2026-12-30 20:59（UTC+8）追加执行统一离线验收入口：
+
+```powershell
+python software/imx6ull/tools/offline_acceptance.py `
+  --build-dir build/imx6ull-clean2 `
+  --output logs/imx6ull/20261230_205926/offline_acceptance.json
+```
+
+- CMake 增量构建、`imx6ull_core_tests`、`imx6ull_host --self-test` 和参数/场景校验全部通过。
+- Python 测试 `31 passed`，有 2 个第三方 pytest 弃用警告，未发现项目测试失败。
+- 结构化报告保存在本机忽略目录 `logs/imx6ull/20261230_205926/offline_acceptance.json`。
+
 ## 看板结论
 
 | 工作包 | 本轮结论 | 下一步 |
 |---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议草案确认后冻结向量并扩展错误响应测试 |
-| B 板卡核查 | 未开始 | 需要用户授权后核对丝印、启动日志、UART3 节点和电平 |
-| C 部署基线 | 主机侧部署包模板完成 | 等待 B 的 ABI 和启动方式证据后做板端安装与回退 |
+| B 板卡核查 | 进行中，已取得只读系统和 UART3 软件侧证据 | 补齐丝印、针序、电平、RS232/RS485 路径和启动日志 |
+| C 部署基线 | 主机侧部署包模板与离线验收通过 | 等待 B 的 ABI 和启动方式证据后做板端安装与回退 |
 | D 会话联调 | 传输层、会话和协议伪终端回环完成 | 协议确认后接入真实 UART，再安排无动力联调 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 |
 | F 禁能回放 | 离线比较器完成 | 等待 04A.7、04C.2–6 后接入真实向量 |
