@@ -136,6 +136,7 @@ static void test_response_and_session(void)
     imx6ull_frame hello = { IMX6ULL_PROTOCOL_VERSION, 0x01U, 0U, 9U, 10U, { 0U } };
     imx6ull_frame command = { IMX6ULL_PROTOCOL_VERSION, 0x02U, 0U, 9U, 11U, { 0U } };
     imx6ull_frame response;
+    imx6ull_frame output;
     imx6ull_session session;
 
     imx6ull_session_init(&session);
@@ -168,6 +169,35 @@ static void test_response_and_session(void)
     assert(response.type == 0xFFU);
     assert(response.payload[0] == 1U);
     assert(response.payload[1] == 4U);
+
+    assert(imx6ull_session_authorize_at(&session, 100U, 250U) == 0);
+    assert(session.state == IMX6ULL_SESSION_AUTHORIZED);
+    assert(imx6ull_session_heartbeat_at(&session, 300U) == 0);
+    imx6ull_session_tick(&session, 549U);
+    assert(session.state == IMX6ULL_SESSION_AUTHORIZED);
+    imx6ull_session_tick(&session, 550U);
+    assert(session.state == IMX6ULL_SESSION_STANDBY);
+    assert(session.has_authority == 0U);
+
+    assert(imx6ull_session_cache_response(&session, &command, &response) == 0);
+    assert(imx6ull_session_replay_response(&session, &command, &output) == 1);
+    assert(output.type == response.type);
+    command.sequence++;
+    assert(imx6ull_session_replay_response(&session, &command, &output) == 0);
+    command.sequence--;
+
+    assert(imx6ull_session_authorize_at(&session, 600U, 100U) == 0);
+    imx6ull_session_stop_at(&session, 610U);
+    imx6ull_session_stop_at(&session, 611U);
+    assert(session.state == IMX6ULL_SESSION_STANDBY);
+    imx6ull_session_disconnect_at(&session, 620U);
+    assert(session.state == IMX6ULL_SESSION_DISCONNECTED);
+    {
+        imx6ull_session_event events[IMX6ULL_SESSION_EVENT_CAPACITY];
+        size_t event_count = imx6ull_session_read_events(&session, events, sizeof(events) / sizeof(events[0]));
+        assert(event_count > 0U);
+        assert(events[event_count - 1U].code == IMX6ULL_SESSION_EVENT_DISCONNECT);
+    }
 }
 
 static void test_record_queue(void)
