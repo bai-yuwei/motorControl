@@ -2,6 +2,7 @@
 #include "record.h"
 #include "session.h"
 #include "transport.h"
+#include "log_package.h"
 
 #include <assert.h>
 #include <string.h>
@@ -302,6 +303,62 @@ static void test_transport_layer(void)
     assert(transport.tx_queue_full == 1U);
 }
 
+static void test_log_package(void)
+{
+    imx6ull_log_package package;
+    imx6ull_log_metadata metadata = { "run-1", "board-1", "0.1.0", "1", "p1", "s1", "c1", "start", "" , 2U };
+    imx6ull_record_sample sample = { 10U, 100U, 1.0F, 0.5F, 0.2F, 0.2F, 2U, 0U, 0U, 0, 20U };
+    FILE *raw_stream = tmpfile();
+    FILE *csv_stream = tmpfile();
+    FILE *metadata_stream = tmpfile();
+    char metadata_text[512];
+    size_t metadata_length;
+
+    assert(raw_stream != NULL);
+    assert(csv_stream != NULL);
+    assert(metadata_stream != NULL);
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, raw_stream, csv_stream,
+                                     metadata_stream) == 0);
+    assert(imx6ull_log_package_append(&package, &sample) == 0);
+    sample.mcu_tick = 11U;
+    assert(imx6ull_log_package_append(&package, &sample) == 0);
+    assert(imx6ull_log_package_flush(&package) == 0);
+    assert(imx6ull_log_package_complete(&package, "complete") == 0);
+    assert(package.state == IMX6ULL_LOG_COMPLETE);
+    assert(package.received_samples == 2U);
+    assert(package.raw_crc32 != 0xFFFFFFFFUL);
+    assert(fseek(metadata_stream, 0L, SEEK_SET) == 0);
+    metadata_length = fread(metadata_text, 1U, sizeof(metadata_text) - 1U, metadata_stream);
+    metadata_text[metadata_length] = '\0';
+    assert(strstr(metadata_text, "run-1") != NULL);
+    fclose(raw_stream);
+    fclose(csv_stream);
+    fclose(metadata_stream);
+
+    raw_stream = tmpfile();
+    csv_stream = tmpfile();
+    metadata_stream = tmpfile();
+    assert(raw_stream != NULL);
+    assert(csv_stream != NULL);
+    assert(metadata_stream != NULL);
+    metadata.expected_samples = 0U;
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, raw_stream, csv_stream,
+                                     metadata_stream) == 0);
+    sample.mcu_tick = 10U;
+    assert(imx6ull_log_package_append(&package, &sample) == 0);
+    assert(imx6ull_log_package_append(&package, &sample) == -2);
+    sample.mcu_tick = 12U;
+    assert(imx6ull_log_package_append(&package, &sample) == 0);
+    assert(package.missing_samples == 1U);
+    assert(imx6ull_log_package_complete(&package, "gap") == -2);
+    assert(package.state == IMX6ULL_LOG_ABORTED);
+    fclose(raw_stream);
+    fclose(csv_stream);
+    fclose(metadata_stream);
+}
+
 int main(void)
 {
     test_protocol_vector();
@@ -309,5 +366,6 @@ int main(void)
     test_response_and_session();
     test_record_queue();
     test_transport_layer();
+    test_log_package();
     return 0;
 }
