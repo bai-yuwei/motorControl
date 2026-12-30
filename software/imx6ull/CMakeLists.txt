@@ -12,6 +12,7 @@ add_library(imx6ull_core
     src/protocol.c
     src/session.c
     src/record.c
+    src/transport.c
 )
 target_include_directories(imx6ull_core PUBLIC include)
 target_compile_definitions(imx6ull_core PUBLIC

@@ -1,9 +1,38 @@
 #include "protocol.h"
 #include "record.h"
 #include "session.h"
+#include "transport.h"
 
 #include <assert.h>
 #include <string.h>
+
+typedef struct {
+    uint8_t bytes[IMX6ULL_TRANSPORT_TX_CAPACITY];
+    size_t length;
+    size_t max_write;
+    uint8_t block_once;
+} write_sink;
+
+static size_t write_to_sink(void *context, const uint8_t *data, size_t length)
+{
+    write_sink *sink = (write_sink *)context;
+    size_t amount = length;
+
+    if (sink->block_once != 0U) {
+        if (sink->block_once == 2U) {
+            sink->block_once = 0U;
+            return length + 1U;
+        }
+        sink->block_once = 0U;
+        return 0U;
+    }
+    if (amount > sink->max_write) {
+        amount = sink->max_write;
+    }
+    memcpy(&sink->bytes[sink->length], data, amount);
+    sink->length += amount;
+    return amount;
+}
 
 static void test_protocol_vector(void)
 {
@@ -168,11 +197,87 @@ static void test_record_queue(void)
     assert(imx6ull_record_queue_push(&queue, &sample) == 0);
 }
 
+static void test_transport_layer(void)
+{
+    imx6ull_transport transport;
+    imx6ull_frame first = { IMX6ULL_PROTOCOL_VERSION, 0x02U, 2U, 7U, 1U, { 0x11U, 0x22U } };
+    imx6ull_frame second = { IMX6ULL_PROTOCOL_VERSION, 0x03U, 1U, 7U, 2U, { 0x33U } };
+    imx6ull_frame output;
+    uint8_t expected_first[IMX6ULL_PROTOCOL_MAX_FRAME];
+    uint8_t expected_second[IMX6ULL_PROTOCOL_MAX_FRAME];
+    size_t expected_first_length = 0U;
+    size_t expected_second_length = 0U;
+    write_sink sink = { { 0U }, 0U, 3U, 1U };
+    imx6ull_transport_flush_result flush_result;
+    uint8_t bad_frame[IMX6ULL_PROTOCOL_MAX_FRAME];
+    size_t bad_length = 0U;
+    size_t index;
+
+    assert(imx6ull_encode_frame(&first, expected_first, sizeof(expected_first),
+                                &expected_first_length) == 0);
+    assert(imx6ull_encode_frame(&second, expected_second, sizeof(expected_second),
+                                &expected_second_length) == 0);
+    imx6ull_transport_init(&transport);
+    assert(imx6ull_transport_enqueue(&transport, &first) == 0);
+    assert(imx6ull_transport_enqueue(&transport, &second) == 0);
+    flush_result = imx6ull_transport_flush(&transport, write_to_sink, &sink);
+    assert(flush_result == IMX6ULL_TRANSPORT_FLUSH_WOULD_BLOCK);
+    while (transport.tx_count > 0U) {
+        flush_result = imx6ull_transport_flush(&transport, write_to_sink, &sink);
+        assert(flush_result == IMX6ULL_TRANSPORT_FLUSH_PARTIAL ||
+               flush_result == IMX6ULL_TRANSPORT_FLUSH_DONE);
+    }
+    assert(transport.tx_sent_frames == 2U);
+    assert(transport.tx_partial_writes > 0U);
+    assert(sink.length == expected_first_length + expected_second_length);
+    assert(memcmp(sink.bytes, expected_first, expected_first_length) == 0);
+    assert(memcmp(&sink.bytes[expected_first_length], expected_second, expected_second_length) == 0);
+
+    imx6ull_transport_init(&transport);
+    sink.length = 0U;
+    sink.block_once = 0U;
+    sink.max_write = sizeof(sink.bytes);
+    assert(imx6ull_transport_enqueue(&transport, &first) == 0);
+    assert(imx6ull_transport_flush(&transport, write_to_sink, &sink) ==
+           IMX6ULL_TRANSPORT_FLUSH_DONE);
+    assert(imx6ull_transport_receive_bytes(&transport, sink.bytes, sink.length, 10U, &output) == 1U);
+    assert(output.type == first.type);
+    assert(output.sequence == first.sequence);
+    assert(imx6ull_transport_enqueue(&transport, &second) == 0);
+    assert(imx6ull_transport_flush(&transport, write_to_sink, &sink) ==
+           IMX6ULL_TRANSPORT_FLUSH_DONE);
+    bad_length = sink.length - expected_second_length;
+    memcpy(bad_frame, &sink.bytes[bad_length], expected_second_length);
+    bad_frame[expected_second_length - 1U] ^= 0x01U;
+    for (index = 0U; index < expected_second_length; ++index) {
+        (void)imx6ull_transport_receive_byte(&transport, bad_frame[index], 20U,
+                                             &output);
+    }
+    assert(transport.rx_bad_crc == 1U);
+
+    imx6ull_transport_init(&transport);
+    sink.length = 0U;
+    sink.block_once = 2U;
+    sink.max_write = sizeof(sink.bytes);
+    assert(imx6ull_transport_enqueue(&transport, &first) == 0);
+    assert(imx6ull_transport_flush(&transport, write_to_sink, &sink) ==
+           IMX6ULL_TRANSPORT_FLUSH_ERROR);
+    assert(transport.tx_write_errors == 1U);
+
+    imx6ull_transport_init(&transport);
+    for (index = 0U; index < IMX6ULL_TRANSPORT_MAX_QUEUED_FRAMES; ++index) {
+        assert(imx6ull_transport_enqueue(&transport, &first) == 0);
+    }
+    assert(imx6ull_transport_enqueue(&transport, &first) == -3);
+    assert(transport.tx_queue_full == 1U);
+}
+
 int main(void)
 {
     test_protocol_vector();
     test_incremental_errors();
     test_response_and_session();
     test_record_queue();
+    test_transport_layer();
     return 0;
 }
