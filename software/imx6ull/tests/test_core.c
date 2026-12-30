@@ -14,6 +14,23 @@ typedef struct {
     uint8_t block_once;
 } write_sink;
 
+typedef struct {
+    unsigned int calls;
+    unsigned int fail_after;
+} failing_log_sink;
+
+static int failing_log_write(void *context, const void *data, size_t length)
+{
+    failing_log_sink *sink = (failing_log_sink *)context;
+    (void)data;
+    (void)length;
+    if (sink->calls >= sink->fail_after) {
+        return -1;
+    }
+    sink->calls++;
+    return 0;
+}
+
 static size_t write_to_sink(void *context, const uint8_t *data, size_t length)
 {
     write_sink *sink = (write_sink *)context;
@@ -355,6 +372,24 @@ static void test_log_package(void)
     assert(imx6ull_log_package_complete(&package, "gap") == -2);
     assert(package.state == IMX6ULL_LOG_ABORTED);
     fclose(raw_stream);
+    fclose(csv_stream);
+    fclose(metadata_stream);
+
+    raw_stream = NULL;
+    csv_stream = tmpfile();
+    metadata_stream = tmpfile();
+    assert(csv_stream != NULL);
+    assert(metadata_stream != NULL);
+    failing_log_sink failing_sink = { 0U, 0U };
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, raw_stream, csv_stream,
+                                     metadata_stream) == 0);
+    imx6ull_log_package_set_raw_write_hook(&package, failing_log_write, &failing_sink);
+    sample.mcu_tick = 20U;
+    assert(imx6ull_log_package_append(&package, &sample) == 0);
+    assert(imx6ull_log_package_complete(&package, "disk_full") == -2);
+    assert(package.state == IMX6ULL_LOG_ABORTED);
+    assert(package.write_failed == 1U);
     fclose(csv_stream);
     fclose(metadata_stream);
 }

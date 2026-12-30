@@ -37,12 +37,17 @@ static int write_csv_header(FILE *stream)
                     "state,fault,sample_age_us,jitter_us,execution_us\n") < 0) ? -1 : 0;
 }
 
-static int write_sample(FILE *raw_stream, FILE *csv_stream, const imx6ull_record_sample *sample,
-                        uint32_t *raw_crc32)
+static int write_sample(FILE *raw_stream, imx6ull_log_write_hook raw_write_hook,
+                        void *raw_write_context, FILE *csv_stream,
+                        const imx6ull_record_sample *sample, uint32_t *raw_crc32)
 {
-    if ((raw_stream != NULL) &&
-        (fwrite(sample, sizeof(*sample), 1U, raw_stream) != 1U)) {
-        return -1;
+    if (raw_write_hook != NULL) {
+        if (raw_write_hook(raw_write_context, sample, sizeof(*sample)) != 0) {
+            return -1;
+        }
+    } else if ((raw_stream != NULL) &&
+               (fwrite(sample, sizeof(*sample), 1U, raw_stream) != 1U)) {
+            return -1;
     }
     if (csv_stream != NULL &&
         (fprintf(csv_stream, "%u,%u,%.9g,%.9g,%.9g,%.9g,%u,%u,%u,%d,%u\n",
@@ -56,6 +61,15 @@ static int write_sample(FILE *raw_stream, FILE *csv_stream, const imx6ull_record
         *raw_crc32 = crc32_update(*raw_crc32, (const uint8_t *)sample, sizeof(*sample));
     }
     return 0;
+}
+
+void imx6ull_log_package_set_raw_write_hook(imx6ull_log_package *package,
+                                            imx6ull_log_write_hook hook, void *context)
+{
+    if (package != NULL) {
+        package->raw_write_hook = hook;
+        package->raw_write_context = context;
+    }
 }
 
 void imx6ull_log_package_init(imx6ull_log_package *package)
@@ -136,7 +150,8 @@ int imx6ull_log_package_flush(imx6ull_log_package *package)
             package->write_failed = 1U;
             return -2;
         }
-        if (write_sample(package->raw_stream, package->csv_stream, &sample,
+        if (write_sample(package->raw_stream, package->raw_write_hook,
+                         package->raw_write_context, package->csv_stream, &sample,
                          &package->raw_crc32) != 0) {
             package->write_failed = 1U;
             return -3;
