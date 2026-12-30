@@ -54,3 +54,12 @@ def test_stop_is_available_and_clears_control() -> None:
     assert response["ok"] is True
     assert service.controller_id is None
     assert service.state == SERVICE.ServiceState.READ_ONLY_STANDBY
+
+
+def test_repeated_status_requests_keep_service_stable() -> None:
+    service = SERVICE.LocalControlService("0.1.0")
+    token = service.connect("pc-1")
+    for index in range(1000):
+        response = service.handle("pc-1", token, f"status-{index}", "STATUS", now_ms=index)
+        assert response["ok"] is True
+        assert response["state"] == SERVICE.ServiceState.READ_ONLY_STANDBY.value

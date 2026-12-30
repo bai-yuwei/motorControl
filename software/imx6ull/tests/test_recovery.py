@@ -29,7 +29,7 @@ def test_resource_limits_and_unclean_recovery(tmp_path: Path) -> None:
     else:
         raise AssertionError("磁盘空间不足应拒绝试验")
     manager.start_run("run-1", free_bytes=100, queue_depth=4, record_bytes=1000)
-    recovered = manager.recover_after_restart()
+    recovered = RECOVERY.RecoveryManager(manager.state_path, manager.limits).recover_after_restart()
     assert recovered["state"] == "read_only_standby"
     assert recovered["reason"] == "unclean_shutdown"
 

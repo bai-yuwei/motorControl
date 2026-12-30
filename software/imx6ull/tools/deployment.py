@@ -87,6 +87,28 @@ def create_bundle(output: Path, program: Path, config_template: Path, version: s
     return manifest
 
 
+def verify_bundle(bundle: Path) -> dict:
+    """校验部署包清单、路径和文件哈希。"""
+
+    with zipfile.ZipFile(bundle) as archive:
+        names = set(archive.namelist())
+        if "manifest.json" not in names:
+            raise ValueError("部署包缺少 manifest.json")
+        manifest = json.loads(archive.read("manifest.json"))
+        if manifest.get("service_mode") != "read_only_standby":
+            raise ValueError("部署包服务模式必须是只读待机")
+        if manifest.get("auto_authorize") or manifest.get("auto_run"):
+            raise ValueError("部署包禁止自动授权和自动运行")
+        for item in manifest.get("files", []):
+            name = item.get("name")
+            if not isinstance(name, str) or Path(name).name != name or name not in names:
+                raise ValueError(f"部署包文件路径非法或缺失: {name}")
+            digest = hashlib.sha256(archive.read(name)).hexdigest()
+            if digest != item.get("sha256"):
+                raise ValueError(f"部署包文件校验失败: {name}")
+    return manifest
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="生成 i.MX6ULL 可回退部署包")
     parser.add_argument("--program", type=Path, required=True)
