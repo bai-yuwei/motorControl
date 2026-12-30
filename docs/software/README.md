@@ -9,6 +9,7 @@
 | 如何生成工程、编译五种禁能镜像、运行主机测试和解读串口输出 | [04A · 固件构建与验证记录](f411_build.md) |
 | 04A 离线构建、10 个预设、ELF 检查和证据归档 | [04A · 离线构建与测试清单](f411_offline_checklist.md) |
 | Linux 板卡准备、工具链、记录与回放、联网验收 | [04B · i.MX6ULL 开发计划](plan_mx6ull.md) |
+| i.MX6ULL 主机离线构建、协议和记录测试 | [04B · 离线构建与测试记录](imx6ull_offline_checklist.md) |
 | 串口会话、参数校验、断链停机、日志吞吐量与联调顺序 | [04C · 通信与双端联调计划](plan_link.md) |
 | SoC–MCU 帧格式、命令载荷、状态机和超时草案 | [SoC–MCU 串口通信协议草案](uart_protocol.md) |
 

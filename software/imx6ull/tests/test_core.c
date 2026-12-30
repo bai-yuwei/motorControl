@@ -1,0 +1,178 @@
+#include "protocol.h"
+#include "record.h"
+#include "session.h"
+
+#include <assert.h>
+#include <string.h>
+
+static void test_protocol_vector(void)
+{
+    static const uint8_t expected[] = {
+        0xA5U, 0x5AU, 0x01U, 0x01U, 0x00U, 0x00U,
+        0x78U, 0x56U, 0x34U, 0x12U, 0x00U, 0x00U, 0x00U, 0x00U,
+        0x55U, 0xD3U
+    };
+    imx6ull_frame input = { IMX6ULL_PROTOCOL_VERSION, 0x01U, 0U, 0x12345678U, 0U, { 0U } };
+    imx6ull_frame output;
+    uint8_t encoded[IMX6ULL_PROTOCOL_MAX_FRAME];
+    size_t encoded_length = 0U;
+
+    assert(imx6ull_encode_frame(&input, encoded, sizeof(encoded), &encoded_length) == 0);
+    assert(encoded_length == sizeof(expected));
+    assert(memcmp(encoded, expected, sizeof(expected)) == 0);
+    assert(imx6ull_decode_frame(encoded, encoded_length, &output) == IMX6ULL_DECODE_FRAME);
+    assert(output.session == input.session);
+    assert(output.sequence == input.sequence);
+
+    input.length = 12U;
+    input.sequence = 1U;
+    input.payload[0] = 1U;
+    input.payload[1] = 1U;
+    input.payload[2] = 1U;
+    input.payload[6] = 0xFAU;
+    input.payload[7] = 0U;
+    input.payload[8] = 0x78U;
+    input.payload[9] = 0x56U;
+    input.payload[10] = 0x34U;
+    input.payload[11] = 0x12U;
+    assert(imx6ull_encode_frame(&input, encoded, sizeof(encoded), &encoded_length) == 0);
+    assert(encoded_length == 28U);
+    assert(encoded[26] == 0x33U);
+    assert(encoded[27] == 0xFFU);
+}
+
+static void test_incremental_errors(void)
+{
+    imx6ull_frame input = { IMX6ULL_PROTOCOL_VERSION, 0x01U, 3U, 1U, 2U, { 1U, 2U, 3U } };
+    imx6ull_frame output;
+    imx6ull_frame_decoder decoder;
+    uint8_t encoded[IMX6ULL_PROTOCOL_MAX_FRAME];
+    size_t length = 0U;
+    size_t index;
+    imx6ull_decode_result result = IMX6ULL_DECODE_NONE;
+
+    assert(imx6ull_encode_frame(&input, encoded, sizeof(encoded), &length) == 0);
+    imx6ull_decoder_init(&decoder);
+    for (index = 0U; index < length; ++index) {
+        result = imx6ull_decoder_feed(&decoder, encoded[index], (uint32_t)index, &output);
+    }
+    assert(result == IMX6ULL_DECODE_FRAME);
+    encoded[length - 1U] ^= 0x01U;
+    imx6ull_decoder_init(&decoder);
+    for (index = 0U; index < length; ++index) {
+        result = imx6ull_decoder_feed(&decoder, encoded[index], (uint32_t)index, &output);
+    }
+    assert(result == IMX6ULL_DECODE_BAD_CRC);
+    assert(decoder.crc_errors == 1U);
+    imx6ull_decoder_init(&decoder);
+    assert(imx6ull_decoder_feed(&decoder, 0xA5U, 0U, &output) == IMX6ULL_DECODE_NONE);
+    assert(imx6ull_decoder_feed(&decoder, 0x5AU, 101U, &output) == IMX6ULL_DECODE_TIMEOUT);
+    assert(decoder.timeouts == 1U);
+
+    {
+        uint8_t bad_length[6] = { 0xA5U, 0x5AU, 0x01U, 0x01U, 0x01U, 0x01U };
+        imx6ull_decoder_init(&decoder);
+        for (index = 0U; index < sizeof(bad_length); ++index) {
+            result = imx6ull_decoder_feed(&decoder, bad_length[index], (uint32_t)index, &output);
+        }
+        assert(result == IMX6ULL_DECODE_BAD_LENGTH);
+        assert(decoder.length_errors == 1U);
+    }
+
+    {
+        imx6ull_frame second = input;
+        uint8_t first_bytes[IMX6ULL_PROTOCOL_MAX_FRAME];
+        uint8_t second_bytes[IMX6ULL_PROTOCOL_MAX_FRAME];
+        size_t first_length = 0U;
+        size_t second_length = 0U;
+        unsigned int frame_count = 0U;
+
+        second.sequence = 3U;
+        assert(imx6ull_encode_frame(&input, first_bytes, sizeof(first_bytes), &first_length) == 0);
+        assert(imx6ull_encode_frame(&second, second_bytes, sizeof(second_bytes), &second_length) == 0);
+        imx6ull_decoder_init(&decoder);
+        for (index = 0U; index < first_length + second_length; ++index) {
+            uint8_t byte = (index < first_length) ? first_bytes[index] : second_bytes[index - first_length];
+            result = imx6ull_decoder_feed(&decoder, byte, (uint32_t)index, &output);
+            if (result == IMX6ULL_DECODE_FRAME) {
+                frame_count++;
+            }
+        }
+        assert(frame_count == 2U);
+    }
+}
+
+static void test_response_and_session(void)
+{
+    imx6ull_frame hello = { IMX6ULL_PROTOCOL_VERSION, 0x01U, 0U, 9U, 10U, { 0U } };
+    imx6ull_frame command = { IMX6ULL_PROTOCOL_VERSION, 0x02U, 0U, 9U, 11U, { 0U } };
+    imx6ull_frame response;
+    imx6ull_session session;
+
+    imx6ull_session_init(&session);
+    assert(imx6ull_session_accept_hello(&session, &hello) == 0);
+    assert(session.state == IMX6ULL_SESSION_STANDBY);
+    assert(imx6ull_session_accept_request(&session, &command) == IMX6ULL_SEQUENCE_ACCEPT);
+    assert(imx6ull_session_accept_request(&session, &command) == IMX6ULL_SEQUENCE_REPLAY);
+    command.sequence = 13U;
+    assert(imx6ull_session_accept_request(&session, &command) == IMX6ULL_SEQUENCE_GAP);
+    command.session = 8U;
+    command.sequence = 12U;
+    assert(imx6ull_session_accept_request(&session, &command) == IMX6ULL_SEQUENCE_BAD_SESSION);
+    command.session = 9U;
+    command.sequence = 12U;
+    command.type = 0x03U;
+    assert(imx6ull_session_accept_request(&session, &command) == IMX6ULL_SEQUENCE_ACCEPT);
+    assert(imx6ull_build_response(&hello, 0U, 0U, NULL, 0U, &response) == 0);
+    assert(response.type == 0x81U);
+    assert(response.length == 2U);
+    assert(response.session == hello.session);
+
+    hello.sequence = 0xFFFFFFFFU;
+    hello.session = 10U;
+    assert(imx6ull_session_accept_hello(&session, &hello) == 0);
+    command.session = 10U;
+    command.sequence = 0U;
+    command.type = 0x7FU;
+    assert(imx6ull_session_accept_request(&session, &command) == IMX6ULL_SEQUENCE_ACCEPT);
+    assert(imx6ull_build_response(&command, 1U, 4U, NULL, 0U, &response) == 0);
+    assert(response.type == 0xFFU);
+    assert(response.payload[0] == 1U);
+    assert(response.payload[1] == 4U);
+}
+
+static void test_record_queue(void)
+{
+    imx6ull_record_queue queue;
+    imx6ull_record_sample sample = { 0U, 100U, 1.0F, 0.5F, 0.2F, 0.2F, 2U, 0U, 0U, 0, 20U };
+    imx6ull_record_sample output;
+    FILE *stream;
+
+    imx6ull_record_queue_init(&queue);
+    assert(imx6ull_record_queue_push(&queue, &sample) == 0);
+    assert(imx6ull_record_queue_push(&queue, &sample) == -2);
+    sample.mcu_tick = 1U;
+    assert(imx6ull_record_queue_push(&queue, &sample) == 0);
+    assert(imx6ull_record_queue_pop(&queue, &output) == 0);
+    assert(output.mcu_tick == 0U);
+    stream = tmpfile();
+    assert(stream != NULL);
+    assert(imx6ull_record_queue_write_csv(&queue, stream) == 0);
+    fclose(stream);
+    assert(queue.count == 0U);
+
+    imx6ull_record_queue_init(&queue);
+    sample.mcu_tick = 0xFFFFFFFEU;
+    assert(imx6ull_record_queue_push(&queue, &sample) == 0);
+    sample.mcu_tick = 1U;
+    assert(imx6ull_record_queue_push(&queue, &sample) == 0);
+}
+
+int main(void)
+{
+    test_protocol_vector();
+    test_incremental_errors();
+    test_response_and_session();
+    test_record_queue();
+    return 0;
+}

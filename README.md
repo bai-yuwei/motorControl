@@ -18,7 +18,7 @@
 | 03B | [机械试配](structure/base_plate_review.md) | 纸样、孔位、绳路、止挡及测力件试配 | 🔄 |
 | 03C | [采购、装配与无动力验收](docs/hardware/plan_step3.md) | 实物登记、独立断能、禁能联检 | 🔄 |
 | 04A | [STM32F411 固件](docs/software/plan_step6.md) | [五种禁能镜像、TIM1 双零诊断、换向互锁、D29 禁能命令与受限故障复归](docs/software/f411_build.md)和[看门狗故障注入](docs/software/f411_build.md#04a6-独立看门狗与故障关断)通过离线测试，待核板、SWD、波形、节拍、标定与停机验证 | 🔄 |
-| 04B | [i.MX6ULL Linux 开发](docs/software/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | ⬜ |
+| 04B | [i.MX6ULL Linux 开发](docs/software/plan_mx6ull.md) | 可部署、可记录、可回放、故障可恢复 | 🔄 |
 | 04C | [通信与双端联调](docs/software/plan_link.md) | 协议、参数、异常、吞吐量和断链验证 | ⬜ |
 | 05 | [第一轮基础辨识](docs/sim/plan_control.md) | 脱绳测量与断电几何校核，修正对象模型及不确定范围 | ⬜ |
 | 06 | [同源 C99 内核](docs/sim/plan_control.md) | V1/V2 源码、主机单测、分批回放已完成，测速、反馈标定和正式参数待定 | 🔄 |

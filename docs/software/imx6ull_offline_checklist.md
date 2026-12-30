@@ -1,0 +1,55 @@
+# 04B · i.MX6ULL 离线构建与测试记录
+
+本记录对应 04B 批次 A，以及批次 D、E 中可以在没有板卡的情况下先行验证的主机侧基础设施。协议草案仍待用户确认，当前实现只用于离线解析、伪终端状态机和记录完整性测试，不连接真实 UART，不上电，不烧录，也不产生运动命令。
+
+## 本轮范围
+
+- 建立 `software/imx6ull/` 的 CMake/C99 主机工程和 `imx6ull_host` 命令行骨架。
+- 实现 v1.0 草案帧的 CRC-16/CCITT-FALSE、固定长度检查、增量解码、坏帧恢复和 100 ms 组帧超时。
+- 实现会话握手、严格序号、重复请求识别、STOP 例外、断线撤权和重新握手回待机。
+- 实现有界记录队列、拍号顺序检查、32 位拍号回绕和 CSV 导出。
+- 使用协议草案中的空载荷与 12 字节 `HELLO` 固定向量做主机单测，并覆盖拆包、粘包、坏长度、坏 CRC、过期帧、重复序号、序号回绕和未知类型响应。
+
+## 验证证据
+
+执行目录为仓库根目录，构建产物位于被忽略的 `build/`。
+
+```powershell
+cmake -S software/imx6ull -B build/imx6ull-host -G Ninja -DIMX6ULL_BUILD_TESTS=ON
+cmake --build build/imx6ull-host --parallel
+ctest --test-dir build/imx6ull-host --output-on-failure
+build/imx6ull-host/imx6ull_host.exe --self-test
+```
+
+2026-12-30 15:05（UTC+8）结果如下。
+
+- C99 主机库、命令行程序和测试程序构建成功。
+- `imx6ull_core_tests`：1/1 通过。
+- `imx6ull_host --self-test`：通过。
+- 编译选项包含 `-Wall -Wextra -Werror -pedantic`，本轮无警告。
+
+交叉编译入口使用现有 Zig wrapper，命令如下。
+
+```powershell
+$toolchain = (Resolve-Path software/imx6ull/cmake/toolchain_zig_arm_linux.cmake).Path
+cmake -S software/imx6ull/tests/zig_smoke -B build/imx6ull-zig-smoke -G Ninja `
+  "-DCMAKE_TOOLCHAIN_FILE=$toolchain"
+cmake --build build/imx6ull-zig-smoke --parallel
+readelf -h build/imx6ull-zig-smoke/imx6ull_zig_smoke
+readelf -l build/imx6ull-zig-smoke/imx6ull_zig_smoke
+```
+
+检查结果为 `ELF32`、`ARM`、`hard-float ABI`，动态加载器为 `/lib/ld-linux-armhf.so.3`。这只是随板 sysroot 的离线 ABI 检查，不能代替 04B.1 的板端启动日志。
+
+## 看板结论
+
+| 工作包 | 本轮结论 | 下一步 |
+|---|---|---|
+| A 协议和工程骨架 | 离线部分完成 | 协议草案确认后冻结向量并扩展错误响应测试 |
+| B 板卡核查 | 未开始 | 需要用户授权后核对丝印、启动日志、UART3 节点和电平 |
+| C 部署基线 | 未开始 | 等待 B 的 ABI 和启动方式证据 |
+| D 会话联调 | 仅完成离线会话基础 | 协议确认后补伪终端传输测试，再安排无动力真实串口 |
+| E 记录与参数 | 仅完成有界记录基础 | 增加参数、场景和试验包校验后再验收 |
+| F–H | 未开始 | 依赖 04A、04C、板端和网络验收 |
+
+离线结果不授予接线、上电、烧录、运动或联网验收权限。

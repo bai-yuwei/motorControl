@@ -3,7 +3,7 @@
 | 目录 | 职责 | 当前内容 |
 |---|---|---|
 | [stm32f411/](stm32f411/README.md) | [04A 裸机固件进度表](../docs/software/f411_progress.md) | 五种禁能诊断镜像、主机测试、工程生成和 ELF 检查工具 |
-| [imx6ull/](imx6ull/README.md) | 04B Linux 试验主机 | 板卡核对与开发入口，尚无可执行程序 |
+| [imx6ull/](imx6ull/README.md) | 04B Linux 试验主机 | C99 主机骨架、协议解析、会话和有界记录已完成离线验证，板端待核 |
 | [control/](control/README.md) | 06 共享 C99 控制内核 | V1/V2、分批回放和主机单测已实现，目标机对拍待 04A.9 |
 
 ## 如何找文件
