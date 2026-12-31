@@ -74,6 +74,7 @@ readelf -l build/imx6ull-zig-smoke/imx6ull_zig_smoke
 - 首次 CMake 配置实际加载 `software/imx6ull/cmake/toolchain_zig_arm_linux.cmake`，构建成功且无工具链缓存警告。
 - `readelf` 确认产物为 `ELF32`、`Machine=ARM`、hard-float ABI，动态加载器为 `/lib/ld-linux-armhf.so.3`。
 - 本轮只验证交叉编译和目标 ABI，未部署到板端，也未启动服务。摘要保存在本机忽略目录 `logs/imx6ull/20261231_192058/abi_check.txt`。
+- 2026-12-31 的部署前复核发现 Zig 默认目标会引用高于板端的 glibc。`software/imx6ull/toolchain/zig_cc.cmd` 已锁定 `arm-linux-gnueabihf.2.23`，正式产物最高 GLIBC 依赖为 2.17，随后在板端验证通过。
 
 2026-12-30 20:59（UTC+8）追加执行统一离线验收入口：
 

@@ -8,4 +8,5 @@ if defined IMX6ULL_SYSROOT (
   set "SYSROOT=%~dp0..\sysroot\linaro_4_9_4"
 )
 
-"%ZIG_EXE%" cc -target arm-linux-gnueabihf -mcpu=cortex_a7 -mfpu=neon -mfloat-abi=hard --sysroot "%SYSROOT%" %*
+rem Target board glibc baseline is 2.23.
+"%ZIG_EXE%" cc -target arm-linux-gnueabihf.2.23 -mcpu=cortex_a7 -mfpu=neon -mfloat-abi=hard --sysroot "%SYSROOT%" %*

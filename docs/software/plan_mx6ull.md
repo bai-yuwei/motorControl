@@ -249,7 +249,7 @@
 |---|---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
 | B 板卡核查 | 进行中（软件侧已确认 UART3 节点） | 补齐板卡丝印、底板版本、ATK MODULE 针序与电平，确认 RS232/RS485 路径和空闲电平 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`，照片、启动日志和电平记录待补 |
-| C 部署基线 | 主机侧部署包与永久 SSH 通道完成，程序部署待执行 | 通过 `ssh atk-imx6u` 传输并校验只读待机程序，保留回退路径 | 冷启动、服务状态和回退记录 |
+| C 部署基线 | 主机侧部署包、永久 SSH 通道和只读待机程序已完成 | 通过 `ssh atk-imx6u` 验证冷启动、服务状态和回退路径，暂不自动启动服务 | 冷启动、服务状态和回退记录 |
 | D 会话联调 | 传输层、会话和协议伪终端回环完成 | 协议确认后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
 | F 禁能回放 | 离线比较器完成，待硬件前置 | 04A.7、04C.2–6 就绪后分批传送冻结向量并逐拍比较 | 零漏拍、状态连续和误差报告 |
@@ -267,6 +267,9 @@
 - 更换网线后 PC 网卡恢复 `Up / 100 Mbps`，板端 `carrier=1`，临时同网段地址测试 ping 和 TCP/22 均成功。使用 `HostKeyAlgorithms=+ssh-rsa` 与 `PubkeyAcceptedAlgorithms=+ssh-rsa` 后，OpenSSH 9.5 可登录 Dropbear v2015.71；原始握手错误来自旧 `ssh-rsa` 主机密钥算法被客户端默认禁用。临时地址已删除，板端恢复原有 `169.254.200.64/16`。
 - 板子接入路由器后获得 `192.168.3.23/24`，电脑 Wi-Fi 为 `192.168.3.19/24`。已将板端 `eth0` 固定为 `192.168.3.23/24`、网关 `192.168.3.1`，原 DHCP 配置备份为 `/etc/network/interfaces.dhcp.bak`。本机 `~/.ssh/config` 已添加 `atk-imx6u` 别名，`ssh atk-imx6u` 已验证可登录。
 - 板端重启后未使用串口，首次 ping、TCP/22 和 `ssh atk-imx6u` 均成功，静态地址与默认路由保持不变。冷启动验证摘要保存在 `logs/imx6ull/20261231_194910/ssh_after_reboot.txt`，同样仅保留在本机忽略目录。
+- 通过 `ssh atk-imx6u` 将 glibc 2.23 兼容的 `imx6ull_host` 部署到 `/opt/dc-servo-lab`，SHA-256 为 `6917839219b3b59b8e5f5dda9680114b1d6b32e78c753054557802f993d68ce9`，`--version` 和 `--build-info` 均通过，`ldd` 未发现缺失库。服务未启动，回退脚本已随包部署。
+- 首次 Zig 默认目标因要求 glibc 2.25+ 被板端拒绝，文件未安装。已把正式 wrapper 锁定到 `arm-linux-gnueabihf.2.23` 后重新构建并部署。
+- 通过 SSH 只读核对 `/dev/ttymxc2`，UART3 设备存在且没有进程占用，当前参数仍为 9600 baud，未修改、未发送数据。04C.2 仍需实物确认 ATK MODULE 针序、电平、共地和 F411 J15。
 - 除已记录的以太网和 SSH 配置外，未执行烧录、复位、服务启动、接线或运动命令。UART3 针序、电平、引脚复用、F411 试验口占用和启动日志归档仍待实物核对。
 - 原始摘要保存在 `logs/imx6ull/20261230_205355/system_snapshot.txt`。该路径受 `.gitignore` 的 `logs/` 规则忽略，未纳入版本库。
 - UART 路径核对摘要保存在 `logs/imx6ull/20261230_205737/uart_path_check.txt`，同样仅保留在本机忽略目录。
@@ -274,6 +277,8 @@
 - PC 与板端联合网络核查摘要保存在 `logs/imx6ull/20261231_192915/joint_network_check.txt`，同样仅保留在本机忽略目录。
 - 换线后的 SSH 联合核查摘要保存在 `logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`，同样仅保留在本机忽略目录。
 - 路由器网络和永久 SSH 配置摘要保存在 `logs/imx6ull/20261231_194455/router_ssh_setup.txt`，同样仅保留在本机忽略目录。
+- 04B.3 部署和 ABI 修正摘要保存在 `logs/imx6ull/20261231_195634/deployment_04b3.txt`，同样仅保留在本机忽略目录。
+- UART3 SSH 在线核对摘要保存在 `logs/imx6ull/20270101_005325/uart3_ssh_check.txt`，同样仅保留在本机忽略目录。
 
 ## 变更和暂停规则
 
