@@ -2,7 +2,7 @@
 
 用带编码器的减速电机、腱绳和可更换负载，研究低速跟踪、换向、抗扰动及柔顺接触。PC 和 STM32F411 共用一份 C99 控制内核。i.MX6ULL 运行 Linux，负责试验编排、参数、采集、对拍和网络服务。最终交付实测对比报告、可复现代码与演示视频。
 
-**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型、PCB 数字检查记录、[F411 禁能诊断工程](docs/software/f411_build.md)和 V1/V2 共享 C99 控制内核的离线实现。待样板实测、机械试配及电机参数复核，Linux 工具尚未实现。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
+**当前基线**为 [D22 Rev B 电气板](hardware/base_board/design_spec.md)和 [v0.18 单关节机构](structure/control_review.md)。已有 Python 对象模型、PCB 数字检查记录、[F411 禁能诊断工程](docs/software/f411_build.md)、V1/V2 共享 C99 控制内核离线实现和 i.MX6ULL 主机侧工具。待样板实测、机械试配及电机参数复核，i.MX6ULL 回环只读网络服务已完成开机部署验证，真实 UART 联调尚未进行。**目前仅放行离线工作，禁止将演示占空比下发到电机。**
 
 [开发进展与待办](docs/README.md) · [软件工程目录](software/README.md) · [固件构建与验证](docs/software/f411_build.md)
 
@@ -61,7 +61,7 @@ python -B -m sims.host.rig_check
 | [docs/software](docs/software/README.md) | STM32 固件、i.MX6ULL Linux 工具、通信联调与软件构建记录 |
 | [hardware](hardware/) | [Rev B 主板](hardware/base_board/)的原理图、PCB、网表、检查脚本与制板包 |
 | [software/stm32f411](software/stm32f411/) | [CubeMX 配置](software/stm32f411/f411.ioc)与 CMake 入口。[启动和外设源码](software/stm32f411/cubemx/)及[第三方源码](software/stm32f411/third_party/)随工程维护。[驱动](software/stm32f411/driver/)、[中间件](software/stm32f411/middleware/)和[应用](software/stm32f411/app/)各自存放源码与头文件，测试在 tests，工具在 tools，工具链在 cmake。详见[构建说明](docs/software/f411_build.md) |
-| [software/imx6ull](software/imx6ull/README.md) | 04B Linux 主机工具，待实现 |
+| [software/imx6ull](software/imx6ull/README.md) | 04B Linux 主机工具、回环只读服务和部署脚本 |
 | [software/control](software/control/README.md) | 06 共享 C99 控制内核，PC 仿真与 F411 共用，V1/V2 与离线回放已实现 |
 | [docs/structure](docs/structure/) 与 [structure](structure/) | 结构沿革、当前试配说明、生成器、图纸和打印包 |
 

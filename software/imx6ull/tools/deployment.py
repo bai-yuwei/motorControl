@@ -15,6 +15,30 @@ set -eu
 PACKAGE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TARGET_DIR=${IMX6ULL_TARGET_DIR:-/opt/dc-servo-lab}
 PREVIOUS_DIR="$TARGET_DIR.previous"
+INIT_TARGET=/etc/init.d/dc-servo-readonly
+
+disable_init_links() {
+    for directory in /etc/rc2.d /etc/rc3.d /etc/rc4.d /etc/rc5.d; do
+        [ -d "$directory" ] && rm -f "$directory/S85dc-servo-readonly"
+    done
+    for directory in /etc/rc0.d /etc/rc1.d /etc/rc6.d; do
+        [ -d "$directory" ] && rm -f "$directory/K15dc-servo-readonly"
+    done
+}
+
+enable_init_links() {
+    for directory in /etc/rc2.d /etc/rc3.d /etc/rc4.d /etc/rc5.d; do
+        [ -d "$directory" ] && ln -sf ../init.d/dc-servo-readonly "$directory/S85dc-servo-readonly"
+    done
+    for directory in /etc/rc0.d /etc/rc1.d /etc/rc6.d; do
+        [ -d "$directory" ] && ln -sf ../init.d/dc-servo-readonly "$directory/K15dc-servo-readonly"
+    done
+}
+
+if [ -x "$INIT_TARGET" ]; then
+    "$INIT_TARGET" stop || true
+fi
+disable_init_links
 mkdir -p "$TARGET_DIR"
 if [ -d "$TARGET_DIR" ]; then
     rm -rf "$PREVIOUS_DIR"
@@ -23,15 +47,40 @@ fi
 cp "$PACKAGE_DIR/imx6ull_host" "$TARGET_DIR/imx6ull_host"
 cp "$PACKAGE_DIR/config.template.json" "$TARGET_DIR/config.template.json"
 cp "$PACKAGE_DIR/manifest.json" "$TARGET_DIR/manifest.json"
+cp "$PACKAGE_DIR/rollback.sh" "$TARGET_DIR/rollback.sh"
+cp "$PACKAGE_DIR/read_only_service.py" "$TARGET_DIR/read_only_service.py"
+cp "$PACKAGE_DIR/dc_servo_readonly.init.sh" "$TARGET_DIR/dc_servo_readonly.init.sh"
 chmod 0755 "$TARGET_DIR/imx6ull_host"
+chmod 0755 "$TARGET_DIR/rollback.sh"
+chmod 0755 "$TARGET_DIR/read_only_service.py"
+chmod 0755 "$TARGET_DIR/dc_servo_readonly.init.sh"
+cp "$PACKAGE_DIR/dc_servo_readonly.init.sh" "$INIT_TARGET"
+chmod 0755 "$INIT_TARGET"
+enable_init_links
 "$TARGET_DIR/imx6ull_host" --version
 "$TARGET_DIR/imx6ull_host" --build-info
+"$INIT_TARGET" start
 """
 
 ROLLBACK_SCRIPT = """#!/bin/sh
 set -eu
 TARGET_DIR=${IMX6ULL_TARGET_DIR:-/opt/dc-servo-lab}
 PREVIOUS_DIR="$TARGET_DIR.previous"
+INIT_TARGET=/etc/init.d/dc-servo-readonly
+
+disable_init_links() {
+    for directory in /etc/rc2.d /etc/rc3.d /etc/rc4.d /etc/rc5.d; do
+        [ -d "$directory" ] && rm -f "$directory/S85dc-servo-readonly"
+    done
+    for directory in /etc/rc0.d /etc/rc1.d /etc/rc6.d; do
+        [ -d "$directory" ] && rm -f "$directory/K15dc-servo-readonly"
+    done
+}
+
+if [ -x "$INIT_TARGET" ]; then
+    "$INIT_TARGET" stop || true
+fi
+disable_init_links
 if [ ! -d "$PREVIOUS_DIR" ]; then
     echo "没有可回退版本" >&2
     exit 2
@@ -39,7 +88,23 @@ fi
 rm -rf "$TARGET_DIR"
 mv "$PREVIOUS_DIR" "$TARGET_DIR"
 "$TARGET_DIR/imx6ull_host" --version
+if [ -f "$TARGET_DIR/dc_servo_readonly.init.sh" ]; then
+    cp "$TARGET_DIR/dc_servo_readonly.init.sh" "$INIT_TARGET"
+    chmod 0755 "$INIT_TARGET"
+    for directory in /etc/rc2.d /etc/rc3.d /etc/rc4.d /etc/rc5.d; do
+        [ -d "$directory" ] && ln -sf ../init.d/dc-servo-readonly "$directory/S85dc-servo-readonly"
+    done
+    for directory in /etc/rc0.d /etc/rc1.d /etc/rc6.d; do
+        [ -d "$directory" ] && ln -sf ../init.d/dc-servo-readonly "$directory/K15dc-servo-readonly"
+    done
+    "$INIT_TARGET" start
+else
+    rm -f "$INIT_TARGET"
+fi
 """
+
+SERVICE_SCRIPT_PATH = Path(__file__).with_name("read_only_service.py")
+INIT_SCRIPT_PATH = Path(__file__).with_name("dc_servo_readonly.init.sh")
 
 
 def sha256_file(path: Path) -> str:
@@ -53,20 +118,26 @@ def sha256_file(path: Path) -> str:
 
 
 def build_manifest(program: Path, config_template: Path, version: str, protocol_version: int,
-                   target_abi: str) -> dict:
+                   target_abi: str, service_script: Path = SERVICE_SCRIPT_PATH,
+                   init_script: Path = INIT_SCRIPT_PATH) -> dict:
     """构造部署清单。"""
 
+    files = [
+        {"name": "imx6ull_host", "sha256": sha256_file(program)},
+        {"name": "config.template.json", "sha256": sha256_file(config_template)},
+        {"name": "read_only_service.py", "sha256": sha256_file(service_script)},
+        {"name": "dc_servo_readonly.init.sh", "sha256": sha256_file(init_script)},
+    ]
     return {
         "manifest_version": "1",
         "host_version": version,
         "protocol_version": protocol_version,
         "target_abi": target_abi,
         "created_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-        "files": [
-            {"name": "imx6ull_host", "sha256": sha256_file(program)},
-            {"name": "config.template.json", "sha256": sha256_file(config_template)},
-        ],
+        "files": files,
         "service_mode": "read_only_standby",
+        "service_bind": "127.0.0.1",
+        "service_port": 19090,
         "auto_authorize": False,
         "auto_run": False,
     }
@@ -81,6 +152,8 @@ def create_bundle(output: Path, program: Path, config_template: Path, version: s
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(program, "imx6ull_host")
         archive.write(config_template, "config.template.json")
+        archive.write(SERVICE_SCRIPT_PATH, "read_only_service.py")
+        archive.write(INIT_SCRIPT_PATH, "dc_servo_readonly.init.sh")
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
         archive.writestr("install.sh", INSTALL_SCRIPT)
         archive.writestr("rollback.sh", ROLLBACK_SCRIPT)

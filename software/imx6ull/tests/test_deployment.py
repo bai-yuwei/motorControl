@@ -28,9 +28,17 @@ def test_bundle_contains_manifest_and_recovery_scripts(tmp_path: Path) -> None:
     assert manifest["auto_authorize"] is False
     with zipfile.ZipFile(bundle) as archive:
         names = set(archive.namelist())
-        assert {"imx6ull_host", "config.template.json", "manifest.json", "install.sh", "rollback.sh"} <= names
+        assert {"imx6ull_host", "config.template.json", "read_only_service.py",
+                "dc_servo_readonly.init.sh", "manifest.json", "install.sh",
+                "rollback.sh"} <= names
         stored_manifest = json.loads(archive.read("manifest.json"))
         assert stored_manifest["files"][0]["sha256"] == DEPLOYMENT.sha256_file(program)
+        assert stored_manifest["service_bind"] == "127.0.0.1"
+        assert stored_manifest["service_port"] == 19090
+        assert 'cp "$PACKAGE_DIR/rollback.sh" "$TARGET_DIR/rollback.sh"' in archive.read(
+            "install.sh").decode("utf-8")
+        assert 'cp "$PACKAGE_DIR/read_only_service.py" "$TARGET_DIR/read_only_service.py"' in archive.read(
+            "install.sh").decode("utf-8")
         assert "PREVIOUS_DIR" in archive.read("rollback.sh").decode("utf-8")
     assert DEPLOYMENT.verify_bundle(bundle)["host_version"] == "0.1.0"
 
