@@ -248,7 +248,7 @@
 | 工作包 | 当前状态 | 下一步 | 完成证据 |
 |---|---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
-| B 板卡核查 | 进行中（软件侧已确认 UART3 节点） | 补齐板卡丝印、底板版本、ATK MODULE 针序与电平，确认 RS232/RS485 路径、空闲电平并恢复稳定以太网链路 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`，照片、启动日志和电平记录待补 |
+| B 板卡核查 | 进行中（软件侧已确认 UART3 节点） | 补齐板卡丝印、底板版本、ATK MODULE 针序与电平，确认 RS232/RS485 路径、空闲电平并恢复稳定以太网链路 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`，照片、启动日志和电平记录待补 |
 | C 部署基线 | 主机侧部署包模板与离线验收通过 | 等待 B 的 ABI、启动方式和稳定传输通道证据后做板端安装与回退 | 冷启动、服务状态和回退记录 |
 | D 会话联调 | 传输层、会话和协议伪终端回环完成 | 协议确认后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
@@ -263,10 +263,12 @@
 - `ttymxc0` 由 `/etc/inittab` 的 autologin getty 占用。设备树别名 `serial2` 指向 `serial@021ec000`，内核将其注册为 `ttymxc2`，但当前没有证据证明它就是 F411 试验口。
 - 进一步只读核对确认 `ttymxc2` 的设备树状态为 `okay`，pinctrl 使用 `uart3grp`，UART3 TX/RX 引脚已由 `21ec000.serial` 复用，且没有进程占用该设备。当前 `stty` 参数为 9600 baud，与协议草案的 115200 基线不一致，未擅自修改。
 - 在线网络核查显示板端已有 Dropbear 监听 22 端口，`ifup eth0` 返回已配置，但物理链路曾短暂协商到 100Mbps 后再次掉线，当前 `carrier=0`、无 IPv4 地址和路由。SSH 因链路不稳定暂不可用，未进行文件传输。
+- 联合核查确认 PC 的 Realtek 物理以太网适配器状态为 `Disconnected`，只有 `169.254.232.80` 自动私网地址；板端 Dropbear 仍正常监听，但 `eth0` 为 `carrier=0`。SSH 故障根因是 PC 到板端的物理以太网链路未建立，不是 SSH 服务配置问题。
 - 当前未执行烧录、复位、网络配置、服务启动、接线或运动命令。UART3 针序、电平、引脚复用、F411 试验口占用和启动日志归档仍待实物核对。
 - 原始摘要保存在 `logs/imx6ull/20261230_205355/system_snapshot.txt`。该路径受 `.gitignore` 的 `logs/` 规则忽略，未纳入版本库。
 - UART 路径核对摘要保存在 `logs/imx6ull/20261230_205737/uart_path_check.txt`，同样仅保留在本机忽略目录。
 - 网络核查摘要保存在 `logs/imx6ull/20261231_192651/network_check.txt`，同样仅保留在本机忽略目录。
+- PC 与板端联合网络核查摘要保存在 `logs/imx6ull/20261231_192915/joint_network_check.txt`，同样仅保留在本机忽略目录。
 
 ## 变更和暂停规则
 
