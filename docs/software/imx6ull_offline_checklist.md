@@ -69,6 +69,12 @@ readelf -l build/imx6ull-zig-smoke/imx6ull_zig_smoke
 
 检查结果为 `ELF32`、`ARM`、`hard-float ABI`，动态加载器为 `/lib/ld-linux-armhf.so.3`。这只是随板 sysroot 的离线 ABI 检查，不能代替 04B.1 的板端启动日志。
 
+2026-12-31 19:20（UTC+8）在新建构建目录 `build/imx6ull-zig-smoke-clean` 重复核对交叉编译入口：
+
+- 首次 CMake 配置实际加载 `software/imx6ull/cmake/toolchain_zig_arm_linux.cmake`，构建成功且无工具链缓存警告。
+- `readelf` 确认产物为 `ELF32`、`Machine=ARM`、hard-float ABI，动态加载器为 `/lib/ld-linux-armhf.so.3`。
+- 本轮只验证交叉编译和目标 ABI，未部署到板端，也未启动服务。摘要保存在本机忽略目录 `logs/imx6ull/20261231_192058/abi_check.txt`。
+
 2026-12-30 20:59（UTC+8）追加执行统一离线验收入口：
 
 ```powershell
