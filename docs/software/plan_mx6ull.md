@@ -266,6 +266,7 @@
 - 联合核查确认 PC 的 Realtek 物理以太网适配器状态为 `Disconnected`，只有 `169.254.232.80` 自动私网地址；板端 Dropbear 仍正常监听，但 `eth0` 为 `carrier=0`。SSH 故障根因是 PC 到板端的物理以太网链路未建立，不是 SSH 服务配置问题。
 - 更换网线后 PC 网卡恢复 `Up / 100 Mbps`，板端 `carrier=1`，临时同网段地址测试 ping 和 TCP/22 均成功。使用 `HostKeyAlgorithms=+ssh-rsa` 与 `PubkeyAcceptedAlgorithms=+ssh-rsa` 后，OpenSSH 9.5 可登录 Dropbear v2015.71；原始握手错误来自旧 `ssh-rsa` 主机密钥算法被客户端默认禁用。临时地址已删除，板端恢复原有 `169.254.200.64/16`。
 - 板子接入路由器后获得 `192.168.3.23/24`，电脑 Wi-Fi 为 `192.168.3.19/24`。已将板端 `eth0` 固定为 `192.168.3.23/24`、网关 `192.168.3.1`，原 DHCP 配置备份为 `/etc/network/interfaces.dhcp.bak`。本机 `~/.ssh/config` 已添加 `atk-imx6u` 别名，`ssh atk-imx6u` 已验证可登录。
+- 板端重启后未使用串口，首次 ping、TCP/22 和 `ssh atk-imx6u` 均成功，静态地址与默认路由保持不变。冷启动验证摘要保存在 `logs/imx6ull/20261231_194910/ssh_after_reboot.txt`，同样仅保留在本机忽略目录。
 - 除已记录的以太网和 SSH 配置外，未执行烧录、复位、服务启动、接线或运动命令。UART3 针序、电平、引脚复用、F411 试验口占用和启动日志归档仍待实物核对。
 - 原始摘要保存在 `logs/imx6ull/20261230_205355/system_snapshot.txt`。该路径受 `.gitignore` 的 `logs/` 规则忽略，未纳入版本库。
 - UART 路径核对摘要保存在 `logs/imx6ull/20261230_205737/uart_path_check.txt`，同样仅保留在本机忽略目录。
