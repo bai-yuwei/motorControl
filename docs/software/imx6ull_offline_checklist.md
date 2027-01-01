@@ -20,8 +20,10 @@
 - 增加 JSON 行 socket 适配层，支持拆包、认证、幂等重放、坏请求和双客户端冲突测试。
 - 增加 `offline_acceptance.py` 汇总入口，统一运行 CTest、主机 self-test、输入校验和 Python 离线测试并输出 JSON 报告。
 - 增加部署包清单验证和篡改拒绝测试，并完成本地服务千次状态查询压力回归与跨实例恢复读取。
+- 部署包现在同时携带 POSIX UART 端点、只读诊断 CLI 及其伪终端依赖，安装脚本只复制文件，不自动运行诊断命令。
 - 增加协议确认前的二进制伪终端回环，覆盖固定握手向量、拆包粘包、CRC/超时、严格序号、重放、未知类型和 STOP。
 - 增加可注入字节端点的非阻塞 UART 传输和会话客户端，覆盖部分写入、发送队列、STOP 优先级、增量解码、同步字丢弃、CRC/组帧超时统计、HELLO、严格序号、响应重试、读错误撤权、授权租期、断线、进程退出、MCU 复位和重连待机；该客户端只用于离线伪终端，未打开真实串口。
+- 增加 POSIX 非阻塞串口端点和只读诊断 CLI。端点只在显式传入设备路径时打开，CLI 仅提供 `hello`、`status`、`fault`、`version` 和 `stop`，不会自动授权或运行场景；Windows 侧用 socketpair 验证读写和超时参数。
 - 增加试验包 `index.json` 导出与哈希校验，并用独立 Python 进程验证活动试验恢复到只读待机。
 - 使用协议草案中的空载荷与 12 字节 `HELLO` 固定向量做主机单测，并覆盖拆包、粘包、坏长度、坏 CRC、过期帧、重复序号、序号回绕和未知类型响应。
 - 使用内存字节流测试传输层的多帧排队、部分写入、暂时阻塞、写回调异常、队列满、连续接收和 CRC 错误计数。
@@ -41,6 +43,18 @@
 - 使用 04B.4/04B.5 会话测试覆盖部分写入、STOP 优先、CRC 错误、组帧超时、读错误、租期到期、断线撤权、进程退出、MCU 复位和重连待机。
 
 ## 验证证据
+
+2027-01-01 追加修复离线验收入口。指定不存在的构建目录时，脚本现在会先使用 Ninja 自动执行 CMake 配置；命令不可启动时返回结构化失败项，不再抛出未处理的 `FileNotFoundError`。回归测试覆盖了缺失命令和新构建目录路径。
+
+```powershell
+python software/imx6ull/tools/offline_acceptance.py `
+  --build-dir build/imx6ull-current `
+  --output logs/imx6ull/current_offline_acceptance_full.json
+```
+
+- CMake 自动配置、增量构建、CTest、`imx6ull_host --self-test`、参数/场景校验全部通过。
+- Python 测试 `51 passed`，有 2 个第三方 pytest 弃用警告，未发现项目测试失败。
+- 结构化报告保存在本机忽略目录 `logs/imx6ull/current_offline_acceptance_full.json`。
 
 执行目录为仓库根目录，构建产物位于被忽略的 `build/`。
 

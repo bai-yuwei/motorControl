@@ -10,8 +10,17 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 from enum import Enum, IntEnum
+import os
+import select
 import time
-from typing import Callable, Deque, Optional, Protocol
+from typing import Any, Callable, Deque, Optional, Protocol
+
+try:
+    import termios
+    import tty
+except ImportError:  # pragma: no cover - Windows 只运行离线测试
+    termios = None
+    tty = None
 
 from pseudo_terminal import Frame, FrameDecoder
 
@@ -24,6 +33,106 @@ class ByteEndpoint(Protocol):
 
     def read(self, max_bytes: int, timeout_ms: int) -> bytes:
         """读取最多 max_bytes 字节，超时返回空字节串。"""
+
+
+class PosixSerialEndpoint:
+    """通过 POSIX 文件描述符提供非阻塞串口字节端点。"""
+
+    _BAUD_RATES = {
+        9600: "B9600",
+        19200: "B19200",
+        38400: "B38400",
+        57600: "B57600",
+        115200: "B115200",
+    }
+
+    def __init__(self, path: str, *, baudrate: int = 115200) -> None:
+        if os.name != "posix" or termios is None or tty is None:
+            raise RuntimeError("POSIX 串口端点只能在 Linux 或其他 POSIX 系统使用")
+        if baudrate not in self._BAUD_RATES:
+            raise ValueError("不支持的波特率")
+        self._fd = os.open(path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        self._close_fd = True
+        self._socket = None
+        self._original_attrs = termios.tcgetattr(self._fd)
+        try:
+            tty.setraw(self._fd)
+            attrs = termios.tcgetattr(self._fd)
+            speed = getattr(termios, self._BAUD_RATES[baudrate])
+            attrs[4] = speed
+            attrs[5] = speed
+            termios.tcsetattr(self._fd, termios.TCSANOW, attrs)
+        except BaseException:
+            os.close(self._fd)
+            raise
+
+    @classmethod
+    def from_fd(cls, fd: int, *, close_fd: bool = True) -> "PosixSerialEndpoint":
+        """从已打开的文件描述符创建端点，供测试或上层托管生命周期使用。"""
+
+        instance = object.__new__(cls)
+        instance._fd = fd
+        instance._close_fd = close_fd
+        instance._original_attrs = None
+        instance._socket = None
+        return instance
+
+    @classmethod
+    def from_socket(cls, sock: Any, *, close_socket: bool = True) -> "PosixSerialEndpoint":
+        """从 socket 字节端点创建实例，供跨平台离线测试使用。"""
+
+        instance = object.__new__(cls)
+        instance._fd = sock.fileno()
+        instance._close_fd = False
+        instance._original_attrs = None
+        instance._socket = sock
+        instance._close_socket = close_socket
+        return instance
+
+    def write(self, data: bytes) -> int:
+        """尝试写入一段字节，暂时不可写时返回 0。"""
+
+        try:
+            if self._socket is not None:
+                return self._socket.send(data)
+            return os.write(self._fd, data)
+        except BlockingIOError:
+            return 0
+
+    def read(self, max_bytes: int, timeout_ms: int) -> bytes:
+        """在超时内读取一段字节，超时返回空字节串。"""
+
+        if max_bytes <= 0 or timeout_ms < 0:
+            raise ValueError("读取上限必须为正，超时不能为负")
+        source = self._socket if self._socket is not None else self._fd
+        readable, _, _ = select.select([source], [], [], timeout_ms / 1000.0)
+        if not readable:
+            return b""
+        if self._socket is not None:
+            return self._socket.recv(max_bytes)
+        return os.read(self._fd, max_bytes)
+
+    def close(self) -> None:
+        """恢复串口属性并关闭文件描述符。"""
+
+        if getattr(self, "_fd", -1) < 0:
+            return
+        try:
+            if self._original_attrs is not None and termios is not None:
+                termios.tcsetattr(self._fd, termios.TCSANOW, self._original_attrs)
+        finally:
+            if self._socket is not None:
+                if self._close_socket:
+                    self._socket.close()
+            elif self._close_fd:
+                os.close(self._fd)
+            self._fd = -1
+
+    def __enter__(self) -> "PosixSerialEndpoint":
+        return self
+
+    def __exit__(self, exc_type: object, exc_value: object, traceback: object) -> None:
+        self.close()
 
 
 class UartSessionError(RuntimeError):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from pathlib import Path
+import socket
 import sys
 
 import pytest
@@ -16,11 +17,38 @@ from uart_session import (
     ClientState,
     FlushResult,
     NonBlockingTransport,
+    PosixSerialEndpoint,
     UartSessionClient,
     UartSessionError,
     UartTimeout,
     new_session_id,
 )
+
+
+def test_posix_endpoint_from_fd_reads_and_writes_socketpair() -> None:
+    left, right = socket.socketpair()
+    endpoint = PosixSerialEndpoint.from_socket(left)
+    try:
+        right.sendall(b"reply")
+        assert endpoint.read(16, 100) == b"reply"
+        assert endpoint.write(b"request") == len(b"request")
+        assert right.recv(16) == b"request"
+    finally:
+        endpoint.close()
+        right.close()
+
+
+def test_posix_endpoint_rejects_invalid_read_limits() -> None:
+    left, right = socket.socketpair()
+    endpoint = PosixSerialEndpoint.from_socket(left)
+    try:
+        with pytest.raises(ValueError):
+            endpoint.read(0, 10)
+        with pytest.raises(ValueError):
+            endpoint.read(1, -1)
+    finally:
+        endpoint.close()
+        right.close()
 
 
 class LoopbackEndpoint:

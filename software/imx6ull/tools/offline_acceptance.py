@@ -23,7 +23,10 @@ class CheckResult:
 def run_check(name: str, command: list[str], cwd: Path) -> CheckResult:
     """运行命令并收集输出。"""
 
-    completed = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
+    try:
+        completed = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
+    except OSError as error:
+        return CheckResult(name, False, 127, f"无法启动命令: {error}")
     output = (completed.stdout + completed.stderr).strip()
     return CheckResult(name, completed.returncode == 0, completed.returncode, output)
 
@@ -35,6 +38,21 @@ def run_acceptance(root: Path, build_dir: Path, skip_build: bool = False) -> dic
     host = build_dir / "imx6ull_host.exe"
     checks: list[CheckResult] = []
     if not skip_build:
+        if not (build_dir / "CMakeCache.txt").is_file():
+            checks.append(run_check(
+                "cmake_configure",
+                [
+                    "cmake", "-S", "software/imx6ull", "-B", str(build_dir),
+                    "-G", "Ninja",
+                    "-DIMX6ULL_BUILD_TESTS=ON",
+                ],
+                root,
+            ))
+            if not checks[-1].passed:
+                return {
+                    "passed": False,
+                    "checks": [asdict(check) for check in checks],
+                }
         checks.append(run_check("cmake_build", ["cmake", "--build", str(build_dir), "--parallel"], root))
     checks.append(run_check("ctest", ["ctest", "--test-dir", str(build_dir), "--output-on-failure"], root))
     checks.append(run_check("host_self_test", [str(host), "--self-test"], root))

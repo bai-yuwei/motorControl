@@ -65,6 +65,7 @@ docs/hardware/**/~$*
 !/software/imx6ull/tools/
 /software/imx6ull/tools/*
 !/software/imx6ull/tools/uart_session.py
+!/software/imx6ull/tools/uart_diagnostic.py
 !/software/imx6ull/firmware/atk_v2_4
 /software/imx6ull/firmware/atk_v2_4/*
 !/software/imx6ull/firmware/atk_v2_4/SHA256SUMS.txt

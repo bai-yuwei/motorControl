@@ -91,4 +91,14 @@ python software/imx6ull/tools/validate_inputs.py `
 - 禁能握手、状态、停止和故障回读见 [04C 联调计划](../../docs/software/plan_link.md)。当前 [F411 镜像](../stm32f411/README.md)仅输出文本诊断，尚不接收命令。
 - 逐拍控制由 F411 负责，控制算法归 [control/](../control/README.md)。
 
+### 离线诊断入口
+
+`tools/uart_session.py` 提供 POSIX 非阻塞串口端点，`tools/uart_diagnostic.py` 提供只读诊断命令行。Windows 主机只运行离线测试，不会打开设备节点。Linux 上显式指定设备路径后可查询版本、状态、故障或发送 STOP，示例命令如下。
+
+```sh
+python3 tools/uart_diagnostic.py --device /dev/ttymxc2 version
+```
+
+该命令不会自动授权或运行场景。真实设备使用前仍需完成 [04B 开发计划](../../docs/software/plan_mx6ull.md) 中的针序、电平、协议和安全检查，并获得当前操作的明确授权。
+
 [软件工程总览](../README.md) · [开发进展](../../docs/README.md)
