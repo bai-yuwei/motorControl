@@ -248,7 +248,7 @@
 | 工作包 | 当前状态 | 下一步 | 完成证据 |
 |---|---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
-| B 板卡核查 | 进行中（系统、网络和 UART3 软件侧已复核） | 补齐板卡丝印、底板版本、ATK MODULE 针序与电平，确认 RS232/RS485 路径和空闲电平 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`，照片、启动日志和电平记录待补 |
+| B 板卡核查 | 进行中（系统、网络、UART3 软件侧和 ATK/JP3 丝印已复核） | 补齐底板版本、ATK MODULE 实测电平、空闲电平和启动日志 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`、`logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`，电压记录和启动日志待补 |
 | C 部署基线 | 部署、版本查询、只读自检、回退和常驻服务开机验证已完成 | 保持服务只读和回环绑定，待协议确认后再评估隔离网络监听 | `logs/imx6ull/20270101_04b3_deploy_verify.txt`、`logs/imx6ull/20270101_04b3_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
 | D 会话联调 | 传输层、会话、协议伪终端回环和可注入 UART 会话客户端离线完成 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告；真实链路待补 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
@@ -326,6 +326,15 @@
 - 通过板端回环请求验证 `CONNECT`、`VERSION`、`STATUS`、`EXPORT` 均成功，状态为 `read_only_standby` 且 `serial_enabled=false`。`WRITE_PWM` 和 `STOP` 均返回 `READ_ONLY_SERVICE`。
 
 本轮只读证据进一步确认系统和常驻只读服务状态，仍不能替代 ATK MODULE 实物针序、3.3 V 电平、RS232/RS485 路径和启动日志核对，也没有产生真实 UART 联调证据。
+
+## 04B.1 实物照片与跳线核对（2027-01-01）
+
+用户提供 MINI 底板照片并确认已拔掉 `JP3` 上的两组蓝色跳线帽。照片可见底板丝印为 `ATK MODULE`，旁侧选择器标注 `JP3`，并标出 `U3_T`、`U3_R` 两路。该实物标号解决了项目记录中 `JP3` 与部分外部资料使用 `JP1` 的命名差异，本板按照片丝印使用 `JP3`。
+
+- 当前状态为 JP3 已拔除，F411/J15 尚未连接，未发送 UART 数据。
+- 仍按 ATK 资料的 6 针信号定义准备接线。F411 J15.3 TX 接 ATK.4 UART3_RXD，J15.4 RX 接 ATK.3 UART3_TXD，J15.2 GND 接 ATK.5 GND，J15.1 3V3 保持悬空。
+- 用户当前没有万用表，ATK.6 VCC 对 ATK.5 GND、ATK.3 和 ATK.4 的实际电压未测。3.3 V TTL、电平空闲状态和共地仍是未通过项，不进入真实 UART 联调。
+- 原始照片核对摘要保存在本机忽略目录 `logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`。照片本身由用户保管，未复制进仓库。
 
 ## 04B.4/04B.5 离线实现补充（2027-01-01）
 
