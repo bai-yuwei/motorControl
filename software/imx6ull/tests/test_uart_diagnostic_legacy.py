@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import pytest
 
 
 ROOT = Path(__file__).parents[3]
@@ -23,3 +28,31 @@ def test_protocol_vector_and_crc() -> None:
 
 def test_script_uses_python_35_compatible_syntax() -> None:
     ast.parse(SCRIPT.read_text(encoding="utf-8"), filename=str(SCRIPT), feature_version=(3, 5))
+
+
+@pytest.mark.parametrize("hello, expected", [
+    ((1, 2, b""), ["hello"]),
+    ((2, 0, b""), ["hello"]),
+    ((0, 1, b"\x01"), ["hello"]),
+    ((0, 0, b"\x01"), ["hello", "version"]),
+])
+def test_cli_stops_after_rejection(monkeypatch, capsys, hello, expected) -> None:
+    """握手失败不得再发请求，D29 不支持版本查询也不能报成功。"""
+    commands = []
+
+    def exchange(fd, command, session, sequence, **kwargs):
+        commands.append(command)
+        return hello if command == 1 else (1, 4, b"")
+
+    monkeypatch.setattr(MODULE, "os", SimpleNamespace(
+        open=lambda *args: 42, close=lambda fd: None, O_RDWR=2, O_NOCTTY=0, O_NONBLOCK=0,
+    ))
+    monkeypatch.setattr(MODULE, "configure_serial", lambda *args: None)
+    monkeypatch.setattr(MODULE, "exchange", exchange)
+    monkeypatch.setattr(sys, "argv", ["diag", "--device", "fake", "version"])
+    rc = MODULE.main()
+    assert commands == ([1] if len(expected) == 1 else [1, 5])
+    assert rc != 0
+    report = json.loads(capsys.readouterr().out)
+    assert list(report) == expected
+    assert report["hello"]["error"] == hello[1]

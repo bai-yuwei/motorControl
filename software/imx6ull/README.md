@@ -1,6 +1,6 @@
 # i.MX6ULL Linux 试验主机
 
-本目录归 04B，负责 Linux 端串口会话、试验编排、参数管理、采集和回放工具。当前目标硬件是正点原子 I.MX6ULL MINI 开发板，采用 BTB 核心板加 MINI 底板。首版 F411 试验口选定为 MINI 底板的 `ATK MODULE` 6 针接口，对应 `UART3_TXD/RXD`。板卡实物子型号、核心板存储版本、底板丝印版本、BSP、UART3 设备树节点和实际电平仍待 04B.1 核对。
+本目录归 04B，负责 Linux 端串口会话、试验编排、参数管理、采集和回放工具。当前目标硬件是正点原子 I.MX6ULL MINI 开发板，采用 BTB 核心板加 MINI 底板。首版 F411 试验口选定为 MINI 底板的 `ATK MODULE` 6 针接口，对应 `UART3_TXD/RXD`。底板背面丝印为 `ATK-DL6Y2CM V2.2`。接口针序、实际电平和跳线隔离仍待 04B.1 核对。
 
 ## 硬件概览
 
@@ -38,7 +38,7 @@
 
 ### 串口和电平边界
 
-MINI 底板有 USB 转串口调试接口，官方资料将其用于代码调试。F411 首版试验口定位到 `ATK MODULE` 的 UART3_TXD/RXD，USB 转串口接口不作为 F411 控制链路。RS232/RS485 选择跳线必须按丝印和原理图置于断开状态，避免收发器并接 UART3。接口的具体针序、IO 供电域、设备树节点、控制台占用和空闲电平仍需从 MINI 原理图与实物共同确认，完成前不连接 J15 或上电联调。
+MINI 底板有 USB 转串口调试接口，官方资料将其用于代码调试。F411 首版试验口定位到 `ATK MODULE` 的 UART3_TXD/RXD，USB 转串口接口不作为 F411 控制链路。RS232/RS485 选择跳线必须按丝印和原理图置于断开状态，避免收发器并接 UART3。用户已确认拔下 JP3 两只跳线帽。接口的具体针序、IO 供电域、跳线隔离和空闲电平仍需从 MINI 原理图与实物共同确认，完成前不连接 J15 或上电联调。
 
 ## 资料核对结论
 
@@ -47,9 +47,9 @@ MINI 底板有 USB 转串口调试接口，官方资料将其用于代码调试�
 | 开发板系列为 I.MX6ULL MINI | 资料确认 | 正点原子在线硬件资源说明和 MINI 底板原理图资料 |
 | MINI 底板为精简版本并带 JTAG | 资料确认 | 官方底板资源说明明确列出裁剪项和 JTAG |
 | 实物是 eMMC 还是 NAND 核心板 | 待确认 | 项目同时保存两套启动文件，需看核心板丝印、启动开关和系统日志 |
-| 实物底板修订号 | 待确认 | 资料中包含 `IMX6ULL_MINI_V2.2` 原理图，不能代替实物丝印 |
-| Linux 控制台与 F411 试验 UART 的对应关系 | 待确认 | 需结合原理图、设备树、启动日志和电平检查 |
-| 默认系统启用的 UART、网口和设备节点 | 待确认 | 核心板资源表是能力上限，出厂设备树才是运行时事实 |
+| 实物底板修订号 | 照片确认 | `ATK-DL6Y2CM V2.2`，见 04B.1 背面丝印记录 |
+| Linux 控制台与 F411 试验 UART 的对应关系 | 软件侧已核 | 控制台为 `ttymxc0`，UART3 为 `ttymxc2`，到 ATK 的实际通路待测 |
+| 运行系统的 UART、网口和设备节点 | SSH 已核 | `serial2` 指向 `serial@021ec000`，网口为 `eth0` |
 
 ## 开发使用建议
 
@@ -88,17 +88,27 @@ python software/imx6ull/tools/validate_inputs.py `
 ```
 
 - 板卡核查、构建与部署见 [04B 开发计划](../../docs/software/plan_mx6ull.md)。
-- 禁能握手、状态、停止和故障回读见 [04C 联调计划](../../docs/software/plan_link.md)。当前 [F411 镜像](../stm32f411/README.md)仅输出文本诊断，尚不接收命令。
+- 禁能握手、状态、停止和故障回读见 [04C 联调计划](../../docs/software/plan_link.md)。[F411 命令分发](../stm32f411/app/diag_uart.c)支持 D29 四类命令，版本查询仍返回不支持。
 - 逐拍控制由 F411 负责，控制算法归 [control/](../control/README.md)。
 
 ### 离线诊断入口
 
 `tools/uart_session.py` 提供 POSIX 非阻塞串口端点，`tools/uart_diagnostic.py` 提供 Python 3.11+ 主机侧诊断命令行。板端使用 `tools/uart_diagnostic_legacy.py`，兼容 Python 3.5.1，部署包只携带这份兼容脚本。
 
-```sh
-python3 tools/uart_diagnostic.py --device /dev/ttymxc2 version
+在仓库根目录运行 PC 对拍。默认只使用模拟寄存器，不连接开发板。
+
+```powershell
+cmake -S software/imx6ull -B build/imx6ull/uart_pc -G Ninja -DIMX6ULL_BUILD_TESTS=ON
+cmake --build build/imx6ull/uart_pc --parallel
+ctest --test-dir build/imx6ull/uart_pc --output-on-failure
 ```
 
-该命令不会自动授权或运行场景。真实设备使用前仍需完成 [04B 开发计划](../../docs/software/plan_mx6ull.md) 中的针序、电平、协议和安全检查，并获得当前操作的明确授权。
+单独运行下列命令可在已授权的 `atk-imx6u` 上重放 PC 对拍帧。脚本通过 SSH 标准输入运行工作区版本，自动创建和关闭 PTY，不安装文件、不访问物理串口。诊断 CLI 退出码 0 表示成功，1 表示对端未确认成功（保留响应 JSON），2 表示参数或传输失败。
+
+```powershell
+python -B software/imx6ull/tests/uart_cross_check.py build/imx6ull/uart_pc/uart_peer.exe --ssh-pty
+```
+
+真实设备使用前仍需完成 [04B 开发计划](../../docs/software/plan_mx6ull.md) 中的针序、电平、协议和安全检查，并获得当前操作的明确授权。
 
 [软件工程总览](../README.md) · [开发进展](../../docs/README.md)

@@ -49,7 +49,7 @@ def run(device: str, command: str, *, baudrate: int, timeout_ms: int,
                                    response_timeout_ms=timeout_ms, retries=retries)
         hello = client.hello()
         result: dict[str, object] = {"hello": response_to_dict(hello)}
-        if command != "hello":
+        if client.connected and command != "hello":
             response = client.request(COMMANDS[command])
             result[command] = response_to_dict(response)
         result["state"] = client.state.value
@@ -68,12 +68,13 @@ def main() -> int:
     parser.add_argument("--session-id", type=lambda value: int(value, 0))
     args = parser.parse_args()
     try:
-        print(json.dumps(run(args.device, args.command, baudrate=args.baudrate,
-                             timeout_ms=args.timeout_ms, retries=args.retries,
-                             session_id=args.session_id), ensure_ascii=False, indent=2))
+        result = run(args.device, args.command, baudrate=args.baudrate,
+                     timeout_ms=args.timeout_ms, retries=args.retries, session_id=args.session_id)
     except (OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))
-    return 0
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    reply = result.get(args.command, result["hello"])
+    return 1 if reply["status"] or reply["error"] else 0
 
 
 if __name__ == "__main__":

@@ -64,13 +64,20 @@ def configure_serial(fd, baudrate):
     if os.name != "posix":
         raise RuntimeError("该端点只支持 POSIX 串口")
     import termios
-    import tty
 
     if baudrate not in BAUD_RATES:
         raise ValueError("不支持的波特率")
     original = termios.tcgetattr(fd)
-    tty.setraw(fd)
+    # 板端精简 Python 缺少 tty。直接构造 raw 8N1，避免中途修改终端。
     attrs = termios.tcgetattr(fd)
+    attrs[0] = 0
+    attrs[1] = 0
+    attrs[2] &= ~(termios.CSIZE | termios.PARENB | termios.CSTOPB |
+                  getattr(termios, "CRTSCTS", 0))
+    attrs[2] |= termios.CS8 | termios.CREAD | termios.CLOCAL
+    attrs[3] = 0
+    attrs[6][termios.VMIN] = 1
+    attrs[6][termios.VTIME] = 0
     speed = getattr(termios, BAUD_RATES[baudrate])
     attrs[4] = speed
     attrs[5] = speed
@@ -176,7 +183,7 @@ def run(device, command, baudrate, timeout_ms, retries, session_id):
             "hello": {"status": hello_status, "error": hello_error,
                       "body_hex": hello_body.hex()},
         }
-        if command != "hello":
+        if (hello_status, hello_error) == (0, 0) and command != "hello":
             status, error, body = exchange(
                 fd, COMMANDS[command], session_id, 1,
                 timeout_ms=timeout_ms, retries=retries
@@ -184,10 +191,12 @@ def run(device, command, baudrate, timeout_ms, retries, session_id):
             result[command] = {"status": status, "error": error, "body_hex": body.hex()}
         return result
     finally:
-        if original is not None:
-            import termios
-            termios.tcsetattr(fd, termios.TCSANOW, original)
-        os.close(fd)
+        try:
+            if original is not None:
+                import termios
+                termios.tcsetattr(fd, termios.TCSANOW, original)
+        finally:
+            os.close(fd)
 
 
 def main():
@@ -211,7 +220,7 @@ def main():
         print("诊断失败: {0}".format(error), file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0
+    return 1 if any(item["status"] or item["error"] for item in result.values()) else 0
 
 
 if __name__ == "__main__":

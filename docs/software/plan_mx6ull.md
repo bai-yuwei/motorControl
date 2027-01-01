@@ -1,6 +1,6 @@
 # 04B · i.MX6ULL 嵌入式 Linux 软件与 13 联网验收
 
-**状态为主机离线验收和 04B.3 只读部署验收已通过，常驻只读服务已完成开机验证，尚无真实 UART 联调证据。** 正点原子开发板已持有，首版 F411 试验口目标为 MINI 底板 `ATK MODULE` 的 UART3_TXD/RXD，子型号、BSP、设备树节点和接口电平待核。代码归 [software/imx6ull/](../../software/imx6ull/)。接口以 [04C](plan_link.md) 为准，配套 [04A](plan_step6.md)。首个里程碑是在功率级断开的台架上，Linux 可独立启动、识别 F411、读故障、发停止、保存带版本记录，重连后保持待机。
+**状态为主机离线验收和 04B.3 只读部署验收已通过，常驻只读服务已完成开机验证，尚无真实 UART 联调证据。** 正点原子开发板已持有，首版 F411 试验口目标为 MINI 底板 `ATK MODULE` 的 UART3_TXD/RXD，底板丝印为 `ATK-DL6Y2CM V2.2`，UART3 节点为 `/dev/ttymxc2`，实物针序和电平待核。代码归 [software/imx6ull/](../../software/imx6ull/)。接口以 [04C](plan_link.md) 为准，配套 [04A](plan_step6.md)。首个里程碑是在功率级断开的台架上，Linux 可独立启动、识别 F411、读故障、发停止、保存带版本记录，重连后保持待机。
 
 本计划按“先离线、后板端、再无动力联调、最后联网验收”执行。每个工作包都必须同时交付实现、测试结果和可定位的证据索引，只有满足退出条件才进入下一包。接线、上电、烧录和真实串口联调属于硬件操作，须通过安全检查并获得用户对当前具体操作的明确授权。
 
@@ -248,9 +248,9 @@
 | 工作包 | 当前状态 | 下一步 | 完成证据 |
 |---|---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
-| B 板卡核查 | 进行中（系统、网络、UART3 软件侧和 ATK/JP3 丝印已复核） | 补齐底板版本、ATK MODULE 实测电平、空闲电平和启动日志 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`、`logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`，电压记录和启动日志待补 |
+| B 板卡核查 | 进行中（系统、网络、UART3 软件侧和 ATK/JP3 丝印已复核） | 复核 V2.2 的 ATK 针序、跳线隔离、空闲电平和启动日志 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`、`logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`，电压记录和启动日志待补 |
 | C 部署基线 | 部署、版本查询、只读自检、回退和常驻服务开机验证已完成 | 保持服务只读和回环绑定，待协议确认后再评估隔离网络监听 | `logs/imx6ull/20270101_04b3_deploy_verify.txt`、`logs/imx6ull/20270101_04b3_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
-| D 会话联调 | 传输层、会话、协议伪终端回环和可注入 UART 会话客户端离线完成 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告；真实链路待补 |
+| D 会话联调 | PC D29 对拍及板端 PTY 重放通过 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | `logs/imx6ull/20270102_uart_d29_pty/uart_cross_pty.txt`，真实链路待补 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
 | F 禁能回放 | 离线比较器完成，待硬件前置 | 04A.7、04C.2–6 就绪后分批传送冻结向量并逐拍比较 | 零漏拍、状态连续和误差报告 |
 | G 网络与恢复 | 本地 socket、服务、资源与恢复离线原型完成 | 增加权限隔离和更长持续负载测试 | 网络异常、资源峰值和恢复记录 |
@@ -332,8 +332,8 @@
 用户提供 MINI 底板照片并确认已拔掉 `JP3` 上的两组蓝色跳线帽。照片可见底板丝印为 `ATK MODULE`，旁侧选择器标注 `JP3`，并标出 `U3_T`、`U3_R` 两路。该实物标号解决了项目记录中 `JP3` 与部分外部资料使用 `JP1` 的命名差异，本板按照片丝印使用 `JP3`。
 
 - 当前状态为 JP3 已拔除，F411/J15 尚未连接，未发送 UART 数据。
-- 仍按 ATK 资料的 6 针信号定义准备接线。F411 J15.3 TX 接 ATK.4 UART3_RXD，J15.4 RX 接 ATK.3 UART3_TXD，J15.2 GND 接 ATK.5 GND，J15.1 3V3 保持悬空。
-- 用户当前没有万用表，ATK.6 VCC 对 ATK.5 GND、ATK.3 和 ATK.4 的实际电压未测。3.3 V TTL、电平空闲状态和共地仍是未通过项，不进入真实 UART 联调。
+- 复核第 4 张照片，底板背面丝印为 `ATK-DL6Y2CM V2.2`。此前参考图的 ATK 数字脚号仍需按该修订的原理图及通断实测确认。按信号方向，J15.3 TX 对应 UART3_RXD，J15.4 RX 对应 UART3_TXD，J15.2 对应 GND。J15.1 和 ATK 电源脚均不接。
+- 用户当前没有万用表，模块供电与 UART 信号电平须分别核对，不能用 VCC 判断逻辑电平。空闲电平、共地和跳线移除后的隔离仍待实测，不进入真实 UART 联调。
 - 原始照片核对摘要保存在本机忽略目录 `logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`。照片本身由用户保管，未复制进仓库。
 
 ## 04B.4/04B.5 离线实现补充（2027-01-01）
@@ -346,6 +346,15 @@
 - 验收命令为 `python software/imx6ull/tools/offline_acceptance.py --build-dir build/imx6ull-clean2 --skip-build --output logs/imx6ull/20270101_110805/offline_acceptance_04b4_04b5_final.json`。结果为 CTest 1/1、主机 self-test 通过、Python 测试 47 passed，报告保存在本机忽略目录。
 
 该补充只证明离线逻辑，未打开真实串口。04B.4/04B.5 的真实链路退出条件仍需要协议冻结、UART3 针序和电平核对，以及用户对无动力联调的单独授权。
+
+## 04B.4/04B.5 及 04C.1 禁能帧对拍（2027-01-02）
+
+基于 `8083f92` 工作区，按[离线诊断入口](../../software/imx6ull/README.md#离线诊断入口)构建并运行。原始记录在本机忽略目录 `logs/imx6ull/20270102_uart_d29_pty/`。
+
+- PC 上用 Python 生成请求，逐字节送入 F411 的 `diag_uart_poll` 和模拟 USART2。i.MX6ULL C 解码器校验响应，Python 独立比较完整帧和模拟关断写入。18 次输入均符合 D29 预期，覆盖握手、状态、故障、重复 STOP、错误会话、旧序号、回绕、坏 CRC 后恢复和停止后故障保持。D29 拒绝 GET_VERSION（错误码 4），草案模拟器另测 32 字节版本体。
+- MX6ULL 的 Python 3.5.1 缺少 `tty`，旧脚本只运行帮助时未暴露。工作区脚本改用 `termios`，通过 SSH 标准输入在板端新建 PTY 上重放对拍响应和合成异常帧。9 项通过，包含四类正常命令、版本拒绝、握手拒绝后无后续请求、噪声与坏帧、握手丢包重试和持续超时。逐次检查 115200 8N1 设置与退出恢复。200 ms 等待和两次发送仅用于测试。
+- 帧与 CLI 输出见 `uart_cross_pty.txt`，服务复核见 `post_ssh.txt`。未替换 `/opt` 旧脚本，未打开物理 UART。回环只读服务仍监听 `127.0.0.1:19090`。PTY 不验证物理电平、实际波特率、时序或真实关断，04C.1 协议尚未冻结。
+- `offline.json` 记录 i.MX6ULL CTest 2/2、主机自检、输入校验和 61 项 Python 测试通过。全仓 pytest 206 项通过（含上述 61 项），F411 主机 CTest 45/45，见 `pytest.txt` 和 `f411_ctest.txt`。
 
 ## 变更和暂停规则
 

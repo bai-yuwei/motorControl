@@ -72,3 +72,16 @@ def test_new_mcu_rejects_old_session() -> None:
     request = PSEUDO.Frame(0x02, 0x1234, 1)
     response = mcu.handle(request)
     assert response.payload[1] == 2
+
+
+def test_version_body_has_fixed_offsets_and_matches_hello() -> None:
+    mcu = PSEUDO.LoopbackMcu(firmware_id=0x12345678)
+    mcu.handle(PSEUDO.Frame(1, 7, 0))
+    response = decode_one(mcu.handle(PSEUDO.Frame(5, 7, 1)).encode())
+    assert response.payload[:2] == b"\0\0"
+    product, major, minor, patch, config, fw_id, digest = struct.unpack(
+        "<8sBBBBI16s", response.payload[2:]
+    )
+    assert product == b"dc-servo"
+    assert fw_id == 0x12345678
+    assert digest == bytes(16)

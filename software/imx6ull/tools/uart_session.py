@@ -355,7 +355,7 @@ class UartSessionClient:
             if self.state is not ClientState.DISCONNECTED:
                 self._revoke("hello_failed")
             raise
-        self.connected = response.status == 0
+        self.connected = (response.status, response.error) == (0, 0)
         self.authority = False
         if self.connected:
             self._set_state(ClientState.STANDBY, "hello")

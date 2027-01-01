@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections import deque
+from contextlib import nullcontext
+import json
 from pathlib import Path
 import socket
 import sys
@@ -13,6 +15,7 @@ TOOLS = Path(__file__).parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from pseudo_terminal import Frame, FrameDecoder, LoopbackMcu
+import uart_diagnostic
 from uart_session import (
     ClientState,
     FlushResult,
@@ -131,6 +134,28 @@ def test_session_handshake_status_and_stop_with_partial_io() -> None:
     stopped = client.stop()
     assert stopped.status == 0
     assert client.authority is False
+
+
+@pytest.mark.parametrize("hello, commands", [
+    (b"\1\2", [1]),
+    (b"\0\1\1", [1]),
+    (b"\0\0\1", [1, 5]),
+])
+def test_pc_cli_preserves_rejection(monkeypatch, capsys, hello, commands) -> None:
+    """PC CLI 保留拒绝帧，只有握手成功才允许继续查询。"""
+    endpoint = BufferedEndpoint(max_write=64, reads=[
+        Frame(0x81, 7, 0, hello).encode(),
+        Frame(0x85, 7, 1, b"\1\4").encode(),
+    ])
+    monkeypatch.setattr(uart_diagnostic, "PosixSerialEndpoint",
+                        lambda *args, **kwargs: nullcontext(endpoint))
+    monkeypatch.setattr(sys, "argv", ["diag", "--device", "fake", "--session-id", "7", "version"])
+    assert uart_diagnostic.main() == 1
+    frames = FrameDecoder().feed(bytes(endpoint.written), 0)
+    assert [frame.frame_type for frame in frames] == commands
+    report = json.loads(capsys.readouterr().out)
+    assert report["hello"]["error"] == hello[1]
+    assert ("version" in report) == (5 in commands)
 
 
 def test_timeout_retries_same_frame_and_preserves_sequence() -> None:

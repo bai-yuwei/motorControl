@@ -156,7 +156,9 @@ class LoopbackMcu:
         elif request.frame_type == 0x04:
             response = self._response(request, 0, 0, bytes(24))
         elif request.frame_type == 0x05:
-            response = self._response(request, 0, 0, b"dc-servo\x00" + bytes(24))
+            # 产品标识占满 8 字节，未提供的版本、配置和摘要补零。
+            body = struct.pack("<8s4xI16x", b"dc-servo", self.firmware_id)
+            response = self._response(request, 0, 0, body)
         elif request.frame_type == 0x06:
             response = self._response(request, 0, 0)
         else:
