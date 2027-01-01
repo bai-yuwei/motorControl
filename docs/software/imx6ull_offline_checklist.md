@@ -44,6 +44,26 @@
 
 ## 验证证据
 
+### 2027-01-02 记录中止、写入失败与跨批回放
+
+基于 `196a161` 的工作区，证据位于本机忽略目录 `logs/imx6ull/20270102_recovery/`。复跑时在仓库根目录执行下列命令。
+
+```powershell
+$env:PYTHONUTF8 = '1'
+python -B software/imx6ull/tools/offline_acceptance.py --build-dir build/imx6ull/recovery_clean
+ctest --test-dir build/imx6ull/recovery_clean -V -R log_roundtrip
+python -B -m pytest -q
+cmake --build software/stm32f411/build/host --parallel
+ctest --test-dir software/stm32f411/build/host --output-on-failure
+```
+
+- C 写入回调在第二个样本模拟失败，另测只读元数据流、队列满和介质恢复。写入出错后拒绝继续追加，正常中止先排空队列，元数据写失败也不会保留完成状态。只验证标准库写入和刷新结果，未做实盘耗尽、断电持久性或实时停机延迟测试。
+- [跨语言回放测试](../../software/imx6ull/tests/log_roundtrip.py)在临时目录核对当前 PC 小端结构体、CSV 各字段、原始文件 CRC32、元数据和导出索引。完整 130 拍按 64、64、2 分批，跨过 u32 回绕，修改第 66 行反馈后定位到拍号 1。67 拍中止样例保留末尾 3 拍，元数据标记中止。空数据、空比较列、非有限容差和越界拍号均拒绝。见 `log_roundtrip.txt`。
+- `offline.json` 记录干净构建、CTest 3/3、自检、输入校验和 75 项 i.MX6ULL Python 测试通过。全仓 pytest 220 项通过（含这 75 项），anyio、dash 各一条弃用警告。F411 主机 CTest 45/45。见 `pytest.txt` 和 `f411_ctest.txt`。
+- Zig 交叉构建关闭主机测试，`readelf` 核对 ARM ELF32、硬浮点、最高 GLIBC 依赖 2.17，见 `arm_abi.txt`。未部署该构建。板端 PTY 复核另见 [04B 计划](plan_mx6ull.md#断线恢复复核2027-01-02)。
+
+### 2027-01-01 验收入口
+
 2027-01-01 追加修复离线验收入口。指定不存在的构建目录时，脚本现在会先使用 Ninja 自动执行 CMake 配置；命令不可启动时返回结构化失败项，不再抛出未处理的 `FileNotFoundError`。回归测试覆盖了缺失命令和新构建目录路径。
 
 ```powershell

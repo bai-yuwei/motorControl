@@ -251,7 +251,7 @@
 | B 板卡核查 | 进行中（系统、网络、UART3 软件侧和 ATK/JP3 丝印已复核） | 复核 V2.2 的 ATK 针序、跳线隔离、空闲电平和启动日志 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`、`logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`，电压记录和启动日志待补 |
 | C 部署基线 | 部署、版本查询、只读自检、回退和常驻服务开机验证已完成 | 保持服务只读和回环绑定，待协议确认后再评估隔离网络监听 | `logs/imx6ull/20270101_04b3_deploy_verify.txt`、`logs/imx6ull/20270101_04b3_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
 | D 会话联调 | PC D29 对拍及板端 PTY 重放通过 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | `logs/imx6ull/20270102_uart_d29_pty/uart_cross_pty.txt`，真实链路待补 |
-| E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
+| E 记录与参数 | 参数、场景、记录包、导出索引和跨批回放已离线验证 | 确认板端字段，补测慢盘压力下的停止延迟及断电恢复 | [记录中止、写入失败与跨批回放](imx6ull_offline_checklist.md#2027-01-02-记录中止写入失败与跨批回放) |
 | F 禁能回放 | 离线比较器完成，待硬件前置 | 04A.7、04C.2–6 就绪后分批传送冻结向量并逐拍比较 | 零漏拍、状态连续和误差报告 |
 | G 网络与恢复 | 本地 socket、服务、资源与恢复离线原型完成 | 增加权限隔离和更长持续负载测试 | 网络异常、资源峰值和恢复记录 |
 | H 04B.12/13 验收 | 主机侧离线验收汇总完成，待 F、G 硬件证据 | 独立复现部署、回放和数据重算 | 验收矩阵、部署包和完整试验包 |

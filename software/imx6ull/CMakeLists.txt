@@ -62,5 +62,7 @@ if(IMX6ULL_BUILD_TESTS)
         find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
         add_test(NAME uart_cross_check COMMAND "${Python3_EXECUTABLE}" -B
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/uart_cross_check.py" $<TARGET_FILE:uart_peer>)
+        add_test(NAME log_roundtrip COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/log_roundtrip.py" $<TARGET_FILE:imx6ull_core_tests>)
     endif()
 endif()

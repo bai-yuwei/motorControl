@@ -13,6 +13,10 @@ from typing import Any, Mapping, Sequence
 class BatchReplayError(ValueError):
     """批次边界或拍号不满足要求。"""
 
+    def __init__(self, message: str, index: int = 0) -> None:
+        super().__init__(message)
+        self.index = index
+
 
 class BatchReplaySession:
     """维护跨批次连续的拍号状态。"""
@@ -27,19 +31,18 @@ class BatchReplaySession:
 
         if not rows:
             raise BatchReplayError("空批次")
-        ticks: list[int] = []
-        for row in rows:
+        expected = self.next_tick
+        for index, row in enumerate(rows):
             try:
-                ticks.append(int(row["tick"]))
+                tick = int(row["tick"])
             except (KeyError, TypeError, ValueError) as exc:
-                raise BatchReplayError("批次缺少合法 tick") from exc
-        expected = ticks[0] if self.next_tick is None else self.next_tick
-        if ticks[0] != expected:
-            raise BatchReplayError(f"批次起点错误，期望 {expected}，收到 {ticks[0]}")
-        for index, tick in enumerate(ticks):
-            if tick != expected + index:
-                raise BatchReplayError(f"批次内拍号错误，期望 {expected + index}，收到 {tick}")
-        self.next_tick = ticks[-1] + 1
+                raise BatchReplayError("批次缺少合法 tick", index) from exc
+            if not 0 <= tick <= 0xffffffff:
+                raise BatchReplayError(f"拍号超出 u32 范围，收到 {tick}", index)
+            if expected is not None and tick != expected:
+                raise BatchReplayError(f"拍号错误，期望 {expected}，收到 {tick}", index)
+            expected = (tick + 1) & 0xffffffff
+        self.next_tick = expected
         self.batch_count += 1
         self.processed_rows += len(rows)
 
@@ -57,11 +60,12 @@ def compare_batches(reference: Sequence[Mapping[str, str]], target: Sequence[Map
         "max_abs_error": {column: 0.0 for column in columns},
         "first_failure": None,
     }
-    if batch_size <= 0 or atol < 0.0 or rtol < 0.0:
+    if (batch_size <= 0 or not columns or not math.isfinite(atol) or not math.isfinite(rtol)
+            or atol < 0.0 or rtol < 0.0):
         report["passed"] = False
         report["first_failure"] = {"reason": "invalid_options"}
         return report
-    if len(reference) != len(target):
+    if not reference or len(reference) != len(target):
         report["passed"] = False
         report["first_failure"] = {"reason": "row_count"}
         return report
@@ -75,7 +79,8 @@ def compare_batches(reference: Sequence[Mapping[str, str]], target: Sequence[Map
             target_session.submit_batch(target_batch)
         except BatchReplayError as exc:
             report["passed"] = False
-            report["first_failure"] = {"row": offset, "reason": "batch", "detail": str(exc)}
+            report["first_failure"] = {"row": offset + exc.index, "reason": "batch",
+                                       "detail": str(exc)}
             break
         report["batches"] += 1
         for index, (expected, actual) in enumerate(zip(reference_batch, target_batch, strict=True)):
@@ -96,13 +101,13 @@ def compare_batches(reference: Sequence[Mapping[str, str]], target: Sequence[Map
                     report["first_failure"] = {"row": row_index, "reason": "column",
                                                 "column": column, "detail": str(exc)}
                     break
-                if not math.isfinite(expected_value) or not math.isfinite(actual_value):
-                    passed = False
-                    error = math.inf
-                else:
-                    error = abs(actual_value - expected_value)
+                error = abs(actual_value - expected_value)
+                if math.isfinite(error):
+                    report["max_abs_error"][column] = max(report["max_abs_error"][column], error)
                     passed = error <= atol + rtol * abs(expected_value)
-                report["max_abs_error"][column] = max(report["max_abs_error"][column], error)
+                else:
+                    report["max_abs_error"][column] = None
+                    passed = False
                 if not passed:
                     report["passed"] = False
                     report["first_failure"] = {"row": row_index, "tick": expected.get("tick"),
@@ -118,12 +123,21 @@ def compare_batches(reference: Sequence[Mapping[str, str]], target: Sequence[Map
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
-    """读取带 tick 列的 CSV。"""
+    """读取回放或采集 CSV，保留原始 mcu_tick 并统一到 tick。"""
 
     with path.open("r", encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    if rows and "tick" not in rows[0]:
-        raise ValueError(f"{path} 缺少 tick 列")
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames or []
+        if len(set(fields)) != len(fields):
+            raise ValueError(f"{path} 列名重复")
+        if not {"tick", "mcu_tick"}.intersection(fields):
+            raise ValueError(f"{path} 缺少 tick 或 mcu_tick 列")
+        rows = list(reader)
+    if "mcu_tick" in fields:
+        for row in rows:
+            if "tick" in row and row["tick"] != row["mcu_tick"]:
+                raise ValueError(f"{path} 的 tick 与 mcu_tick 不一致")
+            row["tick"] = row["mcu_tick"]
     return rows
 
 

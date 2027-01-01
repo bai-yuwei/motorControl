@@ -111,6 +111,9 @@ int imx6ull_log_package_append(imx6ull_log_package *package,
     if ((package == NULL) || (sample == NULL) || (package->state != IMX6ULL_LOG_ACTIVE)) {
         return -1;
     }
+    if (package->write_failed || package->queue.dropped_full) {
+        return -4;
+    }
     if (package->has_next_tick == 0U) {
         package->next_tick = sample->mcu_tick + 1U;
         package->has_next_tick = 1U;
@@ -131,11 +134,20 @@ int imx6ull_log_package_append(imx6ull_log_package *package,
         }
     }
     if (imx6ull_record_queue_push(&package->queue, sample) != 0) {
-        package->write_failed = 1U;
+        /* 队满时队列已记录丢样，仍允许写出此前成功入队的前缀。 */
+        if (!package->queue.dropped_full) {
+            package->write_failed = 1U;
+        }
         return -4;
     }
     package->received_samples++;
     return 0;
+}
+
+/* 检查可选输出流（无单位），包括缓存写回时才报告的错误。成功返回 0。 */
+static int flush_output(FILE *stream)
+{
+    return stream != NULL && (fflush(stream) != 0 || ferror(stream)) ? -1 : 0;
 }
 
 int imx6ull_log_package_flush(imx6ull_log_package *package)
@@ -144,6 +156,9 @@ int imx6ull_log_package_flush(imx6ull_log_package *package)
 
     if ((package == NULL) || (package->state != IMX6ULL_LOG_ACTIVE)) {
         return -1;
+    }
+    if (package->write_failed) {
+        return -3;
     }
     while (package->queue.count > 0U) {
         if (imx6ull_record_queue_pop(&package->queue, &sample) != 0) {
@@ -154,8 +169,14 @@ int imx6ull_log_package_flush(imx6ull_log_package *package)
                          package->raw_write_context, package->csv_stream, &sample,
                          &package->raw_crc32) != 0) {
             package->write_failed = 1U;
-            return -3;
+            break;
         }
+    }
+    const int raw_result = flush_output(package->raw_stream);
+    const int csv_result = flush_output(package->csv_stream);
+    if (package->write_failed || raw_result || csv_result) {
+        package->write_failed = 1U;
+        return -3;
     }
     return 0;
 }
@@ -183,7 +204,8 @@ int imx6ull_log_package_write_metadata(imx6ull_log_package *package)
                 package->metadata.calibration_version, package->metadata.start_reason,
                 package->metadata.end_reason, package->state, package->metadata.expected_samples,
                 package->received_samples, package->missing_samples, package->duplicate_samples,
-                package->out_of_order_samples, finalized_crc) < 0) {
+                package->out_of_order_samples, finalized_crc) < 0 ||
+        flush_output(package->metadata_stream) != 0) {
         package->write_failed = 1U;
         return -1;
     }
@@ -196,7 +218,7 @@ int imx6ull_log_package_complete(imx6ull_log_package *package, const char *end_r
         return -1;
     }
     copy_text(package->metadata.end_reason, end_reason);
-    if ((imx6ull_log_package_flush(package) != 0) || (package->write_failed != 0U) ||
+    if ((imx6ull_log_package_flush(package) != 0) || package->queue.dropped_full ||
         ((package->metadata.expected_samples > 0U) &&
          (package->received_samples != package->metadata.expected_samples)) ||
         (package->missing_samples != 0U) || (package->duplicate_samples != 0U) ||
@@ -206,16 +228,25 @@ int imx6ull_log_package_complete(imx6ull_log_package *package, const char *end_r
         return -2;
     }
     package->state = IMX6ULL_LOG_COMPLETE;
-    return imx6ull_log_package_write_metadata(package);
+    if (imx6ull_log_package_write_metadata(package) != 0) {
+        package->state = IMX6ULL_LOG_ABORTED;
+        return -1;
+    }
+    return 0;
 }
 
 int imx6ull_log_package_abort(imx6ull_log_package *package, const char *end_reason)
 {
+    int data_result;
     if ((package == NULL) || (package->state != IMX6ULL_LOG_ACTIVE)) {
         return -1;
     }
     copy_text(package->metadata.end_reason, end_reason);
+    /* 只有活动态允许排空队列。数据写失败时仍尝试保存中止原因。 */
+    data_result = imx6ull_log_package_flush(package);
     package->state = IMX6ULL_LOG_ABORTED;
-    (void)imx6ull_log_package_flush(package);
-    return imx6ull_log_package_write_metadata(package);
+    if (imx6ull_log_package_write_metadata(package) != 0) {
+        return -1;
+    }
+    return (data_result != 0 || package->queue.dropped_full) ? -2 : 0;
 }

@@ -394,13 +394,150 @@ static void test_log_package(void)
     fclose(metadata_stream);
 }
 
-int main(void)
+/* 初次写成功、第二次失败，模拟磁盘耗尽。中止必须返回失败且保留中止记录。 */
+static void test_abort_write_failure(void)
 {
+    imx6ull_log_package package;
+    imx6ull_log_metadata metadata = {0};
+    imx6ull_record_sample sample = {0};
+    failing_log_sink sink = {0U, 1U};
+    FILE *csv = tmpfile();
+    FILE *meta = tmpfile();
+    char line[512];
+    assert(csv && meta);
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, NULL, csv, meta) == 0);
+    imx6ull_log_package_set_raw_write_hook(&package, failing_log_write, &sink);
+    for (sample.mcu_tick = 0U; sample.mcu_tick < 3U; ++sample.mcu_tick) {
+        assert(imx6ull_log_package_append(&package, &sample) == 0);
+    }
+    assert(imx6ull_log_package_abort(&package, "link_lost") != 0);
+    assert(package.state == IMX6ULL_LOG_ABORTED && package.write_failed);
+    assert(imx6ull_log_package_append(&package, &sample) != 0);
+    rewind(csv);
+    assert(fgets(line, sizeof(line), csv) && strstr(line, "mcu_tick"));
+    assert(fgets(line, sizeof(line), csv) && strncmp(line, "0,", 2U) == 0);
+    assert(fgets(line, sizeof(line), csv) == NULL);
+    rewind(meta);
+    line[fread(line, 1U, sizeof(line) - 1U, meta)] = '\0';
+    assert(strstr(line, "link_lost") && strstr(line, "\"state\": 3"));
+    fclose(csv);
+    fclose(meta);
+}
+
+/* 模拟写盘中断后介质恢复，本轮只应保留最初连续写入的前缀。 */
+static void test_write_failure_latches_until_abort(void)
+{
+    imx6ull_log_package package;
+    imx6ull_log_metadata metadata = {0};
+    imx6ull_record_sample sample = {0};
+    failing_log_sink sink = {0U, 1U};
+    FILE *csv = tmpfile();
+    assert(csv);
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, NULL, csv, NULL) == 0);
+    imx6ull_log_package_set_raw_write_hook(&package, failing_log_write, &sink);
+    for (sample.mcu_tick = 0U; sample.mcu_tick < 3U; ++sample.mcu_tick) {
+        assert(imx6ull_log_package_append(&package, &sample) == 0);
+    }
+    assert(imx6ull_log_package_flush(&package) != 0);
+    sink.fail_after = 10U;
+    assert(imx6ull_log_package_append(&package, &sample) != 0);
+    assert(imx6ull_log_package_abort(&package, "disk_full") != 0);
+    assert(package.state == IMX6ULL_LOG_ABORTED && sink.calls == 1U);
+    fclose(csv);
+}
+
+/* 生产快于写盘时，拒绝超容量样本，排空先前队列但不得报告完成。 */
+static void test_overflow_preserves_prefix(void)
+{
+    imx6ull_log_package package;
+    imx6ull_log_metadata metadata = {0};
+    imx6ull_record_sample sample = {0};
+    FILE *raw = tmpfile();
+    assert(raw);
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, raw, NULL, NULL) == 0);
+    for (sample.mcu_tick = 0; sample.mcu_tick < IMX6ULL_RECORD_QUEUE_CAPACITY; ++sample.mcu_tick) {
+        assert(imx6ull_log_package_append(&package, &sample) == 0);
+    }
+    assert(imx6ull_log_package_append(&package, &sample) == -4);
+    assert(imx6ull_log_package_complete(&package, "overflow") != 0);
+    assert(package.state == IMX6ULL_LOG_ABORTED && package.queue.dropped_full == 1U);
+    assert(ftell(raw) == (long)(IMX6ULL_RECORD_QUEUE_CAPACITY * sizeof(sample)));
+    fclose(raw);
+}
+
+/* 用只读流模拟尾记录无法写入，防止内存状态误报完成。 */
+static void test_metadata_write_failure(void)
+{
+    imx6ull_log_package package;
+    imx6ull_log_metadata metadata = {0};
+    FILE *raw = tmpfile();
+    FILE *meta = fopen(__FILE__, "rb");
+    assert(raw && meta);
+    imx6ull_log_package_init(&package);
+    assert(imx6ull_log_package_begin(&package, &metadata, raw, NULL, meta) == 0);
+    assert(imx6ull_log_package_complete(&package, "done") != 0);
+    assert(package.state == IMX6ULL_LOG_ABORTED && package.write_failed);
+    fclose(raw);
+    fclose(meta);
+}
+
+/* 仅供回放测试在新建临时目录调用。生成跨 u32 回绕的模拟记录，返回非零表示失败。 */
+static int export_fixture(int abort_run)
+{
+    imx6ull_log_package package;
+    imx6ull_log_metadata metadata = {"roundtrip", "pc", "0.1.0", "1", "p1", "s1",
+                                     "c1", "test", "", 130U};
+    imx6ull_record_sample sample = {0};
+    FILE *raw = fopen("raw.bin", "wb");
+    FILE *csv = fopen("samples.csv", "wb");
+    FILE *meta = fopen("metadata.json", "wb");
+    int result = 1;
+    imx6ull_log_package_init(&package);
+    if (!raw || !csv || !meta ||
+        imx6ull_log_package_begin(&package, &metadata, raw, csv, meta) != 0) {
+        goto close_files;
+    }
+    for (uint32_t i = 0; i < (abort_run ? 67U : 130U); ++i) {
+        sample.mcu_tick = UINT32_MAX - 63U + i;
+        sample.mcu_time_us = i * 1000U;
+        sample.reference = (float)i / 10.0F;
+        sample.feedback = -(float)i / 13.0F;
+        sample.state = 1U;
+        sample.jitter_us = (int32_t)(i % 5U) - 2;
+        if (imx6ull_log_package_append(&package, &sample) != 0 ||
+            ((i + 1U) % 64U == 0U && imx6ull_log_package_flush(&package) != 0)) {
+            goto close_files;
+        }
+    }
+    result = abort_run ? imx6ull_log_package_abort(&package, "link_lost")
+                       : imx6ull_log_package_complete(&package, "finished");
+close_files:
+    if (raw && fclose(raw)) { result = 1; }
+    if (csv && fclose(csv)) { result = 1; }
+    if (meta && fclose(meta)) { result = 1; }
+    return result;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "--complete-fixture") == 0) {
+        return export_fixture(0);
+    }
+    if (argc == 2 && strcmp(argv[1], "--abort-fixture") == 0) {
+        return export_fixture(1);
+    }
     test_protocol_vector();
     test_incremental_errors();
     test_response_and_session();
     test_record_queue();
     test_transport_layer();
     test_log_package();
+    test_abort_write_failure();
+    test_write_failure_latches_until_abort();
+    test_overflow_preserves_prefix();
+    test_metadata_write_failure();
     return 0;
 }
