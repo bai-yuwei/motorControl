@@ -1,0 +1,253 @@
+"""UART 会话客户端的离线回环测试。"""
+
+from __future__ import annotations
+
+from collections import deque
+from pathlib import Path
+import sys
+
+import pytest
+
+TOOLS = Path(__file__).parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+
+from pseudo_terminal import Frame, FrameDecoder, LoopbackMcu
+from uart_session import (
+    ClientState,
+    FlushResult,
+    NonBlockingTransport,
+    UartSessionClient,
+    UartSessionError,
+    UartTimeout,
+    new_session_id,
+)
+
+
+class LoopbackEndpoint:
+    """用伪 MCU 模拟部分写入、丢响应和分段读取。"""
+
+    def __init__(self, mcu: LoopbackMcu, *, max_write: int = 5,
+                 drop_responses: int = 0) -> None:
+        self.mcu = mcu
+        self.max_write = max_write
+        self.drop_responses = drop_responses
+        self.decoder = FrameDecoder()
+        self.rx = deque()
+
+    def write(self, data: bytes) -> int:
+        amount = min(len(data), self.max_write)
+        for frame in self.decoder.feed(data[:amount], 0):
+            if self.drop_responses:
+                self.drop_responses -= 1
+                continue
+            self.rx.extend(self.mcu.handle(frame).encode())
+        return amount
+
+    def read(self, max_bytes: int, timeout_ms: int) -> bytes:
+        del timeout_ms
+        if not self.rx:
+            return b""
+        return bytes(self.rx.popleft() for _ in range(min(max_bytes, len(self.rx))))
+
+
+class BufferedEndpoint:
+    """记录写入并按脚本返回接收字节。"""
+
+    def __init__(self, *, max_write: int = 3, reads: list[bytes] | None = None) -> None:
+        self.max_write = max_write
+        self.written = bytearray()
+        self.reads = deque(reads or [])
+
+    def write(self, data: bytes) -> int:
+        amount = min(len(data), self.max_write)
+        self.written.extend(data[:amount])
+        return amount
+
+    def read(self, max_bytes: int, timeout_ms: int) -> bytes:
+        del timeout_ms
+        if not self.reads:
+            return b""
+        return self.reads.popleft()[:max_bytes]
+
+
+class ReadErrorEndpoint(BufferedEndpoint):
+    """模拟串口读取失败。"""
+
+    def read(self, max_bytes: int, timeout_ms: int) -> bytes:
+        del max_bytes, timeout_ms
+        raise OSError("read failed")
+
+
+class FaultMcu(LoopbackMcu):
+    """返回故障锁存状态的伪 MCU。"""
+
+    def handle(self, request: Frame) -> Frame:
+        response = super().handle(request)
+        if request.frame_type == 0x02 and response.payload[0] == 0:
+            body = bytearray(response.payload[2:])
+            body[0] = 1
+            response = Frame(response.frame_type, response.session, response.sequence,
+                             response.payload[:2] + bytes(body))
+        return response
+
+
+def test_session_handshake_status_and_stop_with_partial_io() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(boot_id=7, firmware_id=9), max_write=3)
+    client = UartSessionClient(endpoint, 0x12345678, response_timeout_ms=5)
+    hello = client.hello()
+    assert (hello.status, hello.error) == (0, 0)
+    assert client.connected is True
+    status = client.request(0x02)
+    assert status.status == 0
+    assert status.body[0] == 2
+    stopped = client.stop()
+    assert stopped.status == 0
+    assert client.authority is False
+
+
+def test_timeout_retries_same_frame_and_preserves_sequence() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(), max_write=64, drop_responses=1)
+    client = UartSessionClient(endpoint, 1, response_timeout_ms=2, retries=2)
+    response = client.hello()
+    assert response.status == 0
+    assert client.next_sequence == 1
+
+
+def test_rejects_motion_command_and_invalid_session_id() -> None:
+    with pytest.raises(ValueError):
+        UartSessionClient(LoopbackEndpoint(LoopbackMcu()), 0)
+    client = UartSessionClient(LoopbackEndpoint(LoopbackMcu()), 1)
+    with pytest.raises(ValueError):
+        client.request(0x12)
+
+
+def test_timeout_is_reported_when_endpoint_drops_all_responses() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(), drop_responses=20)
+    client = UartSessionClient(endpoint, new_session_id(lambda: 2),
+                               response_timeout_ms=1, retries=2)
+    with pytest.raises(UartTimeout):
+        client.hello()
+
+
+def test_nonblocking_transport_prioritizes_stop_and_counts_partial_writes() -> None:
+    endpoint = BufferedEndpoint(max_write=3)
+    transport = NonBlockingTransport(endpoint, max_queued_frames=4)
+    normal = Frame(0x02, 1, 1)
+    stop = Frame(0x03, 1, 2)
+    assert transport.enqueue(normal) == 0
+    assert transport.enqueue(stop, priority=True) == 0
+    results = []
+    while transport.pending_frames:
+        results.append(transport.flush())
+    decoder = FrameDecoder()
+    decoded = decoder.feed(bytes(endpoint.written), 0)
+    assert [frame.frame_type for frame in decoded] == [0x03, 0x02]
+    assert FlushResult.DONE in results
+    assert transport.stats.partial_writes > 0
+    assert transport.stats.tx_sent_frames == 2
+
+
+def test_nonblocking_transport_tracks_crc_and_frame_timeout() -> None:
+    valid = Frame(0x02, 1, 1).encode()
+    corrupted = bytearray(valid)
+    corrupted[-1] ^= 0x01
+    half = valid[:5]
+    endpoint = BufferedEndpoint(reads=[bytes(corrupted), half, b""])
+    transport = NonBlockingTransport(endpoint)
+    assert transport.poll(0, now_ms=0) == []
+    assert transport.stats.crc_errors == 1
+    assert transport.poll(0, now_ms=1) == []
+    assert transport.poll(0, now_ms=102) == []
+    assert transport.stats.timeouts == 1
+
+
+def test_session_lease_disconnect_and_reconnect_return_to_standby() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(), max_write=64)
+    client = UartSessionClient(endpoint, 1, response_timeout_ms=5)
+    assert client.hello().status == 0
+    client.grant_authority(lease_ms=10, now_ms=100)
+    assert client.state is ClientState.AUTHORIZED
+    client.tick(109)
+    assert client.state is ClientState.AUTHORIZED
+    client.tick(110)
+    assert client.state is ClientState.STANDBY
+    assert client.authority is False
+    client.disconnect("serial_unplug", now_ms=111)
+    assert client.state is ClientState.DISCONNECTED
+    assert client.hello(session_id=2).status == 0
+    assert client.state is ClientState.STANDBY
+    assert client.authority is False
+    assert [event.code for event in client.events[-3:]] == [
+        "lease_expired", "serial_unplug", "hello"
+    ]
+
+
+def test_request_timeout_revokes_authority_and_records_event() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(), max_write=64)
+    client = UartSessionClient(endpoint, 1, response_timeout_ms=1, retries=1)
+    assert client.hello().status == 0
+    client.grant_authority(lease_ms=100, now_ms=0)
+    endpoint.drop_responses = 10
+    with pytest.raises(UartTimeout):
+        client.request(0x02)
+    assert client.state is ClientState.DISCONNECTED
+    assert client.authority is False
+    assert client.events[-1].code == "timeout"
+
+
+def test_nonblocking_transport_counts_bytes_discarded_before_sync() -> None:
+    endpoint = BufferedEndpoint(reads=[b"\x00\x01\xA5"])
+    transport = NonBlockingTransport(endpoint)
+    assert transport.poll(0, now_ms=0) == []
+    assert transport.stats.bad_sync == 2
+
+
+def test_session_read_error_revokes_without_waiting_for_retry_timeout() -> None:
+    client = UartSessionClient(ReadErrorEndpoint(), 1, response_timeout_ms=5, retries=2)
+    with pytest.raises(UartSessionError, match="读取"):
+        client.hello()
+    assert client.state is ClientState.DISCONNECTED
+    assert client.events[-1].code == "read_error"
+
+
+def test_mcu_reset_invalidates_sequence_and_process_exit_revokes_session() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(), max_write=64)
+    client = UartSessionClient(endpoint, 1, response_timeout_ms=5)
+    assert client.hello().status == 0
+    assert client.next_sequence == 1
+    client.mcu_reset(now_ms=20)
+    assert client.state is ClientState.DISCONNECTED
+    assert client.next_sequence == 0
+    client.process_exit(now_ms=21)
+    assert client.state is ClientState.DISCONNECTED
+    assert client.authority is False
+    assert client.events[-1].code == "process_exit"
+
+
+def test_heartbeat_renews_authority_lease_without_changing_control_sequence() -> None:
+    endpoint = LoopbackEndpoint(LoopbackMcu(), max_write=64)
+    client = UartSessionClient(endpoint, 1, response_timeout_ms=5)
+    assert client.hello().status == 0
+    client.grant_authority(lease_ms=10, now_ms=100)
+    sequence_before = client.next_sequence
+    response = client.heartbeat(now_ms=109)
+    assert response.status == 0
+    assert client.state is ClientState.AUTHORIZED
+    assert client.next_sequence == sequence_before + 1
+    client.tick(118)
+    assert client.state is ClientState.AUTHORIZED
+    client.tick(119)
+    assert client.state is ClientState.STANDBY
+    assert client.events[-2].code == "heartbeat"
+
+
+def test_fault_status_revokes_authority_and_enters_fault_state() -> None:
+    endpoint = LoopbackEndpoint(FaultMcu(), max_write=64)
+    client = UartSessionClient(endpoint, 1, response_timeout_ms=5)
+    assert client.hello().status == 0
+    client.grant_authority(lease_ms=100, now_ms=0)
+    assert client.request(0x02).status == 0
+    assert client.state is ClientState.FAULT
+    assert client.authority is False
+    with pytest.raises(UartSessionError):
+        client.grant_authority(lease_ms=100, now_ms=1)

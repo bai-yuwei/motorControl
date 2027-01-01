@@ -250,7 +250,7 @@
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
 | B 板卡核查 | 进行中（系统、网络和 UART3 软件侧已复核） | 补齐板卡丝印、底板版本、ATK MODULE 针序与电平，确认 RS232/RS485 路径和空闲电平 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`，照片、启动日志和电平记录待补 |
 | C 部署基线 | 部署、版本查询、只读自检、回退和常驻服务开机验证已完成 | 保持服务只读和回环绑定，待协议确认后再评估隔离网络监听 | `logs/imx6ull/20270101_04b3_deploy_verify.txt`、`logs/imx6ull/20270101_04b3_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
-| D 会话联调 | 传输层、会话和协议伪终端回环完成 | 协议确认后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告 |
+| D 会话联调 | 传输层、会话、协议伪终端回环和可注入 UART 会话客户端离线完成 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | 异常样例、撤权和重连待机报告；真实链路待补 |
 | E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 | 完整性、磁盘故障和版本回滚报告 |
 | F 禁能回放 | 离线比较器完成，待硬件前置 | 04A.7、04C.2–6 就绪后分批传送冻结向量并逐拍比较 | 零漏拍、状态连续和误差报告 |
 | G 网络与恢复 | 本地 socket、服务、资源与恢复离线原型完成 | 增加权限隔离和更长持续负载测试 | 网络异常、资源峰值和恢复记录 |
@@ -312,6 +312,31 @@
 - 通过 SSH 回环连接完成连接、版本、状态、导出、控制命令拒绝和重放测试。随后执行 `/sbin/shutdown -r now`，SSH 恢复后服务 PID 为 629，init 状态为 running，回环测试再次通过。
 - 重启后 `eth0` 载波为 1，默认路由保持存在，UART3 无进程占用。未接线、未上电、未发送串口或电机命令。
 - 服务验证原始输出保存在本机忽略目录 `logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt` 和 `logs/imx6ull/20270101_readonly_service_post_reboot.txt`。
+
+## 板端只读复核跟进（2027-01-01）
+
+本轮经用户明确授权，仅通过现有 `ssh atk-imx6u` 执行只读命令和回环查询。未接线、未上电、未烧录、未发送 UART 或电机命令，未修改板端文件和配置。原始输出保存在本机忽略目录 `logs/imx6ull/20270101_105426/readonly_check_followup.txt`、`logs/imx6ull/20270101_105448/service_readonly_audit.txt` 和 `logs/imx6ull/20270101_105524/service_readonly_audit_success.txt`。
+
+- 板端仍为 `Linux 4.1.15-g3dc0a4b`、`armv7l` i.MX6 Ultralite，启动参数为 `console=ttymxc0,115200`，根文件系统为 `mmcblk1p2` 上的 ext3，根分区剩余约 6.0 GiB。
+- `eth0` 载波为 1，内核路由表保留 `192.168.3.0/24` 直连路由和 `192.168.3.1` 默认路由。未修改网络配置。
+- `/dev/ttymxc2` 仍对应 `21ec000.serial`，设备树包含 `serial2` 和 `uart3grp`。`stty` 显示 9600 baud、8N1、无硬件流控，未修改串口参数。检查 `/proc/*/fd` 未发现进程打开该设备。
+- `/opt/dc-servo-lab/imx6ull_host` 哈希仍为 `6917839219b3b59b8e5f5dda9680114b1d6b32e78c753054557802f993d68ce9`，`--version` 和 `--build-info` 通过。
+- 板端 `read_only_service.py` 哈希为 `677bafddf2929350eb17a705f8e6e7584349b421aab1406b76c48c91f156dd0b`，`dc_servo_readonly.init.sh` 哈希为 `4c73c4e8d466a8345055f963840de39a2d100a4966ced4117e36f343eb06a926`，均与当前工作区文件一致。清单仍声明 `service_bind=127.0.0.1`、`service_port=19090`、`auto_authorize=false` 和 `auto_run=false`。
+- 常驻只读服务 PID 为 632，命令行为 `/usr/bin/python3 /opt/dc-servo-lab/read_only_service.py --bind 127.0.0.1 --port 19090`。进程文件描述符只有日志和本地 socket，没有 UART 设备。
+- 通过板端回环请求验证 `CONNECT`、`VERSION`、`STATUS`、`EXPORT` 均成功，状态为 `read_only_standby` 且 `serial_enabled=false`。`WRITE_PWM` 和 `STOP` 均返回 `READ_ONLY_SERVICE`。
+
+本轮只读证据进一步确认系统和常驻只读服务状态，仍不能替代 ATK MODULE 实物针序、3.3 V 电平、RS232/RS485 路径和启动日志核对，也没有产生真实 UART 联调证据。
+
+## 04B.4/04B.5 离线实现补充（2027-01-01）
+
+本轮不接触硬件，在 PC 伪端点上补齐传输和会话状态逻辑。实现位于 `software/imx6ull/tools/uart_session.py`，测试位于 `software/imx6ull/tests/test_uart_session.py`。
+
+- 传输层提供有界发送队列、部分写入、临时阻塞、STOP 优先级、增量解码和异常计数，统计同步字丢弃、CRC 错误、长度错误、版本错误、组帧超时、读错误和过期帧。
+- 会话层提供 HELLO、诊断命令白名单、严格序号、响应重试、读写失败撤权、故障状态、授权租期到期、心跳续租、串口拔出、进程退出、MCU 复位和重连回待机。重新握手会清零旧序号和未发送队列，不自动恢复授权。
+- 测试覆盖部分写入、STOP 排队优先、CRC 错误、组帧超时、同步字前垃圾、响应丢失重试、读错误、故障状态、租期到期、心跳续租、断线撤权、MCU 复位和重连待机，共 13 个新增 UART 会话用例。
+- 验收命令为 `python software/imx6ull/tools/offline_acceptance.py --build-dir build/imx6ull-clean2 --skip-build --output logs/imx6ull/20270101_110805/offline_acceptance_04b4_04b5_final.json`。结果为 CTest 1/1、主机 self-test 通过、Python 测试 47 passed，报告保存在本机忽略目录。
+
+该补充只证明离线逻辑，未打开真实串口。04B.4/04B.5 的真实链路退出条件仍需要协议冻结、UART3 针序和电平核对，以及用户对无动力联调的单独授权。
 
 ## 变更和暂停规则
 

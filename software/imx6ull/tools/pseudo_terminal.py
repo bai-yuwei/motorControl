@@ -53,6 +53,7 @@ class FrameDecoder:
     def __init__(self) -> None:
         self.buffer = bytearray()
         self.last_byte_ms: int | None = None
+        self.sync_errors = 0
         self.crc_errors = 0
         self.length_errors = 0
         self.version_errors = 0
@@ -70,9 +71,12 @@ class FrameDecoder:
         while True:
             sync_index = self.buffer.find(SYNC)
             if sync_index < 0:
-                self.buffer = self.buffer[-1:] if self.buffer[-1:] == SYNC[:1] else bytearray()
+                keep = 1 if self.buffer[-1:] == SYNC[:1] else 0
+                self.sync_errors += len(self.buffer) - keep
+                self.buffer = self.buffer[-keep:] if keep else bytearray()
                 break
             if sync_index:
+                self.sync_errors += sync_index
                 del self.buffer[:sync_index]
             if len(self.buffer) < 8:
                 break
