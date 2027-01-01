@@ -50,10 +50,12 @@ cp "$PACKAGE_DIR/manifest.json" "$TARGET_DIR/manifest.json"
 cp "$PACKAGE_DIR/rollback.sh" "$TARGET_DIR/rollback.sh"
 cp "$PACKAGE_DIR/read_only_service.py" "$TARGET_DIR/read_only_service.py"
 cp "$PACKAGE_DIR/dc_servo_readonly.init.sh" "$TARGET_DIR/dc_servo_readonly.init.sh"
+cp "$PACKAGE_DIR/uart_diagnostic_legacy.py" "$TARGET_DIR/uart_diagnostic_legacy.py"
 chmod 0755 "$TARGET_DIR/imx6ull_host"
 chmod 0755 "$TARGET_DIR/rollback.sh"
 chmod 0755 "$TARGET_DIR/read_only_service.py"
 chmod 0755 "$TARGET_DIR/dc_servo_readonly.init.sh"
+chmod 0644 "$TARGET_DIR/uart_diagnostic_legacy.py"
 cp "$PACKAGE_DIR/dc_servo_readonly.init.sh" "$INIT_TARGET"
 chmod 0755 "$INIT_TARGET"
 enable_init_links
@@ -105,6 +107,7 @@ fi
 
 SERVICE_SCRIPT_PATH = Path(__file__).with_name("read_only_service.py")
 INIT_SCRIPT_PATH = Path(__file__).with_name("dc_servo_readonly.init.sh")
+UART_DIAGNOSTIC_LEGACY_PATH = Path(__file__).with_name("uart_diagnostic_legacy.py")
 
 
 def sha256_file(path: Path) -> str:
@@ -127,6 +130,7 @@ def build_manifest(program: Path, config_template: Path, version: str, protocol_
         {"name": "config.template.json", "sha256": sha256_file(config_template)},
         {"name": "read_only_service.py", "sha256": sha256_file(service_script)},
         {"name": "dc_servo_readonly.init.sh", "sha256": sha256_file(init_script)},
+        {"name": "uart_diagnostic_legacy.py", "sha256": sha256_file(UART_DIAGNOSTIC_LEGACY_PATH)},
     ]
     return {
         "manifest_version": "1",
@@ -154,6 +158,7 @@ def create_bundle(output: Path, program: Path, config_template: Path, version: s
         archive.write(config_template, "config.template.json")
         archive.write(SERVICE_SCRIPT_PATH, "read_only_service.py")
         archive.write(INIT_SCRIPT_PATH, "dc_servo_readonly.init.sh")
+        archive.write(UART_DIAGNOSTIC_LEGACY_PATH, "uart_diagnostic_legacy.py")
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
         archive.writestr("install.sh", INSTALL_SCRIPT)
         archive.writestr("rollback.sh", ROLLBACK_SCRIPT)

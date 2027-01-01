@@ -93,7 +93,7 @@ python software/imx6ull/tools/validate_inputs.py `
 
 ### 离线诊断入口
 
-`tools/uart_session.py` 提供 POSIX 非阻塞串口端点，`tools/uart_diagnostic.py` 提供只读诊断命令行。它们当前用于 Python 3.11+ 主机侧离线测试。板端 Python 为 3.5.1，部署包暂不携带这组脚本。
+`tools/uart_session.py` 提供 POSIX 非阻塞串口端点，`tools/uart_diagnostic.py` 提供 Python 3.11+ 主机侧诊断命令行。板端使用 `tools/uart_diagnostic_legacy.py`，兼容 Python 3.5.1，部署包只携带这份兼容脚本。
 
 ```sh
 python3 tools/uart_diagnostic.py --device /dev/ttymxc2 version
