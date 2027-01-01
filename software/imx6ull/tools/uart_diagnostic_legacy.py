@@ -67,9 +67,13 @@ def configure_serial(fd, baudrate):
 
     if baudrate not in BAUD_RATES:
         raise ValueError("不支持的波特率")
-    original = termios.tcgetattr(fd)
-    # 板端精简 Python 缺少 tty。直接构造 raw 8N1，避免中途修改终端。
-    attrs = termios.tcgetattr(fd)
+    try:
+        original = termios.tcgetattr(fd)
+    except termios.error as error:
+        raise RuntimeError("UART 属性读取失败: {0}".format(error))
+    # 分离控制字符数组，保留原始属性供退出时恢复。
+    attrs = original[:]
+    attrs[6] = original[6][:]
     attrs[0] = 0
     attrs[1] = 0
     attrs[2] &= ~(termios.CSIZE | termios.PARENB | termios.CSTOPB |
@@ -81,7 +85,10 @@ def configure_serial(fd, baudrate):
     speed = getattr(termios, BAUD_RATES[baudrate])
     attrs[4] = speed
     attrs[5] = speed
-    termios.tcsetattr(fd, termios.TCSANOW, attrs)
+    try:
+        termios.tcsetattr(fd, termios.TCSANOW, attrs)
+    except termios.error as error:
+        raise RuntimeError("UART 配置失败: {0}".format(error))
     return original
 
 
@@ -89,9 +96,9 @@ def write_all(fd, data, timeout_ms):
     """在限定时间内写完一帧。"""
 
     offset = 0
-    deadline = time.time() + timeout_ms / 1000.0
+    deadline = time.monotonic() + timeout_ms / 1000.0
     while offset < len(data):
-        remaining = deadline - time.time()
+        remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise RuntimeError("UART 写入超时")
         _, writable, _ = select.select([], [fd], [], remaining)
@@ -107,9 +114,9 @@ def read_response(fd, expected_type, session, sequence, timeout_ms):
     """读取并校验一帧匹配的响应。"""
 
     buffer = bytearray()
-    deadline = time.time() + timeout_ms / 1000.0
-    while time.time() < deadline:
-        remaining = deadline - time.time()
+    deadline = time.monotonic() + timeout_ms / 1000.0
+    while time.monotonic() < deadline:
+        remaining = deadline - time.monotonic()
         readable, _, _ = select.select([fd], [], [], max(0.001, remaining))
         if not readable:
             continue
@@ -152,7 +159,7 @@ def read_response(fd, expected_type, session, sequence, timeout_ms):
             if len(payload) < 2:
                 raise RuntimeError("响应缺少 status/error")
             return payload[0], payload[1], payload[2:]
-    raise RuntimeError("UART 响应超时")
+    raise TimeoutError("UART 响应超时")
 
 
 def exchange(fd, frame_type, session, sequence, payload=b"", timeout_ms=100, retries=3):
@@ -163,7 +170,7 @@ def exchange(fd, frame_type, session, sequence, payload=b"", timeout_ms=100, ret
         write_all(fd, encoded, timeout_ms)
         try:
             return read_response(fd, frame_type | 0x80, session, sequence, timeout_ms)
-        except RuntimeError:
+        except TimeoutError:
             if unused + 1 == retries:
                 raise
     raise RuntimeError("UART 请求失败")
@@ -194,7 +201,13 @@ def run(device, command, baudrate, timeout_ms, retries, session_id):
         try:
             if original is not None:
                 import termios
-                termios.tcsetattr(fd, termios.TCSANOW, original)
+                failed = sys.exc_info()[0] is not None
+                try:
+                    termios.tcsetattr(fd, termios.TCSANOW, original)
+                except termios.error as error:
+                    # 拔出后恢复属性也会失败，保留最先发生的通信错误。
+                    if not failed:
+                        raise RuntimeError("UART 属性恢复失败: {0}".format(error))
         finally:
             os.close(fd)
 

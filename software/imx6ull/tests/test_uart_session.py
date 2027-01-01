@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import socket
 import sys
+import time
 
 import pytest
 
@@ -52,6 +53,35 @@ def test_posix_endpoint_rejects_invalid_read_limits() -> None:
     finally:
         endpoint.close()
         right.close()
+
+
+def test_socket_eof_is_distinct_from_timeout() -> None:
+    """对端关闭和暂时无数据必须可区分。"""
+    left, right = socket.socketpair()
+    with PosixSerialEndpoint.from_socket(left) as endpoint, right:
+        assert endpoint.read(16, 0) == b""
+        right.shutdown(socket.SHUT_WR)
+        with pytest.raises(OSError):
+            endpoint.read(16, 100)
+
+
+@pytest.mark.parametrize("reset", ["disconnect", "mcu_reset", "hello"])
+def test_reconnect_discards_partial_response_and_pending_requests(reset: str) -> None:
+    """前一会话残留的大帧不能吞掉新握手，旧队列也不能跨会话发出。"""
+    endpoint = LoopbackEndpoint(LoopbackMcu(), max_write=64)
+    client = UartSessionClient(endpoint, 12, response_timeout_ms=20, retries=1)
+    client.hello()
+    client.grant_authority(100, now_ms=0)
+    endpoint.rx.extend(Frame(0x82, 12, 1, bytes(256)).encode()[:14])
+    client.transport.poll(0, now_ms=int(time.monotonic() * 1000))
+    client.transport.enqueue(Frame(2, 12, 1))
+    if reset != "hello":
+        getattr(client, reset)()
+    assert client.hello(session_id=13).status == 0
+    assert client.state is ClientState.STANDBY
+    assert not client.authority and client.lease_deadline_ms is None
+    assert client.transport.stats.tx_sent_frames == 2
+    assert client.request(2).status == 0
 
 
 class LoopbackEndpoint:

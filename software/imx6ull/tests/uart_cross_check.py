@@ -53,6 +53,9 @@ def check_peer(peer: Path) -> dict[str, tuple[str, str]]:
     inputs.append("fault")
     check("fault_stop", 3, 1, b"\0\0", stop=True)
     check("latched", 4, 2, b"\0\0" + FAULT)
+    check("new_hello", 1, 0, b"\0\0\1", session=SESSION + 1)
+    check("new_status", 2, 1, b"\0\0\2\3\x78\x56\x34\x12\x40\x30\x20\x10", session=SESSION + 1)
+    check("expired_status", 2, 3, b"\1\2")
 
     result = subprocess.run([str(peer), *inputs], check=True, capture_output=True,
                             text=True, timeout=10)
@@ -77,7 +80,7 @@ def check_board(vectors: dict[str, tuple[str, str]]) -> None:
     script = f"CLIENT = {ascii(client)}\nVECTORS = {ascii(vectors)}\n{test}"
     subprocess.run(
         ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-         "atk-imx6u", "python3 -B -"],
+         "atk-imx6u", "PYTHONIOENCODING=utf-8 python3 -B -"],
         input=script.encode("utf-8"), timeout=45, check=True,
     )
 

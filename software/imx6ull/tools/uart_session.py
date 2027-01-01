@@ -108,9 +108,14 @@ class PosixSerialEndpoint:
         readable, _, _ = select.select([source], [], [], timeout_ms / 1000.0)
         if not readable:
             return b""
-        if self._socket is not None:
-            return self._socket.recv(max_bytes)
-        return os.read(self._fd, max_bytes)
+        try:
+            data = (self._socket.recv(max_bytes) if self._socket is not None
+                    else os.read(self._fd, max_bytes))
+        except BlockingIOError:
+            return b""
+        if not data:
+            raise ConnectionError("UART 端点已断开")
+        return data
 
     def close(self) -> None:
         """恢复串口属性并关闭文件描述符。"""
@@ -263,9 +268,10 @@ class NonBlockingTransport:
         return FlushResult.DONE if not self._tx else FlushResult.PARTIAL
 
     def clear(self) -> None:
-        """丢弃尚未发送的帧，用于断线或会话复位。"""
+        """丢弃待发送帧和接收半帧，保留累计统计。"""
 
         self._tx.clear()
+        self.decoder = FrameDecoder()
 
     def poll(self, timeout_ms: int, *, now_ms: int, max_bytes: int = 512) -> list[Frame]:
         """读取一段字节并返回完整帧，同时更新异常统计。"""
@@ -348,11 +354,14 @@ class UartSessionClient:
             if not 0 < session_id <= 0xFFFFFFFF:
                 raise ValueError("session_id 必须是非零 u32")
             self.session_id = session_id
-        self.next_sequence = 0
+        if self.connected:
+            self._revoke("reconnect")
+        else:
+            self.transport.clear()
         try:
             response = self._request(0x01, payload, sequence=0)
         except UartSessionError:
-            if self.state is not ClientState.DISCONNECTED:
+            if self.transport.pending_frames:
                 self._revoke("hello_failed")
             raise
         self.connected = (response.status, response.error) == (0, 0)
