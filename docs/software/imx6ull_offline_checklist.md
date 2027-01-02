@@ -44,6 +44,43 @@
 
 ## 验证证据
 
+### 2027-01-02 资源监测、轮换与部署恢复
+
+基于 `30213c4` 工作区，含上节任务对应的未提交改动。复跑入口见[主机工具说明](../../software/imx6ull/README.md#只读监测与部署校验)，[板端复核](plan_mx6ull.md#04b3-与-04b11-板端资源及清单复核2027-01-02)单独记录。本机证据位于 `logs/imx6ull/20270102_monitor/`。
+
+- `offline.json` 对应干净构建目录 `build/imx6ull/monitor_pc`。主机自检、输入校验、CTest 3/3、i.MX6ULL pytest 119 项通过。全仓 264 项通过（含上述 119 项），anyio、dash 各一条弃用警告，F411 主机 CTest 45/45。详见 `pytest.txt` 和 `f411_ctest.txt`。
+- PC 事件日志用 256 B 和 2 份备份强制轮换，重开两轮并检查未记录客户端标识、令牌或请求编号。另测归档日志同时间戳、非法前缀和目录排除。独立测试服务在连接存续时异常退出，启动新进程后旧令牌被拒绝，重新连接只读待机。注入 fsync 失败后，原活动记录仍可恢复。
+- 临时目录中用模拟主程序、模拟 init 和隔离路径验证两版安装和回退。解包内容变更、新程序自检失败、无备份、备份损坏均在停止服务前拒绝。回退前按安装时的备份校验值核对文件，原安装版本另存。此测试不涉及系统 init、真实断电或 ARM 程序执行。
+- `arm_abi.txt` 与 `bundle_manifest.json` 对应 ARM ELF32 hard-float 构建，最高 GLIBC 依赖 2.17。ZIP 内 9 个载荷文件加清单，已检查 ZIP、解包文件、Shell 语法及 Python 3.5 语法。SHA-256 用于检查内容一致性，不提供发行者身份认证。
+
+### 2027-01-02 慢盘、异常退出、参数回退与只读服务持续测试
+
+基于 `30213c4` 工作区，使用 Windows PC、临时文件、模拟 MCU 和独立 TCP 回环端口。原始输出在本机忽略目录 `logs/imx6ull/20270102_resilience/`。本轮未操作开发板。
+
+在仓库根目录复跑。持续测试单独运行，常规 pytest 仅跑两次短连接。
+
+```powershell
+$env:PYTHONUTF8 = '1'
+python -B software/imx6ull/tests/readonly_soak.py --seconds 180
+python -B -m pytest -q -s software/imx6ull/tests/test_experiment_control.py software/imx6ull/tests/test_recovery.py software/imx6ull/tests/test_read_only_service.py
+python -B software/imx6ull/tools/offline_acceptance.py --build-dir build/imx6ull/resilience
+python -B -m pytest -q
+cmake --build software/stm32f411/build/host --parallel
+ctest --test-dir software/stm32f411/build/host --output-on-failure
+```
+
+| 项目 | 结果 | 证据 |
+|---|---|---|
+| 04B.6 慢盘 | 仅仿真模式启用独立写入线程。4000 拍场景在 128 项队列满时中止，先对内存模拟端执行 STOP，再释放写入闸门。重复 50 轮均留下连续 128 拍。模拟 STOP 调用耗时 P95 为 0.224 ms，最大 0.691 ms | `slow_writer.json`，重复执行 `test_slow_writer_cannot_block_simulated_stop`，每轮独立临时目录 |
+| 04B.6 收尾 | 末拍写入未结束时，重复人工停止仅通知一次，收尾期间拒绝加载下一轮。模拟写盘错误后保留此前成功的样本，禁止自动续跑 | `targeted.txt` |
+| 04B.7 参数 | 连续提交后仅允许回退一次，按整份快照恢复，复位清除候选与回退历史。无效替换不会使旧候选误提交 | `targeted.txt` |
+| 04B.11 异常退出 | 子进程在完成状态文件替换前强制退出，重新读取仍为活动记录。恢复后进入只读待机并保留上次试验编号，拒绝覆盖活动或损坏的记录 | `targeted.txt` |
+| 04B.11 持续查询 | 180.024 s 内 180 次 TCP 连接、18000 次 STATUS 查询。旧令牌均被拒绝，结束残留会话为 0。查询往返 P99 为 1.270 ms，最大 15.762 ms，测试进程含客户端累计 CPU 时间 10.703 s | `readonly_soak.json` |
+
+干净构建、主机自检、输入校验、i.MX6ULL CTest 3/3 和 95 项 Python 测试通过（`offline.json`）。全仓 pytest 240 项通过（含上述 95 项），anyio、dash 各一条弃用警告。F411 主机 CTest 45/45（`pytest.txt`、`f411_ctest.txt`）。
+
+慢盘由事件阻塞写入回调模拟，计时仅覆盖调用 `client.stop()` 至内存应答。参数快照在进程内保存。上述结果不覆盖板端 eMMC 压力、真实 UART 或输出关断延迟、掉电持久性、跨进程参数回滚及板端长时资源峰值。
+
 ### 2027-01-02 记录中止、写入失败与跨批回放
 
 基于 `196a161` 的工作区，证据位于本机忽略目录 `logs/imx6ull/20270102_recovery/`。复跑时在仓库根目录执行下列命令。
@@ -130,11 +167,11 @@ python software/imx6ull/tools/offline_acceptance.py `
 |---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议草案确认后冻结向量并扩展错误响应测试 |
 | B 板卡核查 | 进行中，已取得只读系统和 UART3 软件侧证据 | 补齐 V2.2 针序、跳线隔离、电平和启动日志 |
-| C 部署基线 | 主机侧部署包模板与离线验收通过 | 等待 B 的 ABI 和启动方式证据后做板端安装与回退 |
+| C 部署基线 | 新包离线验证通过，已安装主机程序与旧清单不一致 | 后续获准整包部署时复核实际文件、服务与回退 |
 | D 会话联调 | [PC D29 对拍及板端 PTY 重放通过](plan_mx6ull.md)，真实 UART 待验 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 |
-| E 记录与参数 | 参数、场景、记录包和导出索引离线完成 | 等待板端记录字段确认后做正式试验包 |
+| E 记录与参数 | 慢盘停止、记录回放和参数快照回退已离线验证 | 确认板端记录字段，补测实盘压力和持久化恢复 |
 | F 禁能回放 | 离线比较器完成 | 等待 04A.7、04C.2–6 后接入真实向量 |
-| G 网络与恢复 | 本地 socket、服务、资源与恢复离线原型完成 | 增加权限隔离和持续负载测试 |
+| G 网络与恢复 | PC 子进程异常退出与 180 秒回环查询通过 | 补测板端权限隔离、持续负载及异常掉电 |
 | H 04B.12/13 | 主机侧离线验收汇总完成 | 依赖板端、网络和硬件验收 |
 
 离线结果不授予接线、上电、烧录、运动或联网验收权限。

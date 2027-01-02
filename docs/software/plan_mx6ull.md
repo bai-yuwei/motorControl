@@ -251,9 +251,9 @@
 | B 板卡核查 | 进行中（系统、网络、UART3 软件侧和 ATK/JP3 丝印已复核） | 复核 V2.2 的 ATK 针序、跳线隔离、空闲电平和启动日志 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`、`logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`，电压记录和启动日志待补 |
 | C 部署基线 | 部署、版本查询、只读自检、回退和常驻服务开机验证已完成 | 保持服务只读和回环绑定，待协议确认后再评估隔离网络监听 | `logs/imx6ull/20270101_04b3_deploy_verify.txt`、`logs/imx6ull/20270101_04b3_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
 | D 会话联调 | PC D29 对拍及板端 PTY 重放通过 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | `logs/imx6ull/20270102_uart_d29_pty/uart_cross_pty.txt`，真实链路待补 |
-| E 记录与参数 | 参数、场景、记录包、导出索引和跨批回放已离线验证 | 确认板端字段，补测慢盘压力下的停止延迟及断电恢复 | [记录中止、写入失败与跨批回放](imx6ull_offline_checklist.md#2027-01-02-记录中止写入失败与跨批回放) |
+| E 记录与参数 | 参数快照回退、仿真慢盘停止、记录包和跨批回放已离线验证 | 确认板端字段，补测真实存储压力下的停止延迟及断电恢复 | [离线验收记录](imx6ull_offline_checklist.md#验证证据) |
 | F 禁能回放 | 离线比较器完成，待硬件前置 | 04A.7、04C.2–6 就绪后分批传送冻结向量并逐拍比较 | 零漏拍、状态连续和误差报告 |
-| G 网络与恢复 | 本地 socket、服务、资源与恢复离线原型完成 | 增加权限隔离和更长持续负载测试 | 网络异常、资源峰值和恢复记录 |
+| G 网络与恢复 | PC 异常退出恢复、180 秒回环查询和板端空闲采样通过 | 核对旧清单差异，补测板端权限隔离、长期负载及掉电恢复 | [恢复与持续测试记录](imx6ull_offline_checklist.md#验证证据) |
 | H 04B.12/13 验收 | 主机侧离线验收汇总完成，待 F、G 硬件证据 | 独立复现部署、回放和数据重算 | 验收矩阵、部署包和完整试验包 |
 
 ## 板端核查记录（2026-12-30）
@@ -361,6 +361,14 @@
 基于 `dda6cc8` 补测。PC 客户端在断线、MCU 复位和重新握手时丢弃旧半帧与待发请求，撤销本地授权。板端脚本只对响应超时重试，断线时保留最先出现的通信错误。沿用上述命令，PC 对拍扩至 21 次输入，板端 PTY 扩至 11 项，均通过。模拟断线时进程退出码为 2。新进程使用新会话，注入相同序号的旧响应后，仍读回新会话的锁存故障。此处仅模拟链路中断，未拔插真实串口、重启设备或更新板端安装文件。
 
 本机证据为 `logs/imx6ull/20270102_recovery/pty.txt` 和 `uart_offline.json`，后者包含 65 项 Python 测试及 CTest 2/2。
+
+### 04B.3 与 04B.11 板端资源及清单复核（2027-01-02）
+
+使用 `ssh atk-imx6u` 在已运行的系统上只读采样。脚本经标准输入交给 `python3 -B -`，未安装新包、重启服务、操作真实串口或控制电机。本机原始记录在 `logs/imx6ull/20270102_monitor/`。
+
+- `baseline.txt` 与 `monitor.jsonl` 记录 61 次采样，跨度 60.55 秒。PID 632 和启动拍号保持不变，RSS 7584 KiB，1 个线程、4 个文件描述符，单核 CPU 区间峰值约 0.99%。系统可用内存最低 320076 KiB，`/opt` 分区可用 6356938752 B，`/var/log` 所在 tmpfs 可用 259358720 B。原启动日志为 0 B。本次没有施加板端负载。
+- **已安装版本清单未通过复核**。`audit.txt` 显示 `imx6ull_host` 实际哈希以 `2948dbd3` 开头，旧清单以 `69178392` 开头。与此前分步部署记录相符。相对新版清单，旧清单未登记安装、回退、诊断、校验和监测脚本共 5 项。未登记不等于文件缺失。以往安装验收保留作历史证据，当前文件不能认定为整包一致。
+- `board_load.txt` 确认包内四个 Python 模块在板端 3.5.1 中可加载。只读状态查询及释放会话在独立内存对象上通过，原服务仍监听 `127.0.0.1:19090`。新包尚未实装，板端回退及实际日志轮换待验证。
 
 ## 变更和暂停规则
 

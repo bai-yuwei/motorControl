@@ -111,4 +111,24 @@ python -B software/imx6ull/tests/uart_cross_check.py build/imx6ull/uart_pc/uart_
 
 真实设备使用前仍需完成 [04B 开发计划](../../docs/software/plan_mx6ull.md) 中的针序、电平、协议和安全检查，并获得当前操作的明确授权。
 
+### 只读监测与部署校验
+
+在 Windows 仓库根目录执行。以下两条 SSH 命令只读取板端状态，不安装软件。资源采样每秒一次，CPU 按进程相邻采样的用户态和内核态拍数计算，PID 或启动拍号变化时终止。当前旧清单存在差异，目录校验预期会返回非零，详见 [04B 板端记录](../../docs/software/plan_mx6ull.md)。
+
+```powershell
+Get-Content -Raw -Encoding utf8 software/imx6ull/tools/board_monitor.py | ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes atk-imx6u 'python3 -B - --count 61 --interval 1'
+Get-Content -Raw -Encoding utf8 software/imx6ull/tools/verify_install.py | ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes atk-imx6u 'python3 -B - /opt/dc-servo-lab'
+```
+
+构建与打包只写本地。沿用当前板端模板对应的仿真参数文件，不启用试验。
+
+```powershell
+$toolchain = (Resolve-Path software/imx6ull/cmake/toolchain_zig_arm_linux.cmake).Path
+cmake -S software/imx6ull -B build/imx6ull/monitor_arm -G Ninja "-DCMAKE_TOOLCHAIN_FILE=$toolchain" -DIMX6ULL_BUILD_TESTS=OFF
+cmake --build build/imx6ull/monitor_arm --parallel
+python -B software/imx6ull/tools/deployment.py --program build/imx6ull/monitor_arm/imx6ull_host --config sims/params/params.json --version 0.1.0 --abi arm-linux-gnueabihf-hard-float-glibc223 --output build/imx6ull/monitor_arm/dc_servo_readonly.zip
+```
+
+新版安装脚本会先验证清单和新程序，再备份旧文件。回退脚本使用新版安装时生成的 `.rollback.sha256`，不适用于未生成该文件的旧备份。恢复后请核对回退前保留的目录及存储余量。新 init 脚本将只读服务事件写入 `/var/log/dc-servo-readonly.events.log`，每份 1 MiB、最多 3 份备份。该策略只覆盖事件日志，原标准输出与错误日志仍单独保留。板端 `/var/log` 为临时文件系统，重启前需另行归档证据。
+
 [软件工程总览](../README.md) · [开发进展](../../docs/README.md)
