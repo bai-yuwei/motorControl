@@ -1,0 +1,2 @@
+# SysV 启动脚本随部署包直接复制到 Linux，检出时保留 LF。
+tools/dc_servo_readonly.init.sh text eol=lf

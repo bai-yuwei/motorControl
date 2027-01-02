@@ -13,6 +13,7 @@ DAEMON=/usr/bin/python3
 SCRIPT=/opt/dc-servo-lab/read_only_service.py
 PIDFILE=/var/run/dc-servo-readonly.pid
 LOGFILE=/var/log/dc-servo-readonly.log
+export DC_SERVO_EVENT_LOG=/var/log/dc-servo-readonly.events.log
 BIND=${DC_SERVO_READONLY_BIND:-127.0.0.1}
 PORT=${DC_SERVO_READONLY_PORT:-19090}
 
