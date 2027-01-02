@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import copy
 import math
+from collections import deque
 from enum import Enum
+from threading import Condition, Lock, Thread
 from typing import Any, Callable, Mapping
 
 from validate_inputs import validate_parameters, validate_scenario
@@ -24,6 +26,7 @@ class ParameterStore:
         self._default = copy.deepcopy(dict(default))
         self._active = copy.deepcopy(dict(default))
         self._candidate: dict[str, Any] | None = None
+        self._previous: dict[str, Any] | None = None
 
     @property
     def active_version(self) -> str:
@@ -39,6 +42,8 @@ class ParameterStore:
     def begin_candidate(self, candidate: Mapping[str, Any]) -> None:
         """校验并暂存候选参数，不改变生效参数。"""
 
+        # 新的准备请求取代旧候选，即使本次校验失败也不能再提交旧候选。
+        self._candidate = None
         errors = validate_parameters(candidate)
         if errors:
             raise ExperimentError("候选参数无效: " + "; ".join(errors))
@@ -53,7 +58,15 @@ class ParameterStore:
 
         if self._candidate is None:
             raise ExperimentError("没有待提交候选参数")
-        self._active = self._candidate
+        self._previous, self._active = self._active, self._candidate
+        self._candidate = None
+        return self.active_version
+
+    def rollback_last_commit(self) -> str:
+        """离线恢复上一次提交前的完整快照，丢弃未提交候选，禁止反复切换。"""
+        if self._previous is None:
+            raise ExperimentError("没有可回退的参数版本")
+        self._active, self._previous = self._previous, None
         self._candidate = None
         return self.active_version
 
@@ -66,6 +79,7 @@ class ParameterStore:
         """模拟复位后的默认参数恢复。"""
 
         self._active = copy.deepcopy(self._default)
+        self._previous = None
         self._candidate = None
 
 
@@ -81,6 +95,58 @@ class ExecutorState(Enum):
     ABORTED = "aborted"
 
 
+class _SampleWriter:
+    """单生产者的离线写盘线程，队列锁只保护入队和取样，不覆盖文件操作。"""
+
+    def __init__(self, write: Callable[[int, float], None], capacity: int) -> None:
+        if type(capacity) is not int or capacity < 1:
+            raise ExperimentError("队列容量必须为正整数")
+        self._write = write
+        self._capacity = capacity
+        self._queue: deque[tuple[int, float]] = deque()
+        self._ready = Condition()
+        self._closing = False
+        self._error: Exception | None = None
+        self._worker = Thread(target=self._drain, name="simulation-writer", daemon=True)
+        self._worker.start()
+
+    def submit(self, step: int, value: float) -> None:
+        """提交一拍，队满或写失败立即通知生产者。"""
+        with self._ready:
+            if self._error is not None:
+                raise self._error
+            if len(self._queue) >= self._capacity:
+                raise ExperimentError("写盘队列已满")
+            self._queue.append((step, value))
+            self._ready.notify()
+
+    def _drain(self) -> None:
+        try:
+            while True:
+                with self._ready:
+                    self._ready.wait_for(lambda: self._queue or self._closing)
+                    if not self._queue:
+                        return
+                    sample = self._queue.popleft()
+                self._write(*sample)
+        except Exception as exc:
+            with self._ready:
+                self._error = exc
+
+    def finish(self) -> None:
+        """结束生产并核对尾样本。超时不得把本轮标记为完成。"""
+        with self._ready:
+            self._closing = True
+            self._ready.notify()
+        self._worker.join(timeout=5)
+        if self._worker.is_alive():
+            with self._ready:
+                self._queue.clear()
+            raise TimeoutError("写盘线程未结束")
+        if self._error is not None:
+            raise self._error
+
+
 class ScenarioExecutor:
     """执行仿真场景，保存每拍激励和终止原因。"""
 
@@ -90,6 +156,9 @@ class ScenarioExecutor:
         self.mode: str | None = None
         self.stop_reason: str | None = None
         self.outputs: list[float] = []
+        self._state_lock = Lock()
+        self._on_stop: Callable[[], None] | None = None
+        self._executing = False
 
     def load(self, scenario: Mapping[str, Any]) -> None:
         """校验并加载场景，清除上一轮执行状态。"""
@@ -97,11 +166,14 @@ class ScenarioExecutor:
         errors = validate_scenario(scenario)
         if errors:
             raise ExperimentError("场景无效: " + "; ".join(errors))
-        self.scenario = copy.deepcopy(dict(scenario))
-        self.mode = None
-        self.stop_reason = None
-        self.outputs = []
-        self.state = ExecutorState.LOADED
+        with self._state_lock:
+            if self._executing:
+                raise ExperimentError("上一轮场景仍在执行或收尾")
+            self.scenario = copy.deepcopy(dict(scenario))
+            self.mode = None
+            self.stop_reason = None
+            self.outputs = []
+            self.state = ExecutorState.LOADED
 
     def authorize(self, *, simulation: bool = False, bench_license: str | None = None) -> None:
         """为仿真或已登记台架场景建立一次人工授权。"""
@@ -121,21 +193,62 @@ class ScenarioExecutor:
     def stop(self, reason: str = "operator_stop") -> None:
         """停止当前场景并保留已生成的前缀。"""
 
-        if self.state in {ExecutorState.AUTHORIZED, ExecutorState.RUNNING}:
+        self._signal_stop(reason, ExecutorState.STOPPED)
+
+    def _signal_stop(self, reason: str, state: ExecutorState) -> None:
+        """人工停止和写入失败共用一次通知，回调不持有状态锁或写盘锁。"""
+        with self._state_lock:
+            if state == ExecutorState.STOPPED and self.state not in (
+                    ExecutorState.AUTHORIZED, ExecutorState.RUNNING):
+                return
             self.stop_reason = reason
-            self.state = ExecutorState.STOPPED
+            self.state = state
+            callback, self._on_stop = self._on_stop, None
+        if callback is not None:
+            callback()
 
     def run(self, on_sample: Callable[[int, float], None] | None = None) -> list[float]:
         """按固定步长生成激励，回调失败时中止本轮。"""
 
-        if self.state != ExecutorState.AUTHORIZED or self.scenario is None:
-            raise ExperimentError("场景尚未授权")
-        self.state = ExecutorState.RUNNING
-        self.outputs = []
-        dt = float(self.scenario["dt"])
-        duration_steps = int(self.scenario["duration_steps"])
-        excitation = self.scenario["excitation"]
+        return self._run(on_sample)
+
+    def run_recorded(self, write_sample: Callable[[int, float], None],
+                     on_stop: Callable[[], None], *, capacity: int = 128) -> list[float]:
+        """只执行已授权的仿真。故障时生产者先调用停止回调，再等待写盘收尾。"""
+        if not callable(write_sample) or not callable(on_stop):
+            raise ExperimentError("写入和停止回调必须可调用")
+        return self._run(write_sample, on_stop, capacity)
+
+    def _run(self, on_sample: Callable[[int, float], None] | None,
+             on_stop: Callable[[], None] | None = None, capacity: int = 128) -> list[float]:
+        writer = None
+        with self._state_lock:
+            if self.state != ExecutorState.AUTHORIZED or self.scenario is None:
+                raise ExperimentError("场景尚未授权")
+            if on_stop is not None:
+                if self.mode != "simulation" or on_sample is None:
+                    raise ExperimentError("只允许已授权的仿真场景异步记录")
+                writer = _SampleWriter(on_sample, capacity)
+                on_sample = writer.submit
+            self._on_stop = on_stop
+            self._executing = True
+            self.state = ExecutorState.RUNNING
+            self.outputs = []
         try:
+            return self._produce(on_sample, writer)
+        finally:
+            with self._state_lock:
+                self._executing = False
+                self._on_stop = None
+
+    def _produce(self, on_sample: Callable[[int, float], None] | None,
+                 writer: _SampleWriter | None) -> list[float]:
+        """在生产者线程生成样本，停止通知优先于等待后台线程。"""
+        finishing = False
+        try:
+            dt = float(self.scenario["dt"])
+            duration_steps = int(self.scenario["duration_steps"])
+            excitation = self.scenario["excitation"]
             for step in range(duration_steps):
                 if self.state != ExecutorState.RUNNING:
                     break
@@ -143,13 +256,26 @@ class ScenarioExecutor:
                 self.outputs.append(value)
                 if on_sample is not None:
                     on_sample(step, value)
+            if writer is not None:
+                finishing = True
+                writer.finish()
         except Exception as exc:
-            self.stop_reason = f"callback_error:{type(exc).__name__}"
-            self.state = ExecutorState.ABORTED
+            reason = (str(exc) if isinstance(exc, ExperimentError)
+                      else f"callback_error:{type(exc).__name__}")
+            try:
+                self._signal_stop(reason, ExecutorState.ABORTED)
+            finally:
+                if writer is not None and not finishing:
+                    try:
+                        writer.finish()
+                    except Exception as tail_error:
+                        if tail_error is not exc:
+                            self.stop_reason += f",tail_error:{type(tail_error).__name__}"
             raise ExperimentError(self.stop_reason) from exc
-        if self.state == ExecutorState.RUNNING:
-            self.state = ExecutorState.COMPLETED
-            self.stop_reason = "completed"
+        with self._state_lock:
+            if self.state == ExecutorState.RUNNING:
+                self.state = ExecutorState.COMPLETED
+                self.stop_reason = "completed"
         return list(self.outputs)
 
     @staticmethod
