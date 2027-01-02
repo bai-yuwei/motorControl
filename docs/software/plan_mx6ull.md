@@ -249,11 +249,11 @@
 |---|---|---|---|
 | A 协议和工程骨架 | 离线部分完成 | 协议确认后冻结 04C.1 测试向量并扩展错误响应测试 | [04B 离线构建与测试记录](imx6ull_offline_checklist.md)、干净构建、单元测试和 ELF 检查 |
 | B 板卡核查 | 进行中（系统、网络、UART3 软件侧和 ATK/JP3 丝印已复核） | 复核 V2.2 的 ATK 针序、跳线隔离、空闲电平和启动日志 | 本机忽略目录 `logs/imx6ull/20261230_205355/system_snapshot.txt`、`logs/imx6ull/20261230_205737/uart_path_check.txt`、`logs/imx6ull/20261231_192651/network_check.txt`、`logs/imx6ull/20261231_192915/joint_network_check.txt`、`logs/imx6ull/20261231_193718/joint_network_ssh_check.txt`、`logs/imx6ull/20261231_194455/router_ssh_setup.txt`、`logs/imx6ull/20270101_readonly_check/readonly_check.txt`、`logs/imx6ull/20270101_183117/j15_photo_and_jp3_record.txt`，电压记录和启动日志待补 |
-| C 部署基线 | 部署、版本查询、只读自检、回退和常驻服务开机验证已完成 | 保持服务只读和回环绑定，待协议确认后再评估隔离网络监听 | `logs/imx6ull/20270101_04b3_deploy_verify.txt`、`logs/imx6ull/20270101_04b3_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_verify.txt`、`logs/imx6ull/20270101_readonly_service_rollback_restore.txt`、`logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
+| C 部署基线 | 新包安装、回退、恢复和清单复核通过，开机证据为旧版 | 保持回环只读，待后续授权验证新版冷启动 | [整包部署复核](#04b3-整包部署与回退2027-01-02)、旧版 `logs/imx6ull/20270101_readonly_service_post_reboot.txt` |
 | D 会话联调 | PC D29 对拍及板端 PTY 重放通过 | 协议确认、针序和电平核对后接入真实 UART，再安排无动力联调 | `logs/imx6ull/20270102_uart_d29_pty/uart_cross_pty.txt`，真实链路待补 |
 | E 记录与参数 | 参数快照回退、仿真慢盘停止、记录包和跨批回放已离线验证 | 确认板端字段，补测真实存储压力下的停止延迟及断电恢复 | [离线验收记录](imx6ull_offline_checklist.md#验证证据) |
 | F 禁能回放 | 离线比较器完成，待硬件前置 | 04A.7、04C.2–6 就绪后分批传送冻结向量并逐拍比较 | 零漏拍、状态连续和误差报告 |
-| G 网络与恢复 | PC 异常退出恢复、180 秒回环查询和板端空闲采样通过 | 核对旧清单差异，补测板端权限隔离、长期负载及掉电恢复 | [恢复与持续测试记录](imx6ull_offline_checklist.md#验证证据) |
+| G 网络与恢复 | PC 异常退出恢复、板端回环负载和一次日志轮换已验证 | 补测板端权限隔离、长时负载及掉电恢复 | [板端回环与日志轮换](#04b11-板端只读负载与日志轮换2027-01-02) |
 | H 04B.12/13 验收 | 主机侧离线验收汇总完成，待 F、G 硬件证据 | 独立复现部署、回放和数据重算 | 验收矩阵、部署包和完整试验包 |
 
 ## 板端核查记录（2026-12-30）
@@ -369,6 +369,32 @@
 - `baseline.txt` 与 `monitor.jsonl` 记录 61 次采样，跨度 60.55 秒。PID 632 和启动拍号保持不变，RSS 7584 KiB，1 个线程、4 个文件描述符，单核 CPU 区间峰值约 0.99%。系统可用内存最低 320076 KiB，`/opt` 分区可用 6356938752 B，`/var/log` 所在 tmpfs 可用 259358720 B。原启动日志为 0 B。本次没有施加板端负载。
 - **已安装版本清单未通过复核**。`audit.txt` 显示 `imx6ull_host` 实际哈希以 `2948dbd3` 开头，旧清单以 `69178392` 开头。与此前分步部署记录相符。相对新版清单，旧清单未登记安装、回退、诊断、校验和监测脚本共 5 项。未登记不等于文件缺失。以往安装验收保留作历史证据，当前文件不能认定为整包一致。
 - `board_load.txt` 确认包内四个 Python 模块在板端 3.5.1 中可加载。只读状态查询及释放会话在独立内存对象上通过，原服务仍监听 `127.0.0.1:19090`。新包尚未实装，板端回退及实际日志轮换待验证。
+
+### 04B.3 整包部署与回退（2027-01-02）
+
+经本次明确授权，在 `atk-imx6u` 上传并部署整包、更新 SysV 启动项、回退到原安装、再恢复新版。只读服务在切换时短暂停启。未重启板子，未打开物理 UART。以下记录取代上节对当前安装状态的判断。
+
+工作区版本 `caac9bf`，包内主机版本仍为 `0.1.0`，用哈希区分版本。部署包 SHA-256 为 `e9d0b632ce2fdbc2d5c9a781b6d29b51e2429fbb0c0b5ad800aacd53e552dd10`。本机证据目录为 `logs/imx6ull/20270102_preflight/`，包含 `package_identity.json`、`snapshot.txt`、`stage.txt` 和各阶段原始输出。
+
+| 阶段 | PID | 主机 SHA-256 前八位 | 验证依据 |
+|---|---:|---|---|
+| 原安装 | 632 | `2948dbd3` | 旧清单与实物有差异，按现场文件建快照 |
+| 首次整包安装 | 948 | `6f07a841` | `install.txt`、`new_files.txt`、`new_loopback.txt` |
+| 实际回退 | 1029 | `2948dbd3` | `rollback.txt`、`previous_files.txt`、`previous_loopback.txt`，原目录 8 个文件与现场快照逐项一致 |
+| 恢复新版 | 1133 | `6f07a841` | `restore.txt`、`restored_files.txt`、`restored_loopback.txt`，9 个载荷通过校验，清单与上传包一致 |
+
+各次切换后复核主机自检、init 脚本和 7 个启动或停止链接，回环 `VERSION`、`STATUS`、`EXPORT` 均成功。状态为 `read_only_standby`，无控制者，`serial_enabled=false`。服务只监听 `127.0.0.1:19090`。新版启动链接已核对，尚无此次安装后的冷启动验证。
+
+原安装的可回退副本在 `/opt/dc-servo-lab.previous`，按 `.rollback.sha256` 校验。独立快照 `/opt/dc-servo-snapshot-caac9bf.H9uKFk` 保留原安装、更早的备份及原 init 脚本。首次安装的新版另存于 `/opt/dc-servo-lab.before-rollback.994`。详见 `restored_backup_check.txt`。
+
+### 04B.11 板端只读负载与日志轮换（2027-01-02）
+
+在恢复后的新版服务上，用板端 Python 3.5.1 从回环地址串行发起 180 次连接，每次查询 200 次 STATUS。每个应答均核对只读待机、无控制者及串口禁用。计时包含重连与客户端自身开销。脚本及原始数据位于上述本机目录的 `readonly_probe.py`、`service_load.jsonl`、`summary.json`。
+
+- 36000 次查询均成功，耗时 208.77 s。实际 172.44 次/s，低于设定的 200 次/s。查询往返 P99 为 9.27 ms，最大 21.74 ms。该负载不作为实时控制或长期稳定性验收依据。
+- PID 1133，服务进程平均占用单核 60.83%。每 5 个连接采样一次，含初始样本共 37 次。RSS 为 8148–8168 KiB，线程 1–2，文件描述符 6–7。服务结束负载后为 1 个线程、6 个描述符。未测并发上限及多小时资源变化。
+- 观察到一次 1 MiB 轮换，备份文件 1048548 B，新文件继续增长到 182028 B。两份日志共有 36002 条成功状态查询和 182 条连接记录，包含两次新版部署检查。未记录令牌前缀。尚未覆盖多轮备份淘汰或重启后持久性。
+- `event_counts.json`、`cleanup.txt` 和 `final_ssh.txt` 记录日志计数、临时文件清理及最终复核。安装目录的清单及 9 个载荷与本地 ZIP 逐文件哈希一致，回退副本与快照通过检查，服务仍绑定 `127.0.0.1:19090`，未发现 UART3 占用。
 
 ## 变更和暂停规则
 
