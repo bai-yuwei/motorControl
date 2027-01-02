@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D22 Rev B · 到板验证台</title>
+<style>
+:root{color-scheme:dark;--ink:#ebf5f1;--muted:#9ebbb2;--line:#294742;--mint:#80e4ce;--copper:#ffbe77;--bg:#091413;--panel:#102321;--danger:#ff9c8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #385852;border-radius:5px;background:#0b1b1a;min-width:0;padding:7px 11px}
+button,select{cursor:pointer}button:hover,a:hover{color:var(--mint);border-color:var(--mint)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+a{color:var(--mint);text-decoration:none}h1,h2,p{margin:0}h1{font-size:28px;line-height:1.25}h2{font-size:18px}
+small,.sub,footer{color:var(--muted);font-size:13px}b,strong{font-weight:650}
+main{max-width:1560px;margin:auto;padding:20px 3vw}
+header,.row,footer,.tools,.actions,.nav,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.row,.caption{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:43px;height:43px;color:var(--mint)}
+.brand small{color:var(--copper);font-size:12px;letter-spacing:1px}
+#serial{width:118px}#saved{font-size:12px;color:var(--muted)}
+nav{margin:18px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+nav button{text-align:left;display:flex;align-items:center;gap:10px;border:none;border-bottom:3px solid var(--line);border-radius:4px 4px 0 0;background:var(--panel);padding:12px 16px;font-size:15px;font-weight:600}
+nav i, .index{font:14px Consolas,monospace;color:var(--muted)}
+nav span{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
+nav button.active{background:#183731;color:var(--mint);border-color:var(--mint)}
+nav .active i{color:inherit}
+#safety{color:#ffcf94;padding:10px 14px;margin:12px 0;background:#30271c;border-left:3px solid var(--copper);font-size:13px}
+#safety.bad{color:#ffbaaf;background:#3d201e;border-color:var(--danger)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(410px,1fr);align-items:start;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0;overflow:hidden}
+.caption{padding:12px 16px}
+.caption h2{font-size:16px}
+.tools{gap:6px}
+.tools button{padding:4px 10px}
+#search{width:175px;padding:4px 9px}
+.stage{position:relative;background-color:#081b19;background-image:linear-gradient(90deg,#24453d55 1px,transparent 1px),linear-gradient(#24453d55 1px,transparent 1px);background-size:22px 22px;border-block:1px solid var(--line)}
+#board{display:block;width:100%;height:clamp(410px,58vh,760px);user-select:none}
+#board.zoom{cursor:grab;touch-action:none}
+#board text{font-family:Consolas,"Microsoft YaHei",monospace;pointer-events:none}
+.part{cursor:pointer}
+.part:hover .pad,.part:focus-visible .pad,.selected .pad{fill:#fff1aa;stroke:#fff}
+.part .pad.net{fill:#9cfff4;stroke:white}
+.part .pad.target{fill:#ffdb77;stroke:#fff6cf}
+.silk{font-size:1.65px;font-weight:bold;fill:#eaf6ec;text-anchor:middle;paint-order:stroke;stroke:#164a3d;stroke-width:.42}
+.selected .silk,.part:hover .silk,.related .silk{fill:#ffde89;stroke:#10231e;font-size:1.87px}
+#marks{pointer-events:none}
+#detail{padding:12px 16px;min-height:74px;font-size:13px;overflow-wrap:anywhere}
+#detail b{color:var(--mint);margin-right:8px}
+#detail button{padding:2px 7px;font-size:12px;margin:5px 5px 0 0}
+#detail .active{color:var(--mint);border-color:var(--mint)}
+#tip{position:absolute;left:10px;bottom:9px;background:#061413ee;color:white;padding:4px 9px;pointer-events:none;font-size:12px}
+#tip:empty{display:none}
+section#current{padding:18px 20px}
+#counter{color:var(--mint);font-weight:600}
+#title{margin:6px 0;font-size:22px}
+#how{color:#d2e6df;line-height:1.8}
+#expect{color:var(--copper);margin:10px 0}
+#probes{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#probes:empty{display:none}
+#probes button{padding:4px 9px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.led{display:inline-block;border-radius:50%;width:10px;height:10px;background:var(--copper)}
+#reading{resize:vertical;width:100%;min-height:58px;display:block;margin:5px 0 12px;line-height:1.5}
+.actions,.nav{gap:7px}
+.actions button{flex:1}
+#pass{background:#173a32;border-color:#3f7565;color:var(--mint)}
+#fail{color:var(--danger);border-color:#794138;background:#321f1d}
+#pass.active,#next{background:var(--mint);color:#092522;border-color:var(--mint);font-weight:650}
+#fail.active{color:#29140e;background:var(--danger)}
+#pending.active{border-color:#aac4bd}
+.nav{justify-content:space-between;margin-top:14px}
+.nav button{min-width:100px}
+#list{overflow:auto;max-height:clamp(210px,30vh,450px);scrollbar-color:#456d61 var(--panel)}
+#list button{border:0;border-top:1px solid var(--line);border-radius:0;width:100%;text-align:left;background:transparent;display:flex;align-items:center;gap:10px;padding:10px 16px}
+#list button.active{background:#1b3a34;box-shadow:inset 3px 0 var(--mint);color:var(--mint)}
+#list button:focus-visible{outline-offset:-3px}
+#list button small{margin-left:auto;white-space:nowrap}
+.good{color:var(--mint)}.bad{color:var(--danger)}
+#list_head{border-top:1px solid var(--line);padding:11px 16px;background:#0d1d1c}
+footer{padding:16px 0}
+footer div{display:flex;flex-wrap:wrap;gap:16px}
+#report,[hidden]{display:none!important}
+@media(max-width:1050px){
+main{padding:16px}.workspace{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:10px}
+.caption{gap:6px}.caption .sub{display:none}section#current{padding:15px}nav button{padding:10px;gap:6px}
+}
+@media(max-width:800px){
+main{padding:12px}.workspace{grid-template-columns:1fr}.brand svg{width:36px}h1{font-size:23px}
+#board{height:min(78vw,55vh)}#detail{min-height:0;padding:8px 12px}
+nav{grid-template-columns:1fr 1fr;margin-top:12px}nav button{font-size:14px;padding:8px}nav span{font-size:11px}
+header .tools{width:100%}header .tools button,header input{padding:5px 8px;font-size:13px}
+#serial{width:94px}.caption{padding:9px}.caption .tools{width:100%}#search{flex:1;width:100px}
+#safety{margin:8px 0;padding:7px 10px}.actions button{padding:7px 4px}#title{font-size:20px}
+}
+@media print{
+@page{size:A4;margin:13mm}body{background:white;color:black;font-size:10pt}
+main{display:none}#report{display:block!important}#report p{margin:7pt 0}
+#report article{break-inside:avoid;border-bottom:1px solid #bbb;padding:5pt 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#report h2{margin-top:15pt;break-after:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="40" height="40" rx="6"/><path d="M3 29h9l6-15 8 19 5-12h10M9 8v7m-3-3.5h6m19 0h6"/><circle cx="10" cy="35" r="1"/><circle cx="35" cy="35" r="1"/></svg>
+<div><small>D22 · STM32F411  /  Rev B</small><h1>到板验证台</h1></div></div>
+<div class="tools">
+<label>板号 <input id="serial" value="D22-01" maxlength="50" aria-label="板号"></label>
+<span id="saved"></span><button id="fresh">新建记录</button><button id="export">导出</button><button id="import_btn">导入</button><input id="file" hidden type="file" accept=".json"><button id="print">打印记录</button>
+</div></header>
+<nav id="tabs" aria-label="验收阶段"></nav>
+<div role="status" id="safety"></div>
+<div class="workspace">
+<div class="panel">
+<div class="caption"><h2>PCB 元件面 <span class="sub">　USB 朝上 · 100 × 80 mm</span></h2>
+<div class="tools"><input type="search" placeholder="查位号 / 型号 / 网络" id="search" list="parts" aria-label="查元件"><datalist id="parts"></datalist>
+<button id="zoom_out" aria-label="缩小">−</button><button id="zoom_in" aria-label="放大">＋</button><button id="fit">全板</button></div></div>
+<div class="stage"><svg id="board" viewBox="-4 -3 108 86" aria-label="Rev B 元件面交互测点图">
+<rect x="0" y="0" width="100" height="80" rx="1.3" fill="#216451" stroke="#7ab99d" stroke-width=".35"/>
+<g id="tracks"></g><g id="silk"></g><g id="components"></g><g id="marks"></g>
+</svg><div id="tip"></div></div>
+<div id="detail"></div>
+</div>
+<div class="panel">
+<section id="current">
+<div class="row"><span id="counter"></span><span id="mode" class="sub"></span></div>
+<h2 id="title"></h2>
+<div id="probes"></div><p id="how"></p><p id="expect"></p>
+<label for="reading" class="sub" id="label">读数与备注</label><textarea id="reading" rows="2" maxlength="3000"></textarea>
+<div class="actions" id="actions"><button id="pending">待检</button><button id="fail">异常</button><button id="pass">符合</button></div>
+<div class="nav"><button id="prev">‹ 上一项</button><button id="next">下一项 ›</button></div>
+</section>
+<div class="row" id="list_head"><b>本阶段清单</b><span id="total" class="sub"></span></div>
+<div id="list"></div></div></div>
+<footer><span>仅保存在本浏览器，换板或移动文件前请导出 JSON 备份。</span>
+<div><a href="../../hardware/base_board/assembly_guide.html" target="_blank">焊接对照图 ↗</a>
+<a href="board_bringup.pdf" target="_blank">空白打印单 ↗</a><a href="board_bringup.md" target="_blank">详细流程 ↗</a></div></footer>
+</main>
+<div id="report"></div>
+<script type="application/json" id="pcb_data">{"parts":{"C1":{"value":"10u/50V","mpn":"CL32B106KBJNNNE","pkg":"1210","dnp":false,"pads":[{"n":"1","net":"+12V_BUS","fn":"C_IN1","x":79.0,"y":41.35,"w":2.7,"h":1.15,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"C_IN1","x":79.0,"y":38.4,"w":2.7,"h":1.15,"shape":"roundrect","hole":false}]},"C2":{"value":"100n/50V","mpn":"FCC0805B104K500DT","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+12V_BUS","fn":"C_IN2","x":74.6,"y":41.365,"w":1.45,"h":1.0,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"C_IN2","x":74.6,"y":39.465,"w":1.45,"h":1.0,"shape":"roundrect","hole":false}]},"C3":{"value":"100n/50V","mpn":"FCC0805B104K500DT","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"BST","fn":"C_BST","x":69.95,"y":36.9,"w":1.0,"h":1.45,"shape":"roundrect","hole":false},{"n":"2","net":"SW_NODE","fn":"C_BST","x":68.05,"y":36.9,"w":1.0,"h":1.45,"shape":"roundrect","hole":false}]},"C4":{"value":"22u/16V","mpn":"CL32B226KOJNNNE","pkg":"1210","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"C_OUT1","x":52.625,"y":44.0,"w":1.15,"h":2.7,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"C_OUT1","x":55.575,"y":44.0,"w":1.15,"h":2.7,"shape":"roundrect","hole":false}]},"C5":{"value":"100n/50V","mpn":"FCC0805B104K500DT","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"C_OUT2","x":53.3,"y":47.5,"w":1.0,"h":1.45,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"C_OUT2","x":55.2,"y":47.5,"w":1.0,"h":1.45,"shape":"roundrect","hole":false}]},"C6":{"value":"150p","mpn":"CC0805JRNPO9BN151","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"COMP","fn":"C_COMP","x":62.95,"y":45.0,"w":1.0,"h":1.45,"shape":"roundrect","hole":false},{"n":"2","net":"COMP_RC","fn":"C_COMP","x":61.05,"y":45.0,"w":1.0,"h":1.45,"shape":"roundrect","hole":false}]},"C7":{"value":"DNP","mpn":"","pkg":"","dnp":true,"pads":[{"n":"1","net":"COMP","fn":"HF trim","x":62.95,"y":50.8,"w":1.0,"h":1.45,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"HF trim","x":61.05,"y":50.8,"w":1.0,"h":1.45,"shape":"roundrect","hole":false}]},"C8":{"value":"100n/50V","mpn":"FCC0805B104K500DT","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"R_IS_ADC","fn":"R_IS_ADC RC","x":40.65,"y":27.0,"w":1.0,"h":1.45,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"R_IS_ADC RC","x":38.75,"y":27.0,"w":1.0,"h":1.45,"shape":"roundrect","hole":false}]},"C9":{"value":"100n/50V","mpn":"FCC0805B104K500DT","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"L_IS_ADC","fn":"L_IS_ADC RC","x":40.65,"y":37.0,"w":1.0,"h":1.45,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"L_IS_ADC RC","x":38.75,"y":37.0,"w":1.0,"h":1.45,"shape":"roundrect","hole":false}]},"D1":{"value":"SS54","mpn":"SS54","pkg":"SMA(DO-214AC)","dnp":false,"pads":[{"n":"1","net":"+12V_BUS","fn":"K","x":69.0,"y":64.0,"w":2.5,"h":1.8,"shape":"roundrect","hole":false},{"n":"2","net":"+12V_SW","fn":"A","x":73.0,"y":64.0,"w":2.5,"h":1.8,"shape":"roundrect","hole":false}]},"D2":{"value":"B340A","mpn":"B340A","pkg":"SMA","dnp":false,"pads":[{"n":"1","net":"SW_NODE","fn":"K","x":64.0,"y":36.7,"w":1.8,"h":2.5,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"A","x":64.0,"y":32.7,"w":1.8,"h":2.5,"shape":"roundrect","hole":false}]},"F1":{"value":"3A hold","mpn":"1812L300/30GR","pkg":"1812","dnp":false,"pads":[{"n":"1","net":"+12V_RAW","fn":"3A hold","x":82.0,"y":60.8625,"w":3.4,"h":1.125,"shape":"roundrect","hole":false},{"n":"2","net":"FUSED","fn":"3A hold","x":82.0,"y":65.1375,"w":3.4,"h":1.125,"shape":"roundrect","hole":false}]},"J1":{"value":"DC-005","mpn":"DC-005-5A-2.5","pkg":"插件","dnp":false,"pads":[{"n":"1","net":"+12V_RAW","fn":"CENTER","x":86.7,"y":60.0,"w":2.8,"h":4.6,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"SLEEVE","x":92.6,"y":60.0,"w":2.8,"h":4.6,"shape":"oval","hole":true},{"n":"3","net":"-","fn":"NC","x":89.7,"y":55.3,"w":4.6,"h":2.4,"shape":"oval","hole":true}]},"J10":{"value":"IBT-2","mpn":"DS1023-2*4SF11","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"IBT-2","x":9.0,"y":20.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"IBT-2","x":9.0,"y":22.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"R_IS","fn":"IBT-2","x":11.54,"y":20.0,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"L_IS","fn":"IBT-2","x":11.54,"y":22.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"5","net":"R_EN","fn":"IBT-2","x":14.08,"y":20.0,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"6","net":"L_EN","fn":"IBT-2","x":14.08,"y":22.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"7","net":"RPWM","fn":"IBT-2","x":16.62,"y":20.0,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"8","net":"LPWM","fn":"IBT-2","x":16.62,"y":22.54,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J11":{"value":"HX711 E5","mpn":"HX PZ2.54-1x5P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"HX711 E5","x":56.0,"y":5.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"+3V3","fn":"HX711 E5","x":56.0,"y":7.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"GND","fn":"HX711 E5","x":56.0,"y":10.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"HX1_DT","fn":"HX711 E5","x":56.0,"y":12.62,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"5","net":"HX1_SCK","fn":"HX711 E5","x":56.0,"y":15.16,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J12":{"value":"HX711 E6","mpn":"HX PZ2.54-1x5P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"HX711 E6","x":9.0,"y":5.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"+3V3","fn":"HX711 E6","x":9.0,"y":7.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"GND","fn":"HX711 E6","x":9.0,"y":10.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"HX2_DT","fn":"HX711 E6","x":9.0,"y":12.62,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"5","net":"HX2_SCK","fn":"HX711 E6","x":9.0,"y":15.16,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J13":{"value":"Encoder","mpn":"HX PZ2.54-1x4P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"Encoder","x":75.0,"y":6.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"Encoder","x":75.0,"y":8.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"ENC_A","fn":"Encoder","x":75.0,"y":11.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"ENC_B","fn":"Encoder","x":75.0,"y":13.62,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J14":{"value":"AS5600","mpn":"HX PZ2.54-1x4P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"AS5600","x":9.0,"y":41.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"AS5600","x":9.0,"y":43.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"I2C_SCL","fn":"AS5600","x":9.0,"y":46.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"I2C_SDA","fn":"AS5600","x":9.0,"y":48.62,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J15":{"value":"UART","mpn":"HX PZ2.54-1x4P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"UART","x":90.0,"y":19.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"UART","x":90.0,"y":21.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"UART_TX","fn":"UART","x":90.0,"y":24.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"UART_RX","fn":"UART","x":90.0,"y":26.62,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J16":{"value":"FSR opt","mpn":"HX PZ2.54-1x2P ZZ","pkg":"插件,P=2.54mm","dnp":true,"pads":[{"n":"1","net":"+3V3","fn":"FSR opt","x":70.0,"y":24.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"FSR_ADC","fn":"FSR opt","x":70.0,"y":26.54,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J2":{"value":"KCD1 loop","mpn":"MKDS 1,5/ 2-5,08","pkg":"插件,P=5.08mm","dnp":false,"pads":[{"n":"1","net":"+12V_SW","fn":"KCD1 loop","x":78.0,"y":73.8,"w":2.6,"h":2.6,"shape":"roundrect","hole":true},{"n":"2","net":"FUSED","fn":"KCD1 loop","x":83.08,"y":73.8,"w":2.6,"h":2.6,"shape":"circle","hole":true}]},"J3":{"value":"IBT B","mpn":"MKDS 1,5/ 2-5,08","pkg":"插件,P=5.08mm","dnp":false,"pads":[{"n":"1","net":"+12V_BUS","fn":"IBT B","x":64.0,"y":73.8,"w":2.6,"h":2.6,"shape":"roundrect","hole":true},{"n":"2","net":"GND","fn":"IBT B","x":69.08,"y":73.8,"w":2.6,"h":2.6,"shape":"circle","hole":true}]},"J4":{"value":"IBT M","mpn":"MKDS 1,5/ 2-5,08","pkg":"插件,P=5.08mm","dnp":false,"pads":[{"n":"1","net":"M+","fn":"IBT M","x":48.0,"y":73.8,"w":2.6,"h":2.6,"shape":"roundrect","hole":true},{"n":"2","net":"M-","fn":"IBT M","x":53.08,"y":73.8,"w":2.6,"h":2.6,"shape":"circle","hole":true}]},"J5":{"value":"Motor","mpn":"MKDS 1,5/ 2-5,08","pkg":"插件,P=5.08mm","dnp":false,"pads":[{"n":"1","net":"M+","fn":"Motor","x":34.0,"y":73.8,"w":2.6,"h":2.6,"shape":"roundrect","hole":true},{"n":"2","net":"M-","fn":"Motor","x":39.08,"y":73.8,"w":2.6,"h":2.6,"shape":"circle","hole":true}]},"J6":{"value":"F411 west","mpn":"KH-2.54FH-1X20P-H8.5","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"HX2_SCK","fn":"PB12","x":30.0,"y":3.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"HX2_DT","fn":"PB13","x":30.0,"y":5.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"-","fn":"PB14","x":30.0,"y":8.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"-","fn":"PB15","x":30.0,"y":10.62,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"5","net":"RPWM","fn":"PA8","x":30.0,"y":13.16,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"6","net":"LPWM","fn":"PA9","x":30.0,"y":15.7,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"7","net":"-","fn":"PA10","x":30.0,"y":18.24,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"8","net":"-","fn":"PA11","x":30.0,"y":20.78,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"9","net":"-","fn":"PA12","x":30.0,"y":23.32,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"10","net":"-","fn":"PA15","x":30.0,"y":25.86,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"11","net":"-","fn":"PB3","x":30.0,"y":28.4,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"12","net":"-","fn":"PB4","x":30.0,"y":30.94,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"13","net":"-","fn":"PB5","x":30.0,"y":33.48,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"14","net":"-","fn":"PB6","x":30.0,"y":36.02,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"15","net":"-","fn":"PB7","x":30.0,"y":38.56,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"16","net":"I2C_SCL","fn":"PB8","x":30.0,"y":41.1,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"17","net":"I2C_SDA","fn":"PB9","x":30.0,"y":43.64,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"18","net":"CORE_5V","fn":"5V","x":30.0,"y":46.18,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"19","net":"GND","fn":"GND","x":30.0,"y":48.72,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"20","net":"+3V3","fn":"3V3","x":30.0,"y":51.26,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J7":{"value":"F411 east","mpn":"KH-2.54FH-1X20P-H8.5","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"CORE_5V","fn":"5V","x":45.24,"y":3.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"GND","x":45.24,"y":5.54,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"+3V3","fn":"3V3","x":45.24,"y":8.08,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"-","fn":"PB10","x":45.24,"y":10.62,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"5","net":"-","fn":"PB2","x":45.24,"y":13.16,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"6","net":"HX1_DT","fn":"PB1","x":45.24,"y":15.7,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"7","net":"HX1_SCK","fn":"PB0","x":45.24,"y":18.24,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"8","net":"ENC_B","fn":"PA7","x":45.24,"y":20.78,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"9","net":"ENC_A","fn":"PA6","x":45.24,"y":23.32,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"10","net":"R_IS_ADC","fn":"PA5","x":45.24,"y":25.86,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"11","net":"FSR_ADC","fn":"PA4","x":45.24,"y":28.4,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"12","net":"UART_RX","fn":"PA3","x":45.24,"y":30.94,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"13","net":"UART_TX","fn":"PA2","x":45.24,"y":33.48,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"14","net":"L_IS_ADC","fn":"PA1","x":45.24,"y":36.02,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"15","net":"-","fn":"PA0","x":45.24,"y":38.56,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"16","net":"-","fn":"NRST","x":45.24,"y":41.1,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"17","net":"-","fn":"PC15","x":45.24,"y":43.64,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"18","net":"-","fn":"PC14","x":45.24,"y":46.18,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"19","net":"-","fn":"PC13","x":45.24,"y":48.72,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"20","net":"-","fn":"VBAT","x":45.24,"y":51.26,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J8":{"value":"Core SWD","mpn":"KH-2.54FH-1X4P-H8.5","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"3V3","x":33.81,"y":47.45,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"SWDIO","fn":"PA13","x":36.35,"y":47.45,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"SWCLK","fn":"PA14","x":38.89,"y":47.45,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"GND","fn":"GND","x":41.43,"y":47.45,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"J9":{"value":"SWD","mpn":"HX PZ2.54-1x4P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"SWD","x":33.81,"y":57.5,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"GND","fn":"SWD","x":36.35,"y":57.5,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"3","net":"SWDIO","fn":"SWD","x":38.89,"y":57.5,"w":1.7,"h":1.7,"shape":"circle","hole":true},{"n":"4","net":"SWCLK","fn":"SWD","x":41.43,"y":57.5,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"JP17":{"value":"R_EN","mpn":"HX PZ2.54-1x2P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"R_EN","x":10.0,"y":32.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"R_EN","fn":"R_EN","x":10.0,"y":34.54,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"JP18":{"value":"L_EN","mpn":"HX PZ2.54-1x2P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"L_EN","x":18.0,"y":32.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"L_EN","fn":"L_EN","x":18.0,"y":34.54,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"JP19":{"value":"CORE_5V","mpn":"HX PZ2.54-1x2P ZZ","pkg":"插件,P=2.54mm","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"CORE_5V","x":20.0,"y":56.0,"w":1.7,"h":1.7,"shape":"rect","hole":true},{"n":"2","net":"CORE_5V","fn":"CORE_5V","x":20.0,"y":58.54,"w":1.7,"h":1.7,"shape":"circle","hole":true}]},"L1":{"value":"15uH","mpn":"SMMS0630-150M","pkg":"SMD,7.3x6.6mm","dnp":false,"pads":[{"n":"1","net":"SW_NODE","fn":"15uH","x":59.525,"y":36.8,"w":2.35,"h":3.5,"shape":"rect","hole":false},{"n":"2","net":"+5V","fn":"15uH","x":53.475,"y":36.8,"w":2.35,"h":3.5,"shape":"rect","hole":false}]},"R1":{"value":"210k","mpn":"0805W8F2103T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"R_FB1","x":64.8875,"y":48.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"FB","fn":"R_FB1","x":66.7125,"y":48.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R10":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"R_ENC_B","x":65.0875,"y":16.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"ENC_B","fn":"R_ENC_B","x":66.9125,"y":16.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R11":{"value":"1k","mpn":"0805W8F1001T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"R_IS","fn":"R_RIS","x":38.7875,"y":24.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"R_IS_ADC","fn":"R_RIS","x":40.6125,"y":24.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R12":{"value":"1k","mpn":"0805W8F1001T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"L_IS","fn":"R_LIS","x":38.7875,"y":34.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"L_IS_ADC","fn":"R_LIS","x":40.6125,"y":34.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R13":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":true,"pads":[{"n":"1","net":"FSR_ADC","fn":"R_FSR","x":58.0875,"y":26.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"R_FSR","x":59.9125,"y":26.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R14":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"RPWM","fn":"RPWM idle","x":22.0875,"y":18.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"RPWM idle","x":23.9125,"y":18.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R15":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"LPWM","fn":"LPWM idle","x":22.0875,"y":22.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"LPWM idle","x":23.9125,"y":22.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R16":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"R_EN","fn":"R_EN idle","x":22.0875,"y":26.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"R_EN idle","x":23.9125,"y":26.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R17":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"L_EN","fn":"L_EN idle","x":22.0875,"y":30.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"L_EN idle","x":23.9125,"y":30.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R2":{"value":"40.2k","mpn":"FRC0805F4022TS","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"FB","fn":"R_FB2","x":69.0875,"y":48.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"R_FB2","x":70.9125,"y":48.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R3":{"value":"100k","mpn":"0805W8F1003T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"COMP_RC","fn":"R_COMP","x":59.0,"y":46.9875,"w":1.4,"h":1.025,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"R_COMP","x":59.0,"y":48.8125,"w":1.4,"h":1.025,"shape":"roundrect","hole":false}]},"R4":{"value":"100k","mpn":"0805W8F1003T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"FREQ","fn":"R_FREQ","x":74.0875,"y":44.4,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"GND","fn":"R_FREQ","x":75.9125,"y":44.4,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R5":{"value":"100k","mpn":"0805W8F1003T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+12V_BUS","fn":"EN high","x":61.4875,"y":42.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"BUCK_EN","fn":"EN high","x":63.3125,"y":42.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R6":{"value":"24.9k","mpn":"FRC0805F2492TS","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"GND","fn":"EN low","x":57.8875,"y":42.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"BUCK_EN","fn":"EN low","x":59.7125,"y":42.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R7":{"value":"4.7k","mpn":"0805W8F4701T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"R_SCL","x":19.0875,"y":44.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"I2C_SCL","fn":"R_SCL","x":20.9125,"y":44.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R8":{"value":"4.7k","mpn":"0805W8F4701T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"R_SDA","x":19.0875,"y":48.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"I2C_SDA","fn":"R_SDA","x":20.9125,"y":48.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"R9":{"value":"10k","mpn":"0805W8F1002T5E","pkg":"0805","dnp":false,"pads":[{"n":"1","net":"+3V3","fn":"R_ENC_A","x":65.0875,"y":12.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false},{"n":"2","net":"ENC_A","fn":"R_ENC_A","x":66.9125,"y":12.0,"w":1.025,"h":1.4,"shape":"roundrect","hole":false}]},"TP1":{"value":"+12V_BUS","mpn":"","pkg":"测试孔","dnp":false,"pads":[{"n":"1","net":"+12V_BUS","fn":"+12V_BUS","x":82.0,"y":50.0,"w":3.0,"h":3.0,"shape":"circle","hole":true}]},"TP2":{"value":"+5V","mpn":"","pkg":"测试孔","dnp":false,"pads":[{"n":"1","net":"+5V","fn":"+5V","x":53.3,"y":52.0,"w":3.0,"h":3.0,"shape":"circle","hole":true}]},"TP3":{"value":"GND","mpn":"","pkg":"测试孔","dnp":false,"pads":[{"n":"1","net":"GND","fn":"GND","x":76.0,"y":52.0,"w":3.0,"h":3.0,"shape":"circle","hole":true}]},"U1":{"value":"MP1584EN","mpn":"MP1584EN-LF-Z","pkg":"SOIC-8-EP","dnp":false,"pads":[{"n":"1","net":"SW_NODE","fn":"SW","x":66.3,"y":40.095,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"2","net":"BUCK_EN","fn":"EN","x":66.3,"y":41.365,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"3","net":"COMP","fn":"COMP","x":66.3,"y":42.635,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"4","net":"FB","fn":"FB","x":66.3,"y":43.905,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"5","net":"GND","fn":"GND","x":71.7,"y":43.905,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"6","net":"FREQ","fn":"FREQ","x":71.7,"y":42.635,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"7","net":"+12V_BUS","fn":"VIN","x":71.7,"y":41.365,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"8","net":"BST","fn":"BST","x":71.7,"y":40.095,"w":1.6,"h":0.61,"shape":"rect","hole":false},{"n":"9","net":"GND","fn":"EP","x":69.0,"y":42.0,"w":2.62,"h":3.51,"shape":"rect","hole":false}]}},"tracks":[["L_EN","F",0.25,14.9,23.8,21.1,30.0],["L_EN","F",0.25,19.2,32.9,19.2,33.299999],["L_EN","F",0.25,19.2,33.299999,18.0,34.5],["L_EN","F",0.25,22.1,30.0,19.2,32.9],["L_EN","F",0.25,14.1,22.5,14.9,23.3],["L_EN","F",0.25,14.9,23.3,14.9,23.8],["L_EN","F",0.25,21.1,30.0,22.1,30.0],["GND","F",0.5,23.9125,22.0,25.2,22.0],["GND","F",0.5,23.9125,26.0,25.2,26.0],["GND","F",0.5,55.575,44.0,54.45,44.0],["GND","F",0.5,70.9125,48.0,72.2,48.0],["GND","F",0.5,74.6,39.465,74.6,38.3],["GND","F",0.75,69.65,42.0,69.65,44.4],["GND","F",0.5,23.9125,30.0,25.2,30.0],["GND","F",0.5,79.0,38.4,78.25,37.15],["GND","F",0.75,68.35,42.0,68.35,44.4],["GND","F",0.5,75.9125,44.4,77.1,44.4],["GND","F",0.75,68.35,42.0,68.35,39.6],["GND","F",0.6,69.0,42.0,69.0,43.905],["GND","F",0.5,61.05,50.8,61.05,52.1],["GND","F",0.5,59.9125,26.0,61.2,26.0],["GND","F",0.6,69.0,43.905,71.7,43.905],["GND","F",0.5,59.0,48.8125,59.0,50.2],["GND","F",0.5,79.0,38.4,79.75,37.15],["GND","F",0.5,38.75,37.0,37.55,37.0],["GND","F",0.5,64.0,32.7,62.5,32.7],["GND","F",0.5,55.575,44.0,56.7,44.0],["GND","F",0.5,55.2,47.5,56.4,47.5],["GND","F",0.5,38.75,27.0,37.55,27.0],["GND","F",0.5,64.0,32.7,65.5,32.7],["GND","F",0.5,57.8875,42.0,56.65,42.0],["GND","F",0.5,23.9125,18.0,25.2,18.0],["GND","F",0.75,69.65,42.0,69.65,39.6],["+12V_RAW","F",2.5,82.8625,60.0,82.0,60.8625],["+12V_RAW","F",2.5,86.7,60.0,82.8625,60.0],["FUSED","F",2.5,83.08,71.08,83.08,73.8],["FUSED","F",2.5,82.0,70.0,83.08,71.08],["FUSED","F",2.5,82.0,65.1375,82.0,70.0],["M+","F",3.0,48.0,69.5,48.0,73.8],["M+","F",3.0,46.0,67.5,48.0,69.5],["M+","F",3.0,34.0,73.8,34.0,69.5],["M+","F",3.0,34.0,69.5,36.0,67.5],["M+","F",3.0,36.0,67.5,46.0,67.5],["M-","B",3.0,39.08,69.5,41.08,67.5],["M-","B",3.0,53.08,69.5,53.08,73.8],["M-","B",3.0,39.08,73.8,39.08,69.5],["M-","B",3.0,41.08,67.5,51.08,67.5],["M-","B",3.0,51.08,67.5,53.08,69.5],["+3V3","F",0.42,20.2,49.2,19.1,48.1],["+3V3","F",0.42,65.099999,12.0,65.099999,16.0],["+3V3","F",0.42,60.5,12.0,65.099999,12.0],["+3V3","F",0.42,9.0,41.0,9.0,35.9],["+3V3","F",0.42,23.1,7.5,28.9,1.7],["+3V3","F",0.42,19.1,48.0,19.1,44.0],["+3V3","F",0.42,8.7,33.299999,10.0,32.0],["+3V3","F",0.42,28.9,1.7,38.8,1.7],["+3V3","F",0.42,16.1,41.0,9.0,41.0],["+3V3","F",0.42,30.0,51.3,33.8,47.5],["+3V3","F",0.42,56.0,7.5,60.5,12.0],["+3V3","F",0.42,45.2,8.1,55.4,8.1],["+3V3","F",0.42,65.099999,19.1,70.0,24.0],["+3V3","F",0.42,27.7,49.0,21.8,49.0],["+3V3","F",0.42,33.8,55.1,33.8,57.5],["+3V3","F",0.42,30.0,51.3,33.8,55.1],["+3V3","F",0.42,66.0,11.1,66.0,11.0],["+3V3","F",0.42,65.099999,12.0,66.0,11.1],["+3V3","F",0.42,30.0,51.3,27.7,49.0],["+3V3","F",0.42,21.6,49.2,20.2,49.2],["+3V3","F",0.42,8.7,35.6,8.7,33.299999],["+3V3","F",0.42,38.8,1.7,45.2,8.1],["+3V3","F",0.42,75.0,6.0,88.0,19.0],["+3V3","F",0.42,9.0,35.9,8.7,35.6],["+3V3","F",0.42,55.4,8.1,56.0,7.5],["+3V3","F",0.42,10.0,32.0,18.0,32.0],["+3V3","F",0.42,33.8,47.5,33.8,47.4],["+3V3","F",0.42,65.099999,16.0,65.099999,19.1],["+3V3","F",0.42,19.1,44.0,16.1,41.0],["+3V3","F",0.42,71.0,6.0,75.0,6.0],["+3V3","F",0.42,88.0,19.0,90.0,19.0],["+3V3","F",0.42,9.0,7.5,23.1,7.5],["+3V3","F",0.42,66.0,11.0,71.0,6.0],["+3V3","F",0.42,19.1,48.1,19.1,48.0],["+3V3","F",0.42,21.8,49.0,21.6,49.2],["+3V3","B",0.42,7.7,23.6,7.7,8.8],["+3V3","B",0.42,7.7,8.8,9.0,7.5],["+3V3","B",0.42,10.0,25.9,7.7,23.6],["+3V3","B",0.42,10.0,32.0,10.0,25.9],["UART_TX","B",0.25,90.6,28.3,91.2,27.7],["UART_TX","B",0.25,50.4,28.3,90.6,28.3],["UART_TX","B",0.25,91.2,25.3,90.0,24.1],["UART_TX","B",0.25,91.2,27.7,91.2,25.3],["UART_TX","B",0.25,45.2,33.5,50.4,28.3],["UART_RX","B",0.25,48.7,27.4,68.6,27.4],["UART_RX","B",0.25,68.6,27.4,69.0,27.8],["UART_RX","B",0.25,88.8,27.8,90.0,26.6],["UART_RX","B",0.25,45.2,30.9,48.7,27.4],["UART_RX","B",0.25,69.0,27.8,88.8,27.8],["+5V","F",1.6,53.475,36.8,53.475,41.15],["+5V","F",1.0,52.625,44.0,52.625,46.825],["+5V","F",0.6,53.3,52.0,46.5,58.8],["+5V","F",0.25,53.925,45.3,53.925,46.0],["+5V","F",0.6,20.0,56.0,13.9,56.0],["+5V","F",0.6,22.9,58.9,20.0,56.0],["+5V","F",0.25,64.8875,48.0,64.8875,49.5],["+5V","F",0.6,7.6,49.7,7.6,21.4],["+5V","F",1.6,53.475,41.15,52.625,42.0],["+5V","F",0.6,42.6,58.8,42.5,58.9],["+5V","F",0.6,53.5,36.8,53.5,26.7],["+5V","F",0.6,7.6,18.6,7.6,6.4],["+5V","F",0.6,9.0,20.0,7.6,18.6],["+5V","F",0.6,7.6,6.4,9.0,5.0],["+5V","F",1.6,52.625,42.0,52.625,44.0],["+5V","F",0.6,42.5,58.9,22.9,58.9],["+5V","F",0.6,13.9,56.0,7.6,49.7],["+5V","F",0.6,7.6,21.4,9.0,20.0],["+5V","F",1.0,52.625,46.825,53.3,47.5],["+5V","F",0.25,52.625,44.0,53.925,45.3],["+5V","F",0.6,46.5,58.8,42.6,58.8],["+5V","F",1.0,53.3,47.5,53.3,52.0],["+5V","B",0.25,53.925,46.0,57.425,49.5],["+5V","B",0.6,53.5,7.5,56.0,5.0],["+5V","B",0.6,53.5,26.7,53.5,7.5],["+5V","B",0.25,57.425,49.5,64.8875,49.5],["HX2_DT","F",0.25,30.0,5.5,22.9,12.6],["HX2_DT","F",0.25,22.9,12.6,9.0,12.6],["HX2_SCK","B",0.25,30.0,3.0,17.8,15.2],["HX2_SCK","B",0.25,17.8,15.2,9.0,15.2],["ENC_A","F",0.25,65.9,13.2,66.9,12.2],["ENC_A","F",0.25,66.9,12.2,66.9,12.0],["ENC_A","F",0.25,55.6,23.3,57.4,21.5],["ENC_A","F",0.25,74.1,12.0,75.0,11.1],["ENC_A","F",0.25,45.2,23.3,55.6,23.3],["ENC_A","F",0.25,66.9,12.0,74.1,12.0],["ENC_A","B",0.25,57.4,21.5,65.7,13.2],["ENC_A","B",0.25,65.7,13.2,65.9,13.2],["R_EN","F",0.25,15.4,21.3,15.4,23.6],["R_EN","F",0.25,22.1,26.0,18.5,26.0],["R_EN","F",0.25,15.4,23.6,17.8,26.0],["R_EN","F",0.25,14.1,20.0,15.4,21.3],["R_EN","F",0.25,17.8,26.0,22.1,26.0],["R_EN","B",0.25,18.5,26.0,10.0,34.5],["L_IS","F",0.25,37.8,33.0,38.8,34.0],["L_IS","B",0.25,32.0,27.2,37.8,33.0],["L_IS","B",0.25,14.3,25.3,27.2,25.3],["L_IS","B",0.25,27.2,25.3,29.1,27.2],["L_IS","B",0.25,29.1,27.2,32.0,27.2],["L_IS","B",0.25,11.5,22.5,14.3,25.3],["L_IS_ADC","F",0.25,45.2,36.0,41.6,36.0],["L_IS_ADC","F",0.25,41.6,36.0,40.6,37.0],["L_IS_ADC","F",0.25,40.6,37.0,40.6,34.0],["R_IS","F",0.25,37.7,24.0,38.8,24.0],["R_IS","B",0.25,35.8,22.1,37.7,24.0],["R_IS","B",0.25,28.3,21.3,29.1,22.1],["R_IS","B",0.25,11.5,20.0,12.8,21.3],["R_IS","B",0.25,12.8,21.3,28.3,21.3],["R_IS","B",0.25,29.1,22.1,35.8,22.1],["R_IS_ADC","F",0.25,45.2,25.9,41.7,25.9],["R_IS_ADC","F",0.25,41.7,25.9,40.6,27.0],["R_IS_ADC","F",0.25,40.6,27.0,40.6,24.0],["FB","F",0.25,66.3,43.905,66.3,47.5875],["FB","F",0.25,66.3,47.5875,66.7125,48.0],["FB","F",0.25,66.7125,48.0,69.0875,48.0],["ENC_B","F",0.25,66.9,16.2,66.9,16.0],["ENC_B","F",0.25,65.9,17.2,66.9,16.2],["ENC_B","F",0.25,66.9,16.0,69.3,13.6],["ENC_B","F",0.25,45.2,20.8,62.3,20.8],["ENC_B","F",0.25,69.3,13.6,75.0,13.6],["ENC_B","B",0.25,62.3,20.8,65.9,17.2],["+12V_SW","F",2.5,78.0,69.0,73.0,64.0],["+12V_SW","F",2.5,78.0,73.8,78.0,69.0],["+12V_BUS","F",0.3,61.4875,42.0,61.4875,43.25],["+12V_BUS","F",1.4,79.0,41.35,74.6,41.365],["+12V_BUS","F",2.5,64.0,69.0,64.0,73.8],["+12V_BUS","F",2.0,69.0,63.0,79.0,53.0],["+12V_BUS","F",2.0,79.0,53.0,79.0,41.35],["+12V_BUS","F",0.35,79.0,41.35,80.8,41.35],["+12V_BUS","F",0.6,74.6,41.365,71.7,41.365],["+12V_BUS","F",2.0,69.0,64.0,69.0,63.0],["+12V_BUS","F",1.0,79.0,50.0,82.0,50.0],["+12V_BUS","F",2.5,69.0,64.0,64.0,69.0],["+12V_BUS","B",0.35,76.65,47.0,80.8,42.85],["+12V_BUS","B",0.35,65.2375,47.0,76.65,47.0],["+12V_BUS","B",0.35,80.8,42.85,80.8,41.35],["+12V_BUS","B",0.35,61.4875,43.25,65.2375,47.0],["RPWM","F",0.25,23.2,16.9,22.1,18.0],["RPWM","F",0.25,26.3,16.9,23.2,16.9],["RPWM","F",0.25,22.1,18.0,20.1,20.0],["RPWM","F",0.25,20.1,20.0,16.6,20.0],["RPWM","F",0.25,30.0,13.2,26.3,16.9],["LPWM","F",0.25,24.8,20.9,23.2,20.9],["LPWM","F",0.25,30.0,15.7,24.8,20.9],["LPWM","F",0.25,23.2,20.9,22.1,22.0],["LPWM","F",0.25,17.1,22.0,16.6,22.5],["LPWM","F",0.25,22.1,22.0,17.1,22.0],["I2C_SDA","F",0.25,20.0,47.1,20.0,46.9],["I2C_SDA","F",0.25,25.6,48.0,20.9,48.0],["I2C_SDA","F",0.25,20.9,48.0,20.0,47.1],["I2C_SDA","F",0.25,30.0,43.6,25.6,48.0],["I2C_SDA","B",0.25,10.7,46.9,9.0,48.6],["I2C_SDA","B",0.25,20.0,46.9,10.7,46.9],["I2C_SCL","F",0.25,27.1,44.0,20.9,44.0],["I2C_SCL","F",0.25,20.9,44.0,19.9,45.0],["I2C_SCL","F",0.25,30.0,41.1,27.1,44.0],["I2C_SCL","F",0.25,19.9,45.0,19.9,45.2],["I2C_SCL","B",0.25,9.9,45.2,9.0,46.1],["I2C_SCL","B",0.25,19.9,45.2,9.9,45.2],["FSR_ADC","F",0.25,45.2,28.4,47.6,26.0],["FSR_ADC","F",0.25,59.2,27.1,69.4,27.1],["FSR_ADC","F",0.25,69.4,27.1,70.0,26.5],["FSR_ADC","F",0.25,58.1,26.0,59.2,27.1],["FSR_ADC","F",0.25,47.6,26.0,58.1,26.0],["FREQ","F",0.25,72.3225,42.635,74.0875,44.4],["FREQ","F",0.25,71.7,42.635,72.3225,42.635],["CORE_5V","F",0.5,36.7,39.5,36.7,11.5],["CORE_5V","F",0.5,36.7,11.5,42.1,6.1],["CORE_5V","F",0.5,30.0,46.2,36.7,39.5],["CORE_5V","B",0.5,30.0,46.2,21.4,54.8],["CORE_5V","B",0.5,21.4,54.8,21.4,57.1],["CORE_5V","B",0.5,42.1,6.1,45.2,3.0],["CORE_5V","B",0.5,21.4,57.1,20.0,58.5],["SWDIO","F",0.25,36.4,47.4,38.9,49.9],["SWDIO","F",0.25,38.9,49.9,38.9,57.5],["SWCLK","F",0.25,41.4,49.9,41.4,57.5],["SWCLK","F",0.25,38.9,47.4,41.4,49.9],["SW_NODE","F",1.5,64.0,38.695,64.0,36.7],["SW_NODE","F",0.6,66.3,40.095,65.4,40.095],["SW_NODE","F",0.6,65.4,40.095,64.0,38.695],["SW_NODE","F",0.45,68.05,36.9,68.05,38.345],["SW_NODE","F",0.45,68.05,38.345,66.3,40.095],["SW_NODE","F",1.5,64.0,36.7,59.525,36.8],["BUCK_EN","F",0.25,62.1125,40.8,60.9125,40.8],["BUCK_EN","F",0.25,63.3125,42.0,62.1125,40.8],["BUCK_EN","F",0.25,63.9475,41.365,63.3125,42.0],["BUCK_EN","F",0.25,66.3,41.365,63.9475,41.365],["BUCK_EN","F",0.25,60.9125,40.8,59.7125,42.0],["COMP","F",0.25,62.95,45.0,62.95,50.8],["COMP","F",0.25,65.315,42.635,62.95,45.0],["COMP","F",0.25,66.3,42.635,65.315,42.635],["BST","F",0.4,69.95,36.9,69.95,38.345],["BST","F",0.4,69.95,38.345,71.7,40.095],["COMP_RC","F",0.25,59.0625,46.9875,59.0,46.9875],["COMP_RC","F",0.25,61.05,45.0,59.0625,46.9875],["HX1_DT","F",0.25,45.2,15.7,48.3,12.6],["HX1_DT","F",0.25,48.3,12.6,56.0,12.6],["HX1_SCK","F",0.25,48.2,15.2,56.0,15.2],["HX1_SCK","F",0.25,45.2,18.2,48.2,15.2]]}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {parts,tracks}=JSON.parse($('pcb_data').textContent);
+const pins={}, refs={}, stages=['裸板检查','分组焊接','焊后复测','供电预案'];
+const groups=stages.map(()=>[]);
+const add=(stage,title,mode,spots,how,expect,pair=false)=>{
+  groups[stage].push({stage,title,mode,spots:spots?spots.split(' '):[],how,expect,pair});
+};
+
+add(0,'核对板型与外观','目检 · 不接电源','J1 J2 TP1 TP2 TP3','元件面朝上，USB 在上、J1 在右、J2 至 J5 在下。核对 D22 / F411、REV B 和 100 × 80 mm 板框。斜光查露铜、断线、孔壁损伤和金属屑。','拍下正反面，异常板单独放。已焊板请核对分组焊接和焊后复测，勿套用裸板开路判据。');
+add(0,'确认断电与表笔','直流电压档 → 电阻档','TP3','干燥绝缘台面，移开所有电源、模块和线束。黑笔 COM，红笔 VΩ。先用直流电压档确认无残压，再用电阻档短接两笔记录基准，分开看开路显示。','绝不用 A/mA 档跨接两点。没有万用表时，停在外观与清点。');
+function bare(title,pair,open=false){
+  add(0,title,open?'电阻档 · 裸 PCB':'通断档 · 裸 PCB',pair,
+    '仅测未焊元件的裸板。先确认无残压，按图把红、黑表笔分别放到标记焊盘。方焊盘通常为排针第 1 脚。',
+    open?'应开路。若稳定导通，清洁后换向复测，查清前不要焊接。':'应导通，接近短接表笔的读数。若不通，复核脚号、孔壁和划痕。',true);
+}
+for(const [name,line] of Object.entries({
+  '公共地':'TP3 J1.2 J3.2 D2.2 J7.2','输入正极':'J1.1 F1.1','保险后端':'F1.2 J2.2','开关返回':'J2.1 D1.2',
+  '保护后母线':'TP1 D1.1 J3.1 C1.1 U1.7','板载 5 V':'TP2 L1.2 C4.1 R1.1 JP19.1 J11.1',
+  '核心板 5 V':'JP19.2 J7.1 J6.18','核心板 3.3 V':'J7.3 J6.20 J11.2 JP17.1 JP18.1',
+  '反馈中点':'U1.4 R1.2 R2.1','反馈接地':'TP3 R2.2','电机正端':'J4.1 J5.1','电机负端':'J4.2 J5.2'})){
+  const [base,...rest]=line.split(' ');
+  rest.forEach(p=>bare(name+' · '+p+' / '+base,p+' '+base));
+}
+const rails='J1.1 J2.1 J2.2 TP1 TP2 JP19.2 J7.3'.split(' ');
+const isolates=rails.map(p=>p+' TP3');
+rails.forEach((p,i)=>rails.slice(i+1).forEach(q=>isolates.push(p+' '+q)));
+for(const pair of [...isolates,'JP17.1 JP17.2','JP18.1 JP18.2','J4.1 J4.2','J4.1 TP3','J4.2 TP3','J1.3 J1.2','J1.3 J1.1'])
+  bare('隔离 · '+pair.replace(' ',' / '),pair,true);
+function assembly(title,refs,how,note){
+  add(1,title,'断电 · 焊前核料 / 焊后检查',refs,how,note+' 每组冷却后先做焊后复测，再继续。');
+}
+assembly('移开模块与跳线','JP17 JP18 JP19 J6 J7 J10','取下所有跳线帽，移开 F411、USB、ST-Link、6ULL、驱动、电机及传感器。裸板有异常先停。','核对排母、SWD 方向和端子空间。');
+assembly('留空位','C7 R13 J16','C7、R13、J16 默认不装。核对空焊盘无锡桥。','图中虚线框表示默认不装。');
+assembly('反馈分压','R1 R2 U1.4 TP2','先量散件。R1 为 210 kΩ，R2 为 40.2 kΩ。TP2 通 R1.1，R1.2、U1.4、R2.1 三点通，R2.2 通地。','R1 虚焊或 FB 对地短路可能导致过压。');
+assembly('使能与补偿','R3 R4 R5 R6 C6','R3、R4、R5 各 100 kΩ，R6 为 24.9 kΩ。C6 为 150 pF，注意单位。','R5、R6 不可装反，EN 禁止直连 12 V。');
+assembly('降压芯片','U1.1 U1.9','MP1584EN 的 1 脚在左上。放大检查 8 个引脚有无连锡、虚焊，复核底部 EP 焊接工艺。','仅测地线导通无法证明散热焊盘焊好。');
+assembly('二极管极性','D1.1 D2.1','图中标记为阴极 K。元件面 USB 朝上，D1 为 SMA SS54，条纹朝左。D2 为 SMA B340A，条纹朝下。','条纹均朝各自 1 脚，注意两者型号不同。');
+assembly('电感和滤波电容','L1 C1 C2 C3 C4 C5','L1 为 15 µH。C1 为 10 µF / 50 V，C4 为 22 µF / 16 V。C2、C3、C5 各 100 nF / 50 V。','无字电容按料带标签核对。');
+assembly('信号阻容','R7 R8 R9 R10 R11 R12 C8 C9','R7、R8 为 4.7 kΩ，R9、R10 为 10 kΩ，R11、R12 为 1 kΩ，C8、C9 为 100 nF。','电流反馈 RC 不具备过压保护。');
+assembly('驱动下拉','R14 R15 R16 R17','R14 至 R17 各 10 kΩ。检查 J10 方向，奇数脚在上排。','JP17、JP18 保持断开。');
+assembly('电源入口','J1 F1 J2','F1 核对 1812L300/30GR，J1 为 5.5 × 2.5 mm。独立无电插头插入时查中心通 1、外套通 2，3 为切换脚。','J2 两脚都是开关回路，均不能接地。');
+assembly('排母与端子','J6 J7 J8 J9 J10 J11 J12','检查背面连锡、碎线和方向。J8、J9 的 SWD 脚序不同，J11、J12 的 5 V 和 3.3 V 必须隔离。','确认外设未装，全部跳线帽仍拔下。');
+function cold(title,pair,expect,mode='电阻档'){
+  add(2,title,mode+' · 无外设',pair,'全部电源及跳线帽移除，直流电压档确认无残压后再换档。按图落笔，记录稳定读数、换向结果和焊接阶段。',expect,true);
+}
+for(const pair of isolates.filter(p=>!p.includes('J2.')||p.endsWith(' TP3'))){
+  cold('绝缘 · '+pair.replace(' ',' / '),pair,'电容充电可能短鸣，换向读数可能不同。稳定接近短接读数或低阻无法解释时，停查最后焊的一组。');
+}
+cold('核心板供电隔离','TP2 J7.1','JP19 断开时不应直通。核心板未装时，3.3 V 没有供电来源。');
+cold('保险丝通路','J1.1 J2.2','焊好 F1 后应低阻导通。');
+cold('电感通路','D2.1 TP2','焊好 L1 后两点经电感导通是正常现象。');
+for(const d of ['D1','D2'])cold(d+' 正反向压降',d+'.2 '+d+'.1','正向通常有压降，再换向测。双向近零先排查短路。在板并联支路可能影响结果，存疑时隔离复核。','二极管档');
+for(const n of [5,6,7,8])cold('驱动下拉 · J10.'+n,'J10.'+n+' TP3','下拉装齐、模块全拔、JP17/18 断开时约 10 kΩ。');
+add(2,'结束断电检查','停止点','JP17 JP18 JP19','保存板号、照片文件名、读数及异常处理。未验限流或只有 12 V / 5 A 适配器，到这里停止。','禁止通过 USB、ST-Link 或 TP2 反向试电。检查记录不构成上电许可。');
+function plan(title,spots,how,note){add(3,title,'仅供查阅 · 未放行',spots,how,note)}
+plan('没有数控电源怎么办','F1 D1 J1','优先借能调小电流、可关闭输出的 12 V 稳压限流电源，旋钮式也可以。另需独立电流监测和示波器。F1 为 3 A 保持、5 A 动作的热保护，D1 负责防反接。','现有适配器不能直连首测。若复用，须在低压侧 J1 前加经验证的限流或锁断装置，核实压降、峰值和故障后无自动重启。');
+plan('事先登记限值与授权','','按验收矩阵第 2 节登记仪器、误差、输入限流、母线、5 V、逻辑电平、纹波、温升和切断条件。板外保护验证也需先获得授权。','缺限值、缺设备或未经明确授权，停止。此页不生成授权或推荐限流值。');
+plan('板外验证保护','J2','仅在获准后用假负载代替板，验证极性、空载电压、低于及超过设定电流时的响应、持续时间、切断及残压。禁止短接电源试限流。','J2 开关和线束须有至少 12 V DC、5 A 额定依据。禁止用跳线帽代替。断开 J2 后，J1、F1、J2.2 仍可能带电。');
+plan('空载测量准备','J1 JP17 JP18 JP19 TP3','前提是已获准且前置全部通过。底板不带任何模块，电机物理断开。仅受保护输入经 J1 中心正 12 V 进入。关闭输出并确认已放电，再固定夹具。','核实 TP3 可安全接地。普通台式示波器地夹只接公共地，不夹 SW、M−、正电源，保留保护地。');
+plan('母线与输出观测','TP1 TP2 TP3','预置 TP1、TP2 启动波形及输入电流监测。受控输出关闭且放电后合 J2，最后使能受控输出。TP1 接近输入减入口压降，TP2 标称约 4.98 V。','仅供定位，按预先确认的限值判断。万用表读到 5 V 不能排除过冲。持续限流、跳闸、重启、越界、异常升温或异味，立即安全切断上游。');
+plan('断电与故障定位','J1 TP1 TP2 R6.2','切断上游并移除所有电源。确认入口和 TP1、TP2 对地约 0 V，冷却后再移夹或返修。TP1 无电查入口、F1、J2、D1。TP2 偏高查反馈和锡桥，偏低查短路、D2、L1 及 R5/R6。','EN 标称约为 TP1 × 0.199。禁止带电探密脚或提高限流反复试。保留故障波形，返修后重做断电检查。');
+plan('负载与后续交接','TP2 U1 D1 D2 L1 F1','空载通过后另核各档保护和散热，5 V 电子负载依次 0.25、0.5、1.0 A。逐档测过冲、阶跃、纹波和器件温升。1 A 仅为验证目标。','A3 通过后另行放行 A4。USB 供电断 JP19，底板供电先拔 USB。JP17/18 保持断开，J5 不接电机。首次转动只归 04A.8。');
+
+// 元件面坐标直接来自 KiCad。位号偏移为文字避让，不改变焊盘位置。
+const offsets={J1:[0,8],J6:[-3,23],J7:[3,23],J8:[0,-3],J9:[0,-3],J10:[0,-4],
+ J11:[4,0],J12:[4,0],J13:[4,0],J14:[4,0],J15:[-4,0],J16:[4,0],F1:[-3.6,0],
+ U1:[3.8,4.5],C1:[3,0],C2:[0,-2.3],C3:[3.4,0],C4:[-4,0],C5:[-4,0],C6:[0,2.4],
+ C7:[0,2.5],R1:[0,2.6],R2:[0,2.6],R3:[-2,3.1],R4:[3.7,0],R5:[0,-1.7],R6:[0,2.3],
+ R7:[3.6,0],R8:[3.6,0],R9:[0,-2],R10:[0,2.5],R11:[0,-2],R12:[0,-2],C8:[0,2.5],C9:[0,2.5],
+ TP1:[4.3,0],TP2:[0,3.6],TP3:[0,3.6],D1:[0,-2.6],D2:[0,-4.6],L1:[0,-5]};
+const textAt=(x,y,s)=>'<text class="silk" x="'+x+'" y="'+y+'">'+s+'</text>';
+const refsList=Object.keys(parts).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+function drawBoard(){
+  $('tracks').innerHTML=tracks.map(([net,layer,w,x,y,u,v])=>
+    '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+(layer==='F'?'#43816b':'#155342')+'" stroke-width="'+w+'" stroke-linecap="round" opacity=".65"/>').join('');
+  $('silk').innerHTML=[[3,3],[97,3],[3,77],[97,77]].map(([x,y])=>
+    '<circle cx="'+x+'" cy="'+y+'" r="1.65" stroke="#b0daca" stroke-width=".24" fill="#081b19"/>').join('')+
+    textAt(37.6,3.7,'↑ USB')+textAt(14,66,'D22 / F411')+textAt(14,69,'REV B  12V DC')+
+    textAt(14,72,'1A  5V TEST')+textAt(20,62,'OPEN FOR USB')+textAt(64,57,'MP1584 / 5V')+
+    textAt(80.5,78.4,'SWITCH')+textAt(66.5,78.4,'IBT DC')+textAt(50.5,78.4,'IBT OUT')+textAt(36.5,78.4,'MOTOR');
+  $('components').innerHTML=refsList.map(ref=>{
+    const part=parts[ref], a=part.pads;
+    const l=Math.min(...a.map(p=>p.x-p.w/2))-.35,r=Math.max(...a.map(p=>p.x+p.w/2))+.35;
+    const t=Math.min(...a.map(p=>p.y-p.h/2))-.35,b=Math.max(...a.map(p=>p.y+p.h/2))+.35;
+    const x=(l+r)/2,y=(t+b)/2;
+    refs[ref]={x,y};
+    const [dx,dy]=offsets[ref]||(ref.match(/^R1[4-7]$/)?[4.1,0]:[0,t-y-.8]);
+    let html='<g class="part" data-ref="'+ref+'" tabindex="0" role="button" aria-label="'+ref+' '+part.value+'">';
+    if(!ref.startsWith('TP'))html+='<rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'" rx=".34" fill="'+(part.dnp?'none':'#0c3029')+'" stroke="#afd2be" stroke-width=".13" '+(part.dnp?'stroke-dasharray=".45 .25"':'')+'/>';
+    for(const p of a){
+      const key=ref.startsWith('TP')?ref:ref+'.'+p.n;
+      pins[key]={...p,ref};
+      const corner=['oval','circle'].includes(p.shape)?Math.min(p.w,p.h)/2:.12;
+      html+='<rect class="pad" data-pin="'+key+'" x="'+(p.x-p.w/2)+'" y="'+(p.y-p.h/2)+'" width="'+p.w+'" height="'+p.h+'" rx="'+corner+'" fill="'+(part.dnp?'#b19e79':'#e5b46c')+'" stroke="#64451d" stroke-width=".09"/>';
+      if(p.hole)html+='<circle pointer-events="none" cx="'+p.x+'" cy="'+p.y+'" r="'+Math.min(p.w,p.h)*.245+'" fill="#0b1d19"/>';
+    }
+    if(ref==='U1'||ref==='D1'||ref==='D2') {
+      const p=a.find(p=>p.n==='1');
+      html+='<circle cx="'+p.x+'" cy="'+p.y+'" r=".31" fill="#9e351a" pointer-events="none"/>';
+    }
+    return html+textAt(x+dx,y+dy+.5,ref)+'</g>';
+  }).join('');
+  $('parts').innerHTML=refsList.map(r=>'<option value="'+r+'">'+parts[r].value+'</option>').join('');
+}
+drawBoard();
+const pinNodes=Array.from(document.querySelectorAll('[data-pin]'));
+const components=Array.from(document.querySelectorAll('[data-ref]'));
+const all=groups.flat();
+for(const item of all)for(const s of item.spots)if(!pins[s]&&!refs[s])throw Error('未知位置 '+s);
+const storageKey='dc-servo-lab.D22.revB.bringup.1';
+const empty=()=>({version:1,serial:'D22-01',index:0,notes:{},status:{}});
+let data=empty(),picked='',pickedPin='',scale=1,center={x:50,y:40};
+function unpack(raw){
+  const d=JSON.parse(raw);
+  if(!d||d.version!==1||typeof d.serial!=='string'||!Number.isInteger(d.index)||!all[d.index]||
+    ![d.notes,d.status].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>/^\d+$/.test(k)&&all[k]))||
+    !Object.values(d.notes).every(v=>typeof v==='string')||
+    !Object.entries(d.status).every(([i,v])=>all[i].stage<3&&['pass','fail','pending'].includes(v)))throw Error('记录格式不符');
+  return d;
+}
+try{if(localStorage.getItem(storageKey))data=unpack(localStorage.getItem(storageKey))}catch{$('saved').textContent='读取失败，请导入备份'}
+function save(){
+  try{localStorage.setItem(storageKey,JSON.stringify(data));$('saved').textContent='已存本机'}
+  catch{$('saved').textContent='未能保存，请导出'}
+}
+const current=()=>all[data.index];
+function view(){
+  const w=108/scale,h=86/scale;
+  center.x=Math.max(-4+w/2,Math.min(104-w/2,center.x));
+  center.y=Math.max(-3+h/2,Math.min(83-h/2,center.y));
+  $('board').setAttribute('viewBox',[center.x-w/2,center.y-h/2,w,h].join(' '));
+  $('board').classList.toggle('zoom',scale>1);
+  $('zoom_out').disabled=scale<=1;$('zoom_in').disabled=scale>=5;
+}
+function zoom(z,at){
+  scale=Math.max(1,Math.min(5,z));
+  if(at)center={x:at.x,y:at.y};
+  view();
+}
+// 相邻测点的引线分别朝外，文字始终按元件面方向显示。
+function probeLabel(s,i,spots){
+  const p=pins[s],q=pins[spots[1-i]];
+  const sign=p.x===q.x?(i?1:-1):Math.sign(p.x-q.x);
+  const x=Math.min(93,Math.max(7,p.x+sign*9))-p.x;
+  const y=(p.y<q.y||p.y===q.y&&!i)?-6:6;
+  const dy=p.y+y<0||p.y+y>80?-y:y;
+  const fill=i?'#101419':'#ac2925',edge=i?'#ffffff':'#ff9288';
+  return '<path d="M0 0L'+x+' '+dy+'" stroke="'+edge+'" stroke-width=".35"/>'+
+    '<rect x="'+(x-6.4)+'" y="'+(dy-1.95)+'" width="12.8" height="3.9" rx=".7" fill="'+fill+'" stroke="'+edge+'" stroke-width=".18"/>'+
+    '<text x="'+x+'" y="'+(dy+.68)+'" text-anchor="middle" font-size="1.85" font-weight="bold" fill="white">'+(i?'黑 ':'红 ')+s+'</text>';
+}
+function redraw(){
+  const item=current(), targets=item.spots;
+  const colors=item.pair?['#ff7b72','#ecf3ff']:['#ffdc73'];
+  const net=pins[pickedPin]?.net;
+  pinNodes.forEach(el=>{
+    const key=el.dataset.pin;
+    el.classList.toggle('target',targets.includes(key)||targets.includes(pins[key].ref));
+    el.classList.toggle('net',!!net&&net!=='-'&&pins[key].net===net);
+  });
+  components.forEach(el=>{
+    const r=el.dataset.ref;
+    el.classList.toggle('selected',picked===r);
+    el.classList.toggle('related',targets.some(s=>s.split('.')[0]===r));
+  });
+  $('marks').innerHTML=targets.map((s,i)=>{
+    const {x,y}=pins[s]||refs[s],c=colors[i]||colors[0];
+    const rad=item.pair?1.88:(pins[s]?1.48:2.15);
+    return '<g transform="translate('+x+' '+y+')">'+(item.pair?probeLabel(s,i,targets):'')+'<circle r="'+rad+'" fill="none" stroke="#0a1e1d" stroke-width=".82"/><circle r="'+rad+'" fill="none" stroke="'+c+'" stroke-width=".48"/>'+
+      (item.pair?'<circle r=".57" fill="'+(i?'#101419':c)+'" stroke="white" stroke-width=".12"/>':'')+'</g>';
+  }).join('');
+  $('probes').innerHTML=targets.map((s,i)=>'<button data-spot="'+s+'"><i class="led" style="background:'+(colors[i]||colors[0])+'"></i>'+(item.pair?(i?'黑笔 ':'红笔 '):'')+s+'</button>').join('');
+  if(!picked){
+    $('detail').innerHTML='<b>定位与查线</b>点击上方元件或输入位号，查看引脚和网络。<br><span class="sub">金色圈为检查位置，方焊盘为排针首脚。点击检查项中的位号可放大，拖动查看，Esc 返回全板。</span>';
+  }else{
+    const part=parts[picked],p=pins[pickedPin];
+    $('detail').innerHTML='<b>'+picked+' · '+part.value+'</b> '+(part.dnp?'默认不装 · ':'')+part.mpn+' '+part.pkg+
+      (p?'　'+pickedPin+'　'+p.fn+'　('+p.x+', '+p.y+') mm':'')+'<br>'+
+      part.pads.map(pin=>{
+        const k=picked.startsWith('TP')?picked:picked+'.'+pin.n;
+        return '<button data-locate="'+k+'" class="'+(k===pickedPin?'active':'')+'">'+pin.n+' · '+pin.net+'</button>';
+      }).join('')+' <button data-clear>退出查线</button>';
+  }
+}
+function choose(ref,pin='',magnify=false){
+  picked=ref;pickedPin=pin;
+  $('search').value=pin||ref;
+  if(magnify)zoom(3,pins[pin]||refs[ref]);
+  redraw();
+}
+function reset(){
+  $('tip').textContent='';choose('');zoom(1);
+}
+function search(){
+  const s=$('search').value.trim().toUpperCase();
+  if(!s)return reset();
+  if(pins[s])return choose(pins[s].ref,s,true);
+  const ref=parts[s]?s:refsList.find(r=>[parts[r].value,parts[r].mpn].some(v=>v.toUpperCase().includes(s)));
+  if(ref)return choose(ref,'',true);
+  const key=Object.keys(pins).find(k=>[pins[k].net,pins[k].fn].some(v=>v.toUpperCase().includes(s)));
+  if(key)return choose(pins[key].ref,key,true);
+  $('tip').textContent='未找到元件或网络，请核对位号';
+}
+$('search').onkeydown=e=>{if(e.key==='Enter')search()};
+$('search').oninput=e=>{if(!e.target.value)reset();else if(e.inputType==='insertReplacementText')search()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
+$('detail').onclick=e=>{
+  const k=e.target.dataset.locate;
+  if(k)choose(pins[k].ref,k,true);
+  if(e.target.hasAttribute('data-clear'))reset();
+};
+$('probes').onclick=e=>{
+  const s=e.target.closest('button')?.dataset.spot;
+  if(s)choose(s.split('.')[0],pins[s]?s:'',true);
+};
+$('fit').onclick=reset;
+$('zoom_in').onclick=()=>zoom(scale+1,scale===1?(pins[pickedPin]||refs[picked]):null);
+$('zoom_out').onclick=()=>zoom(scale-1);
+let drag=null,moved=false;
+const board=$('board');
+board.onpointerdown=e=>{
+  moved=false;
+  if(scale===1)return;
+  drag={x:e.clientX,y:e.clientY,cx:center.x,cy:center.y,s:board.getScreenCTM().a};
+};
+board.onpointermove=e=>{
+  if(drag){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>4){moved=true;board.setPointerCapture(e.pointerId)}
+    if(moved){center={x:drag.cx-dx/drag.s,y:drag.cy-dy/drag.s};view()}
+    return;
+  }
+  const k=e.target.dataset.pin,r=e.target.closest('[data-ref]')?.dataset.ref;
+  $('tip').textContent=k?k+' · '+pins[k].fn+' / '+pins[k].net:r?r+' · '+parts[r].value:'';
+};
+board.onpointerup=board.onpointercancel=()=>{drag=null};
+board.onpointerleave=()=>{$('tip').textContent=''};
+board.onclick=e=>{
+  if(moved)return;
+  const r=e.target.closest('[data-ref]')?.dataset.ref;
+  if(r)choose(r,e.target.dataset.pin);
+};
+board.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target.dataset.ref)}
+};
+const resultNames={pass:'符合',fail:'异常',pending:'待检'};
+const status=i=>data.status[i]||'pending';
+const counts=g=>g.filter(t=>status(all.indexOf(t))==='pass').length+' / '+g.length;
+function render(){
+  const item=current(),stage=item.stage,g=groups[stage],pos=g.indexOf(item),plan=stage===3;
+  $('serial').value=data.serial;
+  $('tabs').innerHTML=stages.map((s,i)=>'<button data-stage="'+i+'" class="'+(i===stage?'active':'')+'" aria-pressed="'+(i===stage)+'"><i>0'+(i+1)+'</i>'+s+'<span>'+(i===3?'仅查阅':counts(groups[i]))+'</span></button>').join('');
+  const failures=all.filter((t,i)=>status(i)==='fail');
+  $('safety').classList.toggle('bad',!!failures.length);
+  $('safety').textContent=(failures.length?'停止检查 · '+failures.length+' 项异常，先排查「'+failures[0].title+'」。 ':'')+
+    (plan?'仅供查阅的供电预案。未经授权、未确认安全限值或未验证限流和独立断能，禁止上电。':'仅限断电检查　｜　只有 12 V / 5 A 适配器时，止于焊后复测。不要插 USB 或接入电机。');
+  $('counter').textContent=stages[stage]+'　'+(pos+1)+' / '+g.length;
+  for(const k of ['mode','title','how','expect'])$(k).textContent=item[k];
+  $('actions').hidden=plan;
+  $('reading').value=data.notes[data.index]||'';
+  $('reading').placeholder=plan?'待核实的设备、资料或问题':'填写实测值、单位、照片编号或异常情况…';
+  $('label').textContent=plan?'准备备注':'读数与备注';
+  for(const key of Object.keys(resultNames)){
+    $(key).classList.toggle('active',status(data.index)===key);
+    $(key).setAttribute('aria-pressed',status(data.index)===key);
+  }
+  $('prev').disabled=pos===0;
+  $('next').disabled=pos===g.length-1;
+  $('total').textContent=plan?'只读步骤':'符合 '+counts(g);
+  $('list').innerHTML=g.map((t,n)=>{
+    const id=all.indexOf(t),res=status(id);
+    return '<button data-step="'+id+'" class="'+(id===data.index?'active':'')+'"><span class="index">'+String(n+1).padStart(2,'0')+'</span>'+t.title+
+      '<small class="'+(res==='fail'?'bad':res==='pass'?'good':'')+'">'+(plan?'预案':resultNames[res])+'</small></button>';
+  }).join('');
+  const list=$('list'),el=list.querySelector('.active');
+  const delta=el.getBoundingClientRect().top-list.getBoundingClientRect().top;
+  if(delta<0||delta+el.offsetHeight>list.clientHeight)list.scrollTop+=delta-list.clientHeight/3;
+  reset();
+}
+const last=[0,...groups.slice(1).map(g=>all.indexOf(g[0]))];
+function go(i){
+  data.index=i;last[current().stage]=i;save();render();
+}
+$('tabs').onclick=e=>{
+  const index=e.target.closest('button')?.dataset.stage;
+  if(index!==undefined)go(last[index]);
+};
+$('list').onclick=e=>{
+  const id=e.target.closest('button')?.dataset.step;
+  if(id!==undefined)go(Number(id));
+};
+$('next').onclick=()=>go(data.index+1);
+$('prev').onclick=()=>go(data.index-1);
+$('reading').oninput=e=>{data.notes[data.index]=e.target.value;save()};
+$('serial').oninput=e=>{data.serial=e.target.value;save()};
+for(const key of Object.keys(resultNames)){
+  $(key).onclick=()=>{
+    if(current().stage===3)return;
+    if(status(data.index)==='fail'&&key!=='fail'&&!confirm('请先记录排查与复测结果。确认修改此项异常状态？'))return;
+    data.status[data.index]=key;save();render();
+  };
+}
+function replace(d){
+  if(!confirm('将替换当前整份记录，未导出的数据会丢失。确认已备份并继续？'))return;
+  data=d;
+  groups.forEach((g,i)=>last[i]=all.indexOf(g[0]));
+  go(d.index);
+}
+$('fresh').onclick=()=>replace({...empty(),serial:''});
+$('export').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  link.download=(data.serial.trim()||'D22')+'-到板记录.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+$('import_btn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{replace(unpack(await file.text()))}catch{alert('无法读取此文件。请选择本页导出的 Rev B JSON 记录。')}
+  e.target.value='';
+};
+window.onbeforeprint=()=>{
+  const report=$('report');report.replaceChildren();
+  function line(tag,s){const el=document.createElement(tag);el.textContent=s;report.append(el)}
+  line('h1','D22 Rev B · 到板验证记录');
+  line('p','板号 '+(data.serial||'未填写')+'　打印于 '+new Date().toLocaleString()+'　仅记录核查情况，不构成上电许可。');
+  line('p',$('safety').textContent);
+  groups.forEach((g,n)=>{
+    line('h2',stages[n]+(n===3?'（仅预案）':'　符合 '+counts(g)));
+    g.forEach((t,j)=>{
+      const i=all.indexOf(t);
+      line('article',(j+1)+'　'+t.title+'　'+(n===3?'预案':resultNames[status(i)])+'　'+(t.pair?'红笔 '+t.spots[0]+'　黑笔 '+t.spots[1]:t.spots.join(' '))+'\n'+(data.notes[i]||'______________________________'));
+    });
+  });
+};
+$('print').onclick=()=>window.print();
+last[current().stage]=data.index;
+render();
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 |---|---|---|
 | A1 设计 | ✅ | [工程与检查](../../hardware/base_board/README.md)、[样板包状态](../../hardware/base_board/fabrication/RELEASE_STATUS.md)；仅覆盖数字结果 |
 | A2 制板与备料 | 进行中 | PCB 裸板、立创商城件已收货，待清点和验收；淘宝板上件（含排针）已付款待收货。按 [03C 采购记录](purchase_records.md)核对订单、实付和到货。装配前实物复核 WeAct V3.1 排针与 SWD 方向、USB 空间、IBT-2 镜像、DC 座、J2 端子、线径及器件极性 |
-| A3 裸板 | ⬜ | 按[电源验收](../../hardware/base_board/mp1584_power_stage.md)做断电检查、限流上电、负载、纹波与温升，记录仪器、波形、环境及连续电流边界 |
+| A3 底板 | ⬜ | 先按[到板流程](board_bringup.md)查裸 PCB、分组焊后复测，用[交互验证台](board_bringup.html)或[打印检查单](board_bringup.pdf)记录。限流未验证时停在断电检查。获准后按[电源验收](../../hardware/base_board/mp1584_power_stage.md)测空载、负载、纹波与温升，记录仪器、波形、环境及连续电流边界 |
 | A4 装板 | ⬜ | 按[接线表](wiring_diagram.md)核查 USB 隔离、LDO 余量、反灌、信号电平、双 PWM 复位波形与硬件断能。换向母线尖峰留到 04A.8 复核 |
 
 ## 03B 机械与传感器

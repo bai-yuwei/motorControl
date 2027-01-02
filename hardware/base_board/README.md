@@ -8,18 +8,20 @@
 
 - [KiCad 工程](base_board.kicad_pro) · [原理图](base_board.kicad_sch) · [原理图 PDF](base_board.pdf) · [布线主板](base_board.kicad_pcb)
 - [交互式焊接对照图](assembly_guide.html) · [焊接对照图生成脚本](generate_assembly_guide.py)
+- [交互式到板验证台](../../docs/hardware/board_bringup.html) · [验收页板图同步脚本](sync_bringup.py)
 - [接口、跳线与装配](design_spec.md) · [降压电源和上电顺序](mp1584_power_stage.md) · [逐焊盘接线表](netlist.csv)
 - [立创选型与查询快照](fabrication/lcsc_20261220.csv) · [BOM](fabrication/base_board_bom.csv) · [实装坐标](fabrication/base_board_pos.csv) · [制板文件说明](fabrication/RELEASE_STATUS.md)
 - [主板检查记录](base_board_design_status.md) · [独立网络验证板](base_board_lane_status.md)
 
-**首次上电先拔掉 JP17、JP18、JP19，断开核心板、负载及所有外设。** J2 外接额定直流开关。测量 TP1、TP2 相对 TP3 的电压。核心板使用 USB 供电时必须断开 JP19。J9 和 J15 的 1 脚仅作电平参考。
+**先看[到板验证流程](../../docs/hardware/board_bringup.md)和[打印测点图](../../docs/hardware/board_bringup.pdf)。只有 12 V / 5 A 适配器时停在断电检查。** 限流和独立断能验证通过、限值确认并获准后，首次上电先拔掉 JP17、JP18、JP19，断开核心板、负载及所有外设。J2 外接额定直流开关。测量 TP1、TP2 相对 TP3 的电压。核心板使用 USB 供电时必须断开 JP19。J9 和 J15 的 1 脚仅作电平参考。
 
 ## 重建与验证
 
-在仓库根目录运行。第一条使用已有设计文件做离线检查，第二条会重写生成的原理图、主板和验证板。手工改图后请先保存副本并同步源文件。第三条重建工程样板数据包，最后一条重新验证已有包。
+在仓库根目录运行。前两条分别检查已有设计和验收页内嵌板图。验收页按 KiCad、BOM 和网表同步，复核版本后可用 `sync_bringup.py --write` 仅更新 HTML 内的数据区。第三条会重写生成的原理图、主板和验证板。手工改图后请先保存副本并同步源文件。第四条重建工程样板数据包，最后一条重新验证已有包。
 
 ```powershell
 python -B hardware/base_board/validate_design.py
+python -B hardware/base_board/sync_bringup.py
 python -B hardware/base_board/generate_base_board.py
 python -B hardware/base_board/fabrication/build_release.py
 python -B hardware/base_board/fabrication/check_release.py
